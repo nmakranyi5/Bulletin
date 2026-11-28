@@ -18,6 +18,8 @@ export function useAuthSession() {
     userId: string;
     value: boolean;
   } | null>(null);
+  // Bumped to run the profile check again (the loading screen's "Try again").
+  const [attempt, setAttempt] = useState(0);
   const userId = session?.user.id ?? null;
   const onboarded =
     onboardedState && onboardedState.userId === userId ? onboardedState.value : null;
@@ -26,10 +28,13 @@ export function useAuthSession() {
   };
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setAuthLoading(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        setSession(session);
+      })
+      .catch(() => {})
+      .finally(() => setAuthLoading(false));
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
@@ -63,12 +68,15 @@ export function useAuthSession() {
     let cancelled = false;
 
     const ensureProfile = async () => {
-      const { data: existing } = await supabase
+      const { data: existing, error: lookupError } = await supabase
         .from('profiles')
         .select('onboarded')
         .eq('id', uid)
         .maybeSingle();
       if (cancelled) return;
+      // Couldn't reach the server: don't guess (a missing row would look like a new account).
+      // The loading screen offers to try again.
+      if (lookupError) return;
 
       if (!existing) {
         const { error } = await supabase.from('profiles').insert({
@@ -91,7 +99,9 @@ export function useAuthSession() {
       cancelled = true;
     };
     // Re-run per user, not on every token refresh.
-  }, [userId]);
+  }, [userId, attempt]);
 
-  return { session, authLoading, recovering, setRecovering, onboarded, setOnboarded };
+  const retry = () => setAttempt((n) => n + 1);
+
+  return { session, authLoading, recovering, setRecovering, onboarded, setOnboarded, retry };
 }

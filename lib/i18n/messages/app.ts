@@ -14,6 +14,9 @@ export const app = defineMessages(
     'timerAlert.openChat': 'Open chat',
     'timerAlert.viewInterest': 'View interest',
     'app.thisPerson': 'This person',
+    'loading.slow':
+      'This is taking longer than usual. Check your connection and try again. If it keeps happening, the service may be down for a moment.',
+    'loading.retry': 'Try again',
     'install.row': 'Install the app',
     'install.iosTitle': 'Install bulletin.',
     'install.iosSteps':
@@ -32,6 +35,9 @@ export const app = defineMessages(
     'timerAlert.openChat': 'Abrir chat',
     'timerAlert.viewInterest': 'Ver interés',
     'app.thisPerson': 'Esta persona',
+    'loading.slow':
+      'Esto está tardando más de lo normal. Revisa tu conexión e inténtalo de nuevo. Si sigue pasando, el servicio puede estar caído por un momento.',
+    'loading.retry': 'Intentar de nuevo',
     'install.row': 'Instalar la app',
     'install.iosTitle': 'Instalar bulletin.',
     'install.iosSteps':
