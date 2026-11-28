@@ -68,11 +68,7 @@ export function OnboardingScreen({
     {
       key: 'basics',
       // (Editing an existing profile isn't "getting set up".)
-      title: wizard
-        ? isRecruiter
-          ? t('onb.setupCompany')
-          : t('onb.setupYou')
-        : t('onb.basics'),
+      title: wizard ? (isRecruiter ? t('onb.setupCompany') : t('onb.setupYou')) : t('onb.basics'),
       subtitle: wizard ? t('onb.startBasics') : t('onb.basicsSub'),
     },
     // New job seekers add their resume right after the basics; shops look at it first.
@@ -102,9 +98,6 @@ export function OnboardingScreen({
   const stepProblem = (key: string): { title: string; message: string } | null => {
     if (key === 'basics' && (!name.trim() || !username.trim())) {
       return { title: t('common.missingInfo'), message: t('onb.nameUsernameRequired') };
-    }
-    if (key === 'resume' && !resumeFile) {
-      return { title: t('onb.resumeNeeded'), message: t('onb.resumeContinue') };
     }
     if (isRecruiter) return recruiterStepError(key as any, recruiter);
     return seekerStepError(key as any, seeker);
@@ -186,11 +179,6 @@ export function OnboardingScreen({
       return;
     }
 
-    if (wizard && !isRecruiter && !resumeFile) {
-      Alert.alert(t('onb.resumeNeeded'), t('onb.resumeFinish'));
-      return;
-    }
-
     const built = isRecruiter ? buildRecruiterPayload(recruiter) : buildSeekerPayload(seeker);
     if ('error' in built) {
       Alert.alert(built.error.title, built.error.message);
@@ -235,9 +223,7 @@ export function OnboardingScreen({
       onComplete();
     } catch (err: any) {
       const message =
-        err?.code === '23505'
-          ? t('onb.usernameTaken')
-          : (err?.message ?? t('onb.wentWrong'));
+        err?.code === '23505' ? t('onb.usernameTaken') : (err?.message ?? t('onb.wentWrong'));
       Alert.alert(t('common.error'), message);
     } finally {
       setSubmitting(false);
@@ -317,9 +303,7 @@ export function OnboardingScreen({
             selected={[`${replyDays} day${replyDays === 1 ? '' : 's'}`]}
             onToggle={(o) => setReplyDays(parseInt(o, 10))}
           />
-          <Text style={shared.chipHint}>
-            {t('onb.replyHint')}
-          </Text>
+          <Text style={shared.chipHint}>{t('onb.replyHint')}</Text>
         </>
       );
     }
@@ -329,7 +313,9 @@ export function OnboardingScreen({
         <>
           <TextInput
             style={[shared.authInput, shared.authTextArea]}
-            placeholder={isRecruiter ? t('onb.aboutCompanyPlaceholder') : t('onb.aboutYouPlaceholder')}
+            placeholder={
+              isRecruiter ? t('onb.aboutCompanyPlaceholder') : t('onb.aboutYouPlaceholder')
+            }
             placeholderTextColor={c.muted}
             value={description}
             onChangeText={setDescription}
