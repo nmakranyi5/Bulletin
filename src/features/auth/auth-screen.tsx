@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { authRedirectUrl } from '../../../lib/auth-links';
 import { useTheme } from '../../../lib/app-theme';
 import { supabase } from '../../../lib/supabase';
 import { useSharedStyles } from '../../styles/shared';
@@ -43,7 +44,11 @@ export function AuthScreen({ setRecovering }: { setRecovering: (value: boolean) 
         ? await supabase.auth.signUp({
             email: email.trim(),
             password,
-            options: { data: { role } },
+            options: {
+              data: { role },
+              // Web: the confirmation link comes back to the site you signed up on.
+              ...(Platform.OS === 'web' ? { emailRedirectTo: authRedirectUrl() } : {}),
+            },
           })
         : await supabase.auth.signInWithPassword({ email: email.trim(), password });
 

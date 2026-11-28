@@ -29,11 +29,21 @@ jobs:
 
       - run: npm ci
 
-      # A project site lives at /<repo>/, so the app's links and assets need that prefix.
+      # Without a custom domain the site lives at /<repo>/, so links and assets need that prefix.
+      # With one (set the repository variable PAGES_DOMAIN, e.g. bulletinjobs.co) it is served
+      # from the root of the domain, so no prefix.
       - name: Build the web app
-        run: npx expo export --platform web --output-dir dist
+        run: |
+          if [ -n "$PAGES_DOMAIN" ]; then
+            export EXPO_BASE_URL=""
+          else
+            export EXPO_BASE_URL="/$REPO_NAME"
+          fi
+          npx expo export --platform web --output-dir dist
+          if [ -n "$PAGES_DOMAIN" ]; then echo "$PAGES_DOMAIN" > dist/CNAME; fi
         env:
-          EXPO_BASE_URL: /${{ github.event.repository.name }}
+          PAGES_DOMAIN: ${{ vars.PAGES_DOMAIN }}
+          REPO_NAME: ${{ github.event.repository.name }}
 
       # GitHub Pages serves 404.html for unknown paths; the app handles routing itself.
       - name: Prepare for Pages
