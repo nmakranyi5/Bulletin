@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>bulletin. poster</title>
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 8.5in; height: 11in; }
+  body {
+    font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+    color: #18181b; background: #fff;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 0.55in 0.75in 0.5in;
+  }
+  .brand { font-weight: 900; font-size: 78px; letter-spacing: -0.055em; line-height: 1; }
+  .tag { margin-top: 10px; font-size: 20px; color: #52525b; font-weight: 500; letter-spacing: 0.01em; }
+  h1 {
+    margin-top: 0.3in; text-align: center; font-weight: 800; font-size: 40px;
+    line-height: 1.12; letter-spacing: -0.03em;
+  }
+  h1 span { display: block; }
+  h1 .dim { color: #a1a1aa; }
+  .qr { margin-top: 0.3in; width: 3.7in; height: 3.7in; }
+  .scan { margin-top: 0.2in; font-weight: 800; font-size: 30px; letter-spacing: -0.02em; }
+  .url {
+    margin-top: 8px; font-weight: 800; font-size: 34px; letter-spacing: -0.03em;
+    border-bottom: 5px solid #18181b; padding-bottom: 2px;
+  }
+  .points { margin-top: 0.32in; display: flex; gap: 0.25in; width: 100%; }
+  .point { flex: 1; border-top: 3px solid #18181b; padding-top: 10px; }
+  .point b { display: block; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+  .point span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.35; color: #52525b; }
+  .foot { margin-top: auto; padding-top: 0.2in; text-align: center; font-size: 14px; color: #71717a; line-height: 1.5; }
+  .foot b { color: #18181b; }
+</style>
+</head>
+<body>
+  <div class="brand">bulletin.</div>
+  <div class="tag">Real conversations. No BS.</div>
+
+  <h1>
+    <span>Find HVAC work.</span>
+    <span>Find HVAC techs.</span>
+    <span class="dim">Actually hear back.</span>
+  </h1>
+
+  <img class="qr" src="qr.png" alt="QR code for bulletin.">
+  <div class="scan">Scan to get started</div>
+  <div class="url">bulletinjobs.co</div>
+
+  <div class="points">
+    <div class="point"><b>Swipe to match</b><span>Browse shops or techs that fit, and say hello when you match.</span></div>
+    <div class="point"><b>No ghosting</b><span>Reply timers keep everyone honest about getting back.</span></div>
+    <div class="point"><b>Verified pros</b><span>Certifications and licenses are checked, so you know who you're talking to.</span></div>
+  </div>
+
+  <div class="foot">
+    Opens right in your phone's browser. <b>No download needed.</b><br>
+    También disponible en español.
+  </div>
+</body>
+</html>
