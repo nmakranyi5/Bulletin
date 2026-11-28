@@ -118,10 +118,11 @@ function useLocalStyles() {
       StyleSheet.create({
         tabBar: {
           flexDirection: 'row',
-          borderTopWidth: 1,
-          borderTopColor: c.border,
           // On the web the strip under the page (behind the browser's own toolbar) shows the
-          // page colour, so the bar uses it too and reads as one piece with that strip.
+          // page colour, so the bar uses it too, with no divider: bar and strip read as one
+          // area instead of a block floating above it.
+          borderTopWidth: Platform.OS === 'web' ? 0 : 1,
+          borderTopColor: c.border,
           backgroundColor: Platform.OS === 'web' ? c.bg : c.surface,
           paddingTop: 10,
         },
