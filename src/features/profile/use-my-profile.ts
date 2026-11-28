@@ -28,7 +28,8 @@ export function useMyProfile(session: Session | null, onboarded: boolean | null)
       .maybeSingle();
 
     if (error) {
-      Alert.alert(t('common.error'), error.message);
+      // Stay on the loading screen (which offers to try again) rather than alerting every time.
+      if (myProfile) Alert.alert(t('common.error'), error.message);
       return;
     }
 

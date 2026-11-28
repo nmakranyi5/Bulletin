@@ -29,20 +29,20 @@ jobs:
 
       - run: npm ci
 
-      # Without a custom domain the site lives at /<repo>/, so links and assets need that prefix.
-      # With one (set the repository variable PAGES_DOMAIN, e.g. bulletinjobs.co) it is served
-      # from the root of the domain, so no prefix.
+      # With a custom domain (the CNAME file in public/) the site is served from the root of
+      # that domain, so the build has no path prefix. Without one it lives at /<repo>/ and the
+      # links and assets need that prefix. Deciding it from the file means the build always
+      # matches what Pages serves, with nothing else to set.
       - name: Build the web app
         run: |
-          if [ -n "$PAGES_DOMAIN" ]; then
+          if [ -s public/CNAME ]; then
             export EXPO_BASE_URL=""
           else
             export EXPO_BASE_URL="/$REPO_NAME"
           fi
+          echo "Building with base path: '$EXPO_BASE_URL'"
           npx expo export --platform web --output-dir dist
-          if [ -n "$PAGES_DOMAIN" ]; then echo "$PAGES_DOMAIN" > dist/CNAME; fi
         env:
-          PAGES_DOMAIN: ${{ vars.PAGES_DOMAIN }}
           REPO_NAME: ${{ github.event.repository.name }}
 
       # GitHub Pages serves 404.html for unknown paths; the app handles routing itself.

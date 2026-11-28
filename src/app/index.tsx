@@ -11,6 +11,7 @@ import { MAX_INTERESTS } from '../constants/app';
 import { closeReasonsFor } from '../../lib/close-reasons';
 import { reasonsFor } from '../../lib/decline-reasons';
 import { supabase } from '../../lib/supabase';
+import { LoadingScreen } from '../components/loading-screen';
 import { TabBar, TabKey } from '../components/tab-bar';
 import { AuthScreen } from '../features/auth/auth-screen';
 import { ResetPasswordScreen } from '../features/auth/reset-password-screen';
@@ -52,15 +53,11 @@ export default function Index() {
   const shared = useSharedStyles();
   const t = useT();
   const local = useLocalStyles();
-  const { session, authLoading, recovering, setRecovering, onboarded, setOnboarded } =
+  const { session, authLoading, recovering, setRecovering, onboarded, setOnboarded, retry } =
     useAuthSession();
 
   if (authLoading || (session && onboarded === null)) {
-    return (
-      <View style={local.authLoadingContainer}>
-        <Text style={shared.subtitle}>{t('common.loading')}</Text>
-      </View>
-    );
+    return <LoadingScreen onRetry={retry} />;
   }
 
   if (!session) {
@@ -272,11 +269,7 @@ function MainApp({ session }: { session: Session }) {
   }
 
   if (myProfile === null) {
-    return (
-      <View style={local.authLoadingContainer}>
-        <Text style={shared.subtitle}>{t('common.loading')}</Text>
-      </View>
-    );
+    return <LoadingScreen onRetry={fetchMyProfile} />;
   }
 
   return (
