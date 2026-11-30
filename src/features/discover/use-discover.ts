@@ -10,6 +10,16 @@ import { fetchVerifications } from '../profile/verifications';
 import { MyProfile } from '../profile/use-my-profile';
 import { t } from '../../../lib/i18n';
 
+// Accounts flagged `hidden_from_discover` (e.g. an admin account) never show up in the deck.
+// If the database doesn't have that column yet (the migration hasn't been run), fall back to
+// the plain query instead of showing nothing.
+async function withoutHidden<R extends { error: { code?: string } | null }>(
+  run: (hide: boolean) => PromiseLike<R>
+): Promise<R> {
+  const result = await run(true);
+  return result.error?.code === '42703' ? run(false) : result;
+}
+
 export function useDiscover(
   session: Session | null,
   myProfile: MyProfile | null,
@@ -108,27 +118,33 @@ export function useDiscover(
     ];
 
     if (myProfile.is_recruiter) {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select(
-          'id, name, username, avatar_url, phone_verified_at, description, certifications, epa_608_types, trade_start_year, trade_role, location, has_drivers_license, open_schedules, resume_url'
-        )
-        .eq('is_recruiter', false)
-        // Only people who finished setup (the rest have no name yet).
-        .eq('onboarded', true)
-        .not('id', 'in', `(${excludeIds.join(',')})`);
+      const { data, error } = await withoutHidden((hide) => {
+        const q = supabase
+          .from('profiles')
+          .select(
+            'id, name, username, avatar_url, phone_verified_at, description, certifications, epa_608_types, trade_start_year, trade_role, location, has_drivers_license, open_schedules, resume_url'
+          )
+          .eq('is_recruiter', false)
+          // Only people who finished setup (the rest have no name yet).
+          .eq('onboarded', true)
+          .not('id', 'in', `(${excludeIds.join(',')})`);
+        return hide ? q.eq('hidden_from_discover', false) : q;
+      });
 
       if (error) Alert.alert(t('common.error'), error.message);
       else setDiscoverCards(await withRatings(data ?? []));
     } else {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select(
-          'id, name, username, avatar_url, phone_verified_at, description, company_name, recruiter_title, company_size, work_types, company_founded_year, licensed_insured, location, positions:positions!recruiter_id(id, title, company, pay_range, pay_type, pay_min, pay_max, pay_extras, urgency, close_at, location, work_style, experience_level, skills, description, active, epa_608_required, schedule_type, schedule_types, min_experience_years)'
-        )
-        .eq('is_recruiter', true)
-        .eq('onboarded', true)
-        .not('id', 'in', `(${excludeIds.join(',')})`);
+      const { data, error } = await withoutHidden((hide) => {
+        const q = supabase
+          .from('profiles')
+          .select(
+            'id, name, username, avatar_url, phone_verified_at, description, company_name, recruiter_title, company_size, work_types, company_founded_year, licensed_insured, location, positions:positions!recruiter_id(id, title, company, pay_range, pay_type, pay_min, pay_max, pay_extras, urgency, close_at, location, work_style, experience_level, skills, description, active, epa_608_required, schedule_type, schedule_types, min_experience_years)'
+          )
+          .eq('is_recruiter', true)
+          .eq('onboarded', true)
+          .not('id', 'in', `(${excludeIds.join(',')})`);
+        return hide ? q.eq('hidden_from_discover', false) : q;
+      });
 
       if (error) {
         Alert.alert(t('common.error'), error.message);
