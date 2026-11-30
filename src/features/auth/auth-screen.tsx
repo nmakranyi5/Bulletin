@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { authRedirectUrl } from '../../../lib/auth-links';
+import { contactSupport, SUPPORT_EMAIL } from '../../../lib/support';
 import { useTheme } from '../../../lib/app-theme';
 import { supabase } from '../../../lib/supabase';
 import { useSharedStyles } from '../../styles/shared';
@@ -169,6 +170,17 @@ export function AuthScreen({ setRecovering }: { setRecovering: (value: boolean) 
             </Pressable>
           )}
 
+          <Pressable
+            style={local.helpRow}
+            onPress={contactSupport}
+            accessibilityRole="link"
+            hitSlop={8}
+          >
+            <Text style={[shared.subtitle, local.helpText]}>
+              {t('support.needHelp')} <Text style={local.helpLink}>{SUPPORT_EMAIL}</Text>
+            </Text>
+          </Pressable>
+
           <View style={local.languageRow}>
             {LANGUAGES.map((l, i) => (
               <Pressable
@@ -202,10 +214,25 @@ function useLocalStyles() {
   return useMemo(
     () =>
       StyleSheet.create({
+        helpRow: {
+          alignItems: 'center',
+          marginTop: 28,
+        },
+
+        helpText: {
+          marginTop: 0,
+          textAlign: 'center',
+        },
+
+        helpLink: {
+          color: c.text,
+          fontWeight: '600',
+        },
+
         languageRow: {
           flexDirection: 'row',
           justifyContent: 'center',
-          marginTop: 28,
+          marginTop: 16,
         },
 
         languageText: {
