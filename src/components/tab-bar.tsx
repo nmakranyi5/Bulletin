@@ -1,6 +1,6 @@
 import { Handshake, MessageCircle, Search, UserRound } from 'lucide-react-native';
 import { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../lib/app-theme';
 import { MessageKey, useT } from '../../lib/i18n';
@@ -118,9 +118,12 @@ function useLocalStyles() {
       StyleSheet.create({
         tabBar: {
           flexDirection: 'row',
-          borderTopWidth: 1,
+          // On the web the strip under the page (behind the browser's own toolbar) shows the
+          // page colour, so the bar uses it too, with no divider: bar and strip read as one
+          // area instead of a block floating above it.
+          borderTopWidth: Platform.OS === 'web' ? 0 : 1,
           borderTopColor: c.border,
-          backgroundColor: c.surface,
+          backgroundColor: Platform.OS === 'web' ? c.bg : c.surface,
           paddingTop: 10,
         },
 
