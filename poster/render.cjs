@@ -1,7 +1,7 @@
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-  for (const [src, name] of [['poster.html', 'bulletin-poster'], ['poster-es.html', 'bulletin-poster-es'], ['poster-v2.html', 'bulletin-poster-v2'], ['poster-v3.html', 'bulletin-poster-v3']]) {
+  for (const [src, name] of [['poster.html', 'bulletin-poster'], ['poster-es.html', 'bulletin-poster-es'], ['poster-v2.html', 'bulletin-poster-v2'], ['poster-v3.html', 'bulletin-poster-v3'], ['poster-v4.html', 'bulletin-poster-v4']]) {
     const pg = await b.newPage({ viewport: { width: 816, height: 1056 }, deviceScaleFactor: 3 });
     await pg.goto('file://' + __dirname + '/' + src);
     await pg.waitForTimeout(500);
