@@ -21,6 +21,7 @@ export function useAuthSession() {
   // Bumped to run the profile check again (the loading screen's "Try again").
   const [attempt, setAttempt] = useState(0);
   const userId = session?.user.id ?? null;
+  const isAnonymous = !!session?.user.is_anonymous;
   const onboarded =
     onboardedState && onboardedState.userId === userId ? onboardedState.value : null;
   const setOnboarded = (value: boolean) => {
@@ -63,7 +64,8 @@ export function useAuthSession() {
   }, []);
 
   useEffect(() => {
-    if (!session) return;
+    // A guest (anonymous) has no profile to set up: that happens once they make an account.
+    if (!session || session.user.is_anonymous) return;
     const uid = session.user.id;
     let cancelled = false;
 
@@ -99,7 +101,7 @@ export function useAuthSession() {
       cancelled = true;
     };
     // Re-run per user, not on every token refresh.
-  }, [userId, attempt]);
+  }, [userId, isAnonymous, attempt]);
 
   const retry = () => setAttempt((n) => n + 1);
 

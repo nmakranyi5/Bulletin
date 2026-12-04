@@ -1,0 +1,84 @@
+import { useMemo } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { useTheme } from '../../../lib/app-theme';
+import { useT } from '../../../lib/i18n';
+import { useSharedStyles } from '../../styles/shared';
+
+export type WallReason = 'like' | 'interests' | 'messages' | 'profile';
+
+// The soft wall: shown when a guest tries something that needs an account.
+export function GuestWall({
+  reason,
+  onCreate,
+  onLogIn,
+  onClose,
+}: {
+  reason: WallReason | null;
+  onCreate: () => void;
+  onLogIn: () => void;
+  onClose: () => void;
+}) {
+  const t = useT();
+  const shared = useSharedStyles();
+  const local = useLocalStyles();
+
+  return (
+    <Modal visible={!!reason} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={local.overlay}>
+        <View style={local.card}>
+          <Text style={local.title}>{t(`wall.${reason ?? 'like'}`)}</Text>
+          <Text style={local.body}>{t('wall.body')}</Text>
+
+          <Pressable style={shared.authButton} onPress={onCreate} accessibilityRole="button">
+            <Text style={shared.authButtonText}>{t('guest.createFree')}</Text>
+          </Pressable>
+
+          <Pressable style={local.link} onPress={onLogIn} accessibilityRole="button">
+            <Text style={local.linkText}>{t('wall.login')}</Text>
+          </Pressable>
+
+          <Pressable style={local.link} onPress={onClose} accessibilityRole="button">
+            <Text style={local.laterText}>{t('wall.later')}</Text>
+          </Pressable>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+function useLocalStyles() {
+  const c = useTheme().colors;
+
+  return useMemo(
+    () =>
+      StyleSheet.create({
+        overlay: {
+          flex: 1,
+          backgroundColor: 'rgba(0,0,0,0.5)',
+          justifyContent: 'center',
+          paddingHorizontal: 24,
+        },
+        card: {
+          width: '100%',
+          maxWidth: 440,
+          alignSelf: 'center',
+          backgroundColor: c.surface,
+          borderRadius: 24,
+          padding: 24,
+        },
+        title: { fontSize: 24, fontWeight: '900', letterSpacing: -0.6, color: c.text },
+        body: {
+          marginTop: 8,
+          marginBottom: 6,
+          fontSize: 15,
+          lineHeight: 21,
+          color: c.textSecondary,
+        },
+        link: { alignItems: 'center', paddingTop: 16 },
+        linkText: { fontSize: 15, fontWeight: '700', color: c.text },
+        laterText: { fontSize: 14, fontWeight: '600', color: c.textSecondary },
+      }),
+    [c]
+  );
+}

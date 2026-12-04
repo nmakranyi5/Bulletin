@@ -19,7 +19,10 @@ export function useSwipeDeck(
   topCardId: string | undefined,
   interestsRemaining: number,
   onSwiped: (direction: number) => void,
-  onTap: () => void
+  onTap: () => void,
+  // What to do instead of the "out of interests" alert when a swipe right isn't allowed
+  // (guest mode opens its sign-up prompt here).
+  onBlockedRight?: () => void
 ) {
   const { width } = useWindowDimensions();
   const { threshold: SWIPE_THRESHOLD, distance: SWIPE_DISTANCE } = swipeMetrics(width);
@@ -43,7 +46,8 @@ export function useSwipeDeck(
   }, [interestsRemaining]);
 
   const showOutOfInterests = () => {
-    Alert.alert(t('discover.outTitle'), t('discover.outBody'));
+    if (onBlockedRight) onBlockedRight();
+    else Alert.alert(t('discover.outTitle'), t('discover.outBody'));
   };
 
   /*
@@ -57,16 +61,12 @@ export function useSwipeDeck(
       return;
     }
 
-    translateX.value = withTiming(
-      direction * SWIPE_DISTANCE,
-      { duration: 150 },
-      (finished) => {
-        if (!finished) return;
+    translateX.value = withTiming(direction * SWIPE_DISTANCE, { duration: 150 }, (finished) => {
+      if (!finished) return;
 
-        cardOpacity.value = 0;
-        runOnJS(onSwiped)(direction);
-      }
-    );
+      cardOpacity.value = 0;
+      runOnJS(onSwiped)(direction);
+    });
   };
 
   /*
@@ -136,31 +136,17 @@ export function useSwipeDeck(
         translateX: translateX.value,
       },
       {
-        rotate: `${interpolate(
-          translateX.value,
-          [-width / 2, 0, width / 2],
-          [-7, 0, 7]
-        )}deg`,
+        rotate: `${interpolate(translateX.value, [-width / 2, 0, width / 2], [-7, 0, 7])}deg`,
       },
     ],
   }));
 
   const passStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(
-      translateX.value,
-      [-SWIPE_THRESHOLD, 0],
-      [1, 0],
-      'clamp'
-    ),
+    opacity: interpolate(translateX.value, [-SWIPE_THRESHOLD, 0], [1, 0], 'clamp'),
   }));
 
   const interestedStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(
-      translateX.value,
-      [0, SWIPE_THRESHOLD],
-      [0, 1],
-      'clamp'
-    ),
+    opacity: interpolate(translateX.value, [0, SWIPE_THRESHOLD], [0, 1], 'clamp'),
   }));
 
   return { gesture, buttonSwipe, cardStyle, passStyle, interestedStyle };
