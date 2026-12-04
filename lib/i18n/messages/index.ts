@@ -6,6 +6,7 @@ import { common } from './common';
 import { discover } from './discover';
 import { interests } from './interests';
 import { fields } from './fields';
+import { guest } from './guest';
 import { hvac } from './hvac';
 import { messages } from './messages';
 import { modals } from './modals';
@@ -29,7 +30,7 @@ export const en = {
   ...interests.en,
   ...messages.en,
   ...modals.en,
-  ...app.en,
+  ...app.en, ...guest.en,
   ...profile.en,
   ...positions.en,
   ...fields.en,
@@ -49,7 +50,7 @@ export const es: Record<keyof typeof en, string> = {
   ...interests.es,
   ...messages.es,
   ...modals.es,
-  ...app.es,
+  ...app.es, ...guest.es,
   ...profile.es,
   ...positions.es,
   ...fields.es,

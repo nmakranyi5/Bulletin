@@ -1,0 +1,121 @@
+import { defineMessages } from './define';
+
+export const guest = defineMessages(
+  {
+    'welcome.pitch': 'Hiring without the ghosting.',
+    'welcome.try': 'Try it out',
+    'welcome.create': 'Create account',
+    'welcome.haveAccount': 'Already have an account?',
+    'welcome.logIn': 'Log in',
+    'guest.sideTitle': 'Which side are you on?',
+    'guest.sideSub': 'Try the app with a few sample profiles. No account needed.',
+    'guest.seeker': "I'm looking for work",
+    'guest.seekerHint': 'Browse HVAC shops that are hiring',
+    'guest.recruiter': "I'm hiring",
+    'guest.recruiterHint': 'Browse HVAC techs',
+    'guest.subtitle': 'Preview · no account needed',
+    'guest.hint.step': 'Step {step} of {total}',
+    'guest.skip': 'Skip the tutorial',
+    'guest.next': 'Got it',
+    'guest.start': 'Start browsing',
+    'guest.hint1.title': 'Try it: swipe this card',
+    'guest.hint1.body':
+      'These are practice profiles. Swipe the card right if you like it, or left to skip it. The ✔ and ✖ buttons below do the same.',
+    'guest.hint1.right': 'Swipe right: I like it',
+    'guest.hint1.left': 'Swipe left: skip',
+    'guest.hint2.title': 'Tap a card to read more',
+    'guest.hint2.body':
+      'Tap the card to see all the details. Tap the top of the card to close it. Then swipe to move on.',
+    'guest.hint3.title': 'How bulletin. stops ghosting',
+    'guest.hint3.body':
+      'Ghosting is when someone never writes back. Here, when two people both like each other they can chat, and each person gets a time limit to reply (for example 24 hours). If someone goes quiet, everyone can see it. So you actually hear back.',
+    'guest.hint3.ok': 'Still time to reply',
+    'guest.hint3.late': 'Too slow: everyone can see it',
+    'guest.hint4.title': 'That was the practice. Now it is real.',
+    'guest.hint4.body':
+      'From here on you are looking at real profiles. Browse as much as you like, and swipe left to skip anyone. To like someone or send a message, you will need a free account. It takes about a minute.',
+    'guest.demoLike': 'In the real app, swiping right sends your interest. Here it just moves on.',
+    'guest.emptyTitle': "That's the preview.",
+    'guest.emptySeeker': 'Create a free account to see more HVAC jobs and connect with shops.',
+    'guest.emptyRecruiter': 'Create a free account to see more HVAC techs and connect with them.',
+    'guest.createFree': 'Create free account',
+    'wall.like': 'Create a free account to connect.',
+    'wall.interests': 'Create a free account to see your interests.',
+    'wall.messages': 'Create a free account to start chatting.',
+    'wall.profile': 'Create a free account to set up your profile.',
+    'wall.body': 'It only takes a minute. Then you can send interests, chat and hear back.',
+    'wall.login': 'I already have an account',
+    'wall.later': 'Keep looking',
+    'guest.sampleTag': 'Sample',
+    'demo.r1.desc':
+      'Family-owned shop doing residential service and replacements. Small, steady crew.',
+    'demo.r2.desc': 'Commercial rooftop and chiller work. Lots of overtime if you want it.',
+    'demo.r3.desc': 'New construction installs. Mostly weekdays, newer equipment, tools provided.',
+    'demo.c1.desc':
+      'Five years of residential service. Looking for a shop with room to grow into a lead role.',
+    'demo.c2.desc': 'Installer on new builds, ready to move into service. Clean record, own tools.',
+    'demo.c3.desc': 'Apprentice finishing my EPA 608. Eager to learn and show up on time.',
+  },
+  {
+    'welcome.pitch': 'Contratación sin ghosting.',
+    'welcome.try': 'Pruébala',
+    'welcome.create': 'Crear cuenta',
+    'welcome.haveAccount': '¿Ya tienes cuenta?',
+    'welcome.logIn': 'Inicia sesión',
+    'guest.sideTitle': '¿De qué lado estás?',
+    'guest.sideSub': 'Prueba la app con unos perfiles de ejemplo. No necesitas cuenta.',
+    'guest.seeker': 'Busco trabajo',
+    'guest.seekerHint': 'Mira talleres de HVAC que contratan',
+    'guest.recruiter': 'Estoy contratando',
+    'guest.recruiterHint': 'Mira técnicos de HVAC',
+    'guest.subtitle': 'Vista previa · sin cuenta',
+    'guest.hint.step': 'Paso {step} de {total}',
+    'guest.skip': 'Omitir el tutorial',
+    'guest.next': 'Entendido',
+    'guest.start': 'Empezar a explorar',
+    'guest.hint1.title': 'Pruébalo: desliza esta tarjeta',
+    'guest.hint1.body':
+      'Estos son perfiles de práctica. Desliza la tarjeta a la derecha si te gusta, o a la izquierda para saltarla. Los botones ✔ y ✖ de abajo hacen lo mismo.',
+    'guest.hint1.right': 'Derecha: me gusta',
+    'guest.hint1.left': 'Izquierda: saltar',
+    'guest.hint2.title': 'Toca una tarjeta para ver más',
+    'guest.hint2.body':
+      'Toca la tarjeta para ver todos los detalles. Toca la parte de arriba para cerrarla. Luego desliza para continuar.',
+    'guest.hint3.title': 'Así evita bulletin. el ghosting',
+    'guest.hint3.body':
+      'Ghosting es cuando alguien nunca te contesta. Aquí, cuando dos personas se gustan pueden chatear, y cada una tiene un tiempo límite para responder (por ejemplo 24 horas). Si alguien se queda callado, todos lo ven. Así sí recibes respuesta.',
+    'guest.hint3.ok': 'Todavía hay tiempo para responder',
+    'guest.hint3.late': 'Muy lento: todos lo ven',
+    'guest.hint4.title': 'Eso fue la práctica. Ahora es de verdad.',
+    'guest.hint4.body':
+      'De aquí en adelante ves perfiles reales. Explora todo lo que quieras y desliza a la izquierda para saltar a cualquiera. Para darle me gusta a alguien o enviar un mensaje necesitarás una cuenta gratis. Toma como un minuto.',
+    'guest.demoLike':
+      'En la app real, deslizar a la derecha envía tu interés. Aquí solo pasa a la siguiente.',
+    'guest.emptyTitle': 'Eso fue la vista previa.',
+    'guest.emptySeeker':
+      'Crea una cuenta gratis para ver más empleos de HVAC y conectar con talleres.',
+    'guest.emptyRecruiter':
+      'Crea una cuenta gratis para ver más técnicos de HVAC y conectar con ellos.',
+    'guest.createFree': 'Crear cuenta gratis',
+    'wall.like': 'Crea una cuenta gratis para conectar.',
+    'wall.interests': 'Crea una cuenta gratis para ver tus intereses.',
+    'wall.messages': 'Crea una cuenta gratis para empezar a chatear.',
+    'wall.profile': 'Crea una cuenta gratis para configurar tu perfil.',
+    'wall.body':
+      'Toma solo un minuto. Después podrás enviar intereses, chatear y recibir respuesta.',
+    'wall.login': 'Ya tengo una cuenta',
+    'wall.later': 'Seguir viendo',
+    'guest.sampleTag': 'Ejemplo',
+    'demo.r1.desc':
+      'Taller familiar de servicio residencial y reemplazos. Cuadrilla pequeña y estable.',
+    'demo.r2.desc':
+      'Trabajo comercial en azoteas y enfriadores. Muchas horas extra si las quieres.',
+    'demo.r3.desc':
+      'Instalaciones en obra nueva. Casi siempre entre semana, equipo nuevo y herramientas incluidas.',
+    'demo.c1.desc':
+      'Cinco años en servicio residencial. Busco un taller donde pueda crecer hasta ser líder.',
+    'demo.c2.desc':
+      'Instalador en obras nuevas, listo para pasar a servicio. Buen historial y herramientas propias.',
+    'demo.c3.desc': 'Aprendiz terminando mi EPA 608. Con ganas de aprender y llegar puntual.',
+  }
+);

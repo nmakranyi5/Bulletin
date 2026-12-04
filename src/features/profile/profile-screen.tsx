@@ -1,5 +1,17 @@
 import { Session } from '@supabase/supabase-js';
-import { BadgeCheck, BriefcaseBusiness, ChevronRight, CircleHelp, Download, Pencil, Settings, ShieldCheck, Trash2, UserRound } from 'lucide-react-native';
+import {
+  BadgeCheck,
+  BriefcaseBusiness,
+  ChevronRight,
+  CircleHelp,
+  Download,
+  Mail,
+  Pencil,
+  Settings,
+  ShieldCheck,
+  Trash2,
+  UserRound,
+} from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../lib/app-theme';
@@ -13,6 +25,7 @@ import { kindsFor } from '../../../lib/verification';
 import { Verification, fetchVerifications } from './verifications';
 import { PhoneVerifyModal } from './phone-verify-modal';
 import { fetchRatings } from './ratings';
+import { contactSupport } from '../../../lib/support';
 import { usePwaInstall } from '../../hooks/use-pwa-install';
 import { useRefreshControl } from '../../hooks/use-refresh-control';
 import { useSharedStyles } from '../../styles/shared';
@@ -107,8 +120,13 @@ export function ProfileScreen({
     kindsFor(profile.is_recruiter).every((k) => verifications.some((v) => v.kind === k));
 
   const roleLine = profile?.is_recruiter
-    ? [profile.recruiter_title && tv(profile.recruiter_title), profile.company_name].filter(Boolean).join(t('profile.at'))
-    : [profile?.trade_role && tv(profile.trade_role), profile && formatWorkerEpa(profile.epa_608_types)]
+    ? [profile.recruiter_title && tv(profile.recruiter_title), profile.company_name]
+        .filter(Boolean)
+        .join(t('profile.at'))
+    : [
+        profile?.trade_role && tv(profile.trade_role),
+        profile && formatWorkerEpa(profile.epa_608_types),
+      ]
         .filter(Boolean)
         .join(' · ');
 
@@ -264,6 +282,11 @@ export function ProfileScreen({
             <Pressable style={local.replayRow} onPress={onReplayTutorial}>
               <CircleHelp size={18} color={c.textSecondary} strokeWidth={2.2} />
               <Text style={local.replayText}>{t('profile.replayTour')}</Text>
+            </Pressable>
+
+            <Pressable style={local.replayRow} onPress={contactSupport} accessibilityRole="button">
+              <Mail size={18} color={c.textSecondary} strokeWidth={2.2} />
+              <Text style={local.replayText}>{t('support.row')}</Text>
             </Pressable>
 
             <Pressable style={local.deleteAccountRow} onPress={() => setShowDelete(true)}>

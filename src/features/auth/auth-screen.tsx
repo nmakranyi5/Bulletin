@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import {
   Alert,
@@ -12,21 +13,37 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { authRedirectUrl } from '../../../lib/auth-links';
+import { contactSupport, SUPPORT_EMAIL } from '../../../lib/support';
 import { useTheme } from '../../../lib/app-theme';
 import { supabase } from '../../../lib/supabase';
 import { useSharedStyles } from '../../styles/shared';
-import { LANGUAGES, useI18n, useT } from '../../../lib/i18n';
+import { useT } from '../../../lib/i18n';
+import { LanguageToggle } from '../../components/language-toggle';
 import { ForgotPasswordScreen } from './forgot-password-screen';
 
-export function AuthScreen({ setRecovering }: { setRecovering: (value: boolean) => void }) {
+export function AuthScreen({
+  setRecovering,
+  initialMode = 'signIn',
+  initialRole = 'seeker',
+  onBack,
+  upgradeGuest = false,
+}: {
+  setRecovering: (value: boolean) => void;
+  initialMode?: 'signIn' | 'signUp';
+  initialRole?: 'seeker' | 'recruiter';
+  // Shown as a back arrow (used when arriving from the welcome screen).
+  onBack?: () => void;
+  // The person is trying the app as a guest: sign-up turns that guest into the account, so
+  // nothing they did is lost.
+  upgradeGuest?: boolean;
+}) {
   const t = useT();
-  const { language, setSetting: setLanguageSetting } = useI18n();
   const c = useTheme().colors;
   const shared = useSharedStyles();
   const local = useLocalStyles();
   const [showForgot, setShowForgot] = useState(false);
-  const [mode, setMode] = useState<'signIn' | 'signUp'>('signIn');
-  const [role, setRole] = useState<'seeker' | 'recruiter'>('seeker');
+  const [mode, setMode] = useState<'signIn' | 'signUp'>(initialMode);
+  const [role, setRole] = useState<'seeker' | 'recruiter'>(initialRole);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -39,18 +56,26 @@ export function AuthScreen({ setRecovering }: { setRecovering: (value: boolean) 
 
     setLoading(true);
 
+    const redirect = Platform.OS === 'web' ? { emailRedirectTo: authRedirectUrl() } : {};
+
     const { error } =
-      mode === 'signUp'
-        ? await supabase.auth.signUp({
-            email: email.trim(),
-            password,
-            options: {
-              data: { role },
-              // Web: the confirmation link comes back to the site you signed up on.
-              ...(Platform.OS === 'web' ? { emailRedirectTo: authRedirectUrl() } : {}),
-            },
-          })
-        : await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      mode === 'signUp' && upgradeGuest
+        ? // A guest becomes this account (same user, so nothing they did is lost).
+          await supabase.auth.updateUser(
+            { email: email.trim(), password, data: { role } },
+            redirect
+          )
+        : mode === 'signUp'
+          ? await supabase.auth.signUp({
+              email: email.trim(),
+              password,
+              options: {
+                data: { role },
+                // Web: the confirmation link comes back to the site you signed up on.
+                ...redirect,
+              },
+            })
+          : await supabase.auth.signInWithPassword({ email: email.trim(), password });
 
     setLoading(false);
 
@@ -85,6 +110,17 @@ export function AuthScreen({ setRecovering }: { setRecovering: (value: boolean) 
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
+          {onBack && (
+            <Pressable
+              style={local.backRow}
+              onPress={onBack}
+              accessibilityRole="button"
+              hitSlop={10}
+            >
+              <ArrowLeft size={18} color={c.textSecondary} strokeWidth={2.4} />
+              <Text style={[shared.subtitle, local.backText]}>{t('common.back')}</Text>
+            </Pressable>
+          )}
           <Text style={shared.logo}>bulletin.</Text>
           <Text style={shared.subtitle}>
             {mode === 'signIn' ? t('auth.welcomeBack') : t('auth.createAccount')}
@@ -169,26 +205,19 @@ export function AuthScreen({ setRecovering }: { setRecovering: (value: boolean) 
             </Pressable>
           )}
 
+          <Pressable
+            style={local.helpRow}
+            onPress={contactSupport}
+            accessibilityRole="link"
+            hitSlop={8}
+          >
+            <Text style={[shared.subtitle, local.helpText]}>
+              {t('support.needHelp')} <Text style={local.helpLink}>{SUPPORT_EMAIL}</Text>
+            </Text>
+          </Pressable>
+
           <View style={local.languageRow}>
-            {LANGUAGES.map((l, i) => (
-              <Pressable
-                key={l.code}
-                onPress={() => setLanguageSetting(l.code)}
-                accessibilityRole="button"
-                hitSlop={8}
-              >
-                <Text
-                  style={[
-                    shared.subtitle,
-                    local.languageText,
-                    language === l.code && local.languageTextActive,
-                    i > 0 && { marginLeft: 14 },
-                  ]}
-                >
-                  {l.label}
-                </Text>
-              </Pressable>
-            ))}
+            <LanguageToggle />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -202,10 +231,38 @@ function useLocalStyles() {
   return useMemo(
     () =>
       StyleSheet.create({
+        backRow: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 6,
+          alignSelf: 'flex-start',
+          marginBottom: 18,
+        },
+
+        backText: {
+          marginTop: 0,
+          fontWeight: '600',
+        },
+
+        helpRow: {
+          alignItems: 'center',
+          marginTop: 28,
+        },
+
+        helpText: {
+          marginTop: 0,
+          textAlign: 'center',
+        },
+
+        helpLink: {
+          color: c.text,
+          fontWeight: '600',
+        },
+
         languageRow: {
           flexDirection: 'row',
           justifyContent: 'center',
-          marginTop: 28,
+          marginTop: 16,
         },
 
         languageText: {

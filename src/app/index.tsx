@@ -13,7 +13,7 @@ import { reasonsFor } from '../../lib/decline-reasons';
 import { supabase } from '../../lib/supabase';
 import { LoadingScreen } from '../components/loading-screen';
 import { TabBar, TabKey } from '../components/tab-bar';
-import { AuthScreen } from '../features/auth/auth-screen';
+import { GuestFlow } from '../features/guest/guest-flow';
 import { ResetPasswordScreen } from '../features/auth/reset-password-screen';
 import { useAuthSession } from '../features/auth/use-auth-session';
 import { DiscoverScreen } from '../features/discover/discover-screen';
@@ -56,12 +56,16 @@ export default function Index() {
   const { session, authLoading, recovering, setRecovering, onboarded, setOnboarded, retry } =
     useAuthSession();
 
-  if (authLoading || (session && onboarded === null)) {
+  // A guest has an anonymous session (so they can look through the real deck) but is not
+  // signed in: they stay in the welcome / guest flow until they make or log into an account.
+  const isGuest = !session || session.user.is_anonymous;
+
+  if (authLoading || (!isGuest && onboarded === null)) {
     return <LoadingScreen onRetry={retry} />;
   }
 
-  if (!session) {
-    return <AuthScreen setRecovering={setRecovering} />;
+  if (!session || session.user.is_anonymous) {
+    return <GuestFlow session={session} setRecovering={setRecovering} />;
   }
 
   if (recovering) {

@@ -84,3 +84,26 @@ exactly the same keys as the English one, so a missing translation is a compile 
 - To add a language: add it to `LANGUAGES` and the dictionaries in `lib/i18n/core.ts`, extend
   `defineMessages` with the new language, and fill in each area file (the compiler lists what is
   missing).
+
+## Guest mode
+
+Signed-out visitors land on a welcome screen with **Try it out**, **Create account** and **Log in**.
+"Try it out" lets them pick a side (looking for work / hiring) and look through Discover without
+an account: a short tutorial on made-up practice profiles first, then the real deck. Swiping left
+is free; liking, chatting and everything else asks for an account.
+
+To make this work:
+
+1. In the Supabase dashboard, turn on **Authentication > Sign In / Providers > Allow anonymous
+   sign-ins** (a guest is an anonymous user, so they can read the deck). Without it, guests only
+   see the practice profiles.
+2. Run `supabase/migrations/20261204000000_guest_accounts.sql` (or `all-migrations.sql`). It makes
+   guests read-only at the database level: no profile, interests, messages or uploads.
+3. Creating an account from guest mode upgrades the same user (`updateUser` with email and
+   password), so nothing is lost.
+
+Anonymous users pile up, so clear old ones now and then:
+
+```sql
+delete from auth.users where is_anonymous and created_at < now() - interval '30 days';
+```

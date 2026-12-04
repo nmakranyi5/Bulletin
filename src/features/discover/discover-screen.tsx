@@ -1,5 +1,5 @@
 import { Check, Handshake, X } from 'lucide-react-native';
-import { useMemo } from 'react';
+import { ReactNode, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
@@ -28,6 +28,8 @@ export function DiscoverScreen({
   isRecruiter,
   me,
   loading,
+  guest,
+  banner,
 }: {
   cards: any[];
   topCard: any | undefined;
@@ -44,6 +46,11 @@ export function DiscoverScreen({
   isRecruiter: boolean;
   me: any;
   loading: boolean;
+  // Guest mode: no interest counter, a "preview" subtitle, and an empty state that asks for an
+  // account instead of offering a refresh.
+  guest?: { onCreateAccount: () => void };
+  // Shown between the header and the cards (the guest tutorial's speech bubble).
+  banner?: ReactNode;
 }) {
   const c = useTheme().colors;
   const shared = useSharedStyles();
@@ -61,17 +68,25 @@ export function DiscoverScreen({
             <Text style={shared.logo}>bulletin.</Text>
             {!compact && (
               <Text style={shared.subtitle}>
-                {isRecruiter ? t('discover.findHire') : t('discover.findJob')}
+                {guest
+                  ? t('guest.subtitle')
+                  : isRecruiter
+                    ? t('discover.findHire')
+                    : t('discover.findJob')}
               </Text>
             )}
           </View>
 
-          <View style={local.interestCounter}>
-            <Handshake size={14} color={c.text} strokeWidth={2.4} />
-            <Text style={local.interestCounterText}>{interestsRemaining}</Text>
-          </View>
+          {!guest && (
+            <View style={local.interestCounter}>
+              <Handshake size={14} color={c.text} strokeWidth={2.4} />
+              <Text style={local.interestCounterText}>{interestsRemaining}</Text>
+            </View>
+          )}
         </View>
       </View>
+
+      {banner}
 
       {/* Deck */}
       <View style={local.deck}>
@@ -88,11 +103,7 @@ export function DiscoverScreen({
                  */
                 if (!isTop) {
                   return (
-                    <View
-                      key={card.id}
-                      pointerEvents="none"
-                      style={local.card}
-                    >
+                    <View key={card.id} pointerEvents="none" style={local.card}>
                       {isRecruiter ? (
                         <WorkerCardContent candidate={card} />
                       ) : (
@@ -109,27 +120,15 @@ export function DiscoverScreen({
                   <GestureDetector key={card.id} gesture={gesture}>
                     <Animated.View style={[local.card, cardStyle]}>
                       {/* Pass badge */}
-                      <Animated.View
-                        style={[
-                          local.swipeBadge,
-                          local.passBadge,
-                          passStyle,
-                        ]}
-                      >
+                      <Animated.View style={[local.swipeBadge, local.passBadge, passStyle]}>
                         <Text style={local.passText}>{t('discover.pass')}</Text>
                       </Animated.View>
 
                       {/* Interested badge */}
                       <Animated.View
-                        style={[
-                          local.swipeBadge,
-                          local.interestedBadge,
-                          interestedStyle,
-                        ]}
+                        style={[local.swipeBadge, local.interestedBadge, interestedStyle]}
                       >
-                        <Text style={local.interestedText}>
-                          {t('discover.interested')}
-                        </Text>
+                        <Text style={local.interestedText}>{t('discover.interested')}</Text>
                       </Animated.View>
 
                       {isRecruiter ? (
@@ -153,28 +152,36 @@ export function DiscoverScreen({
           </>
         ) : (
           <RefreshableEmpty refreshControl={refreshControl}>
-          <View style={shared.emptyState}>
-            <Text style={shared.emptyTitle}>
-              {loading ? t('common.loading') : t('discover.caughtUp')}
-            </Text>
-
-            {!loading && (
-              <Text style={shared.emptySubtitle}>
-                {isRecruiter
-                  ? t('discover.noCandidates')
-                  : t('discover.noPositions')}
+            <View style={shared.emptyState}>
+              <Text style={shared.emptyTitle}>
+                {loading
+                  ? t('common.loading')
+                  : guest
+                    ? t('guest.emptyTitle')
+                    : t('discover.caughtUp')}
               </Text>
-            )}
 
-            <Pressable
-              style={shared.refreshButton}
-              onPress={onRefresh}
-            >
-              <Text style={shared.refreshText}>
-                {t('common.refresh')}
-              </Text>
-            </Pressable>
-          </View>
+              {!loading && (
+                <Text style={shared.emptySubtitle}>
+                  {guest
+                    ? isRecruiter
+                      ? t('guest.emptyRecruiter')
+                      : t('guest.emptySeeker')
+                    : isRecruiter
+                      ? t('discover.noCandidates')
+                      : t('discover.noPositions')}
+                </Text>
+              )}
+
+              <Pressable
+                style={shared.refreshButton}
+                onPress={guest && !loading ? guest.onCreateAccount : onRefresh}
+              >
+                <Text style={shared.refreshText}>
+                  {guest && !loading ? t('guest.createFree') : t('common.refresh')}
+                </Text>
+              </Pressable>
+            </View>
           </RefreshableEmpty>
         )}
       </View>
@@ -185,23 +192,19 @@ export function DiscoverScreen({
           <Pressable
             style={[local.actionButton, local.passButton]}
             onPress={() => buttonSwipe(-1)}
+            accessibilityRole="button"
+            accessibilityLabel={t('discover.passButton')}
           >
-            <X
-              size={28}
-              color={c.danger}
-              strokeWidth={2.6}
-            />
+            <X size={28} color={c.danger} strokeWidth={2.6} />
           </Pressable>
 
           <Pressable
             style={[local.actionButton, local.interestedButton]}
             onPress={() => buttonSwipe(1)}
+            accessibilityRole="button"
+            accessibilityLabel={t('discover.likeButton')}
           >
-            <Check
-              size={30}
-              color={c.onAccent}
-              strokeWidth={2.7}
-            />
+            <Check size={30} color={c.onAccent} strokeWidth={2.7} />
           </Pressable>
         </View>
       )}
