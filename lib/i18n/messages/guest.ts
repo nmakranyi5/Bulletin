@@ -10,9 +10,9 @@ export const guest = defineMessages(
     'guest.sideTitle': 'Which side are you on?',
     'guest.sideSub': 'Try the app with a few sample profiles. No account needed.',
     'guest.seeker': "I'm looking for work",
-    'guest.seekerHint': 'Browse HVAC shops that are hiring',
+    'guest.seekerHint': 'Browse shops that are hiring',
     'guest.recruiter': "I'm hiring",
-    'guest.recruiterHint': 'Browse HVAC techs',
+    'guest.recruiterHint': 'Browse skilled tradespeople',
     'guest.subtitle': 'Preview · no account needed',
     'guest.hint.step': 'Step {step} of {total}',
     'guest.skip': 'Skip the tutorial',
@@ -39,8 +39,8 @@ export const guest = defineMessages(
     'guest.replayLong': 'Replay the tutorial',
     'guest.hideTip': 'Hide this tip',
     'guest.emptyTitle': "That's the preview.",
-    'guest.emptySeeker': 'Create a free account to see more HVAC jobs and connect with shops.',
-    'guest.emptyRecruiter': 'Create a free account to see more HVAC techs and connect with them.',
+    'guest.emptySeeker': 'Create a free account to see more jobs and connect with shops.',
+    'guest.emptyRecruiter': 'Create a free account to see more tradespeople and connect with them.',
     'guest.createFree': 'Create free account',
     'guest.lockedTitle': 'Create a free account to unlock',
     'guest.lockedBody': 'Full profiles are only shown to members.',
@@ -55,12 +55,15 @@ export const guest = defineMessages(
     'guest.sampleTag': 'Sample',
     'demo.r1.desc':
       'Family-owned shop doing residential service and replacements. Small, steady crew.',
-    'demo.r2.desc': 'Commercial rooftop and chiller work. Lots of overtime if you want it.',
-    'demo.r3.desc': 'New construction installs. Mostly weekdays, newer equipment, tools provided.',
+    'demo.r2.desc':
+      'Commercial wiring, panels and lighting retrofits. Lots of overtime if you want it.',
+    'demo.r3.desc':
+      'New construction plumbing, from rough-in to finish. Mostly weekdays, tools provided.',
     'demo.c1.desc':
       'Five years of residential service. Looking for a shop with room to grow into a lead role.',
-    'demo.c2.desc': 'Installer on new builds, ready to move into service. Clean record, own tools.',
-    'demo.c3.desc': 'Apprentice finishing my EPA 608. Eager to learn and show up on time.',
+    'demo.c2.desc': 'Plumber on new builds, ready to move into service. Clean record, own tools.',
+    'demo.c3.desc':
+      'Apprentice electrician working toward my license. Eager to learn and show up on time.',
   },
   {
     'welcome.pitch': 'Contratación sin ghosting.',
@@ -71,9 +74,9 @@ export const guest = defineMessages(
     'guest.sideTitle': '¿De qué lado estás?',
     'guest.sideSub': 'Prueba la app con unos perfiles de ejemplo. No necesitas cuenta.',
     'guest.seeker': 'Busco trabajo',
-    'guest.seekerHint': 'Mira talleres de HVAC que contratan',
+    'guest.seekerHint': 'Mira talleres que contratan',
     'guest.recruiter': 'Estoy contratando',
-    'guest.recruiterHint': 'Mira técnicos de HVAC',
+    'guest.recruiterHint': 'Mira trabajadores de oficios',
     'guest.subtitle': 'Vista previa · sin cuenta',
     'guest.hint.step': 'Paso {step} de {total}',
     'guest.skip': 'Omitir el tutorial',
@@ -101,10 +104,9 @@ export const guest = defineMessages(
     'guest.replayLong': 'Repetir el tutorial',
     'guest.hideTip': 'Ocultar este consejo',
     'guest.emptyTitle': 'Eso fue la vista previa.',
-    'guest.emptySeeker':
-      'Crea una cuenta gratis para ver más empleos de HVAC y conectar con talleres.',
+    'guest.emptySeeker': 'Crea una cuenta gratis para ver más empleos y conectar con talleres.',
     'guest.emptyRecruiter':
-      'Crea una cuenta gratis para ver más técnicos de HVAC y conectar con ellos.',
+      'Crea una cuenta gratis para ver más trabajadores de oficios y conectar con ellos.',
     'guest.createFree': 'Crear cuenta gratis',
     'guest.lockedTitle': 'Crea una cuenta gratis para desbloquear',
     'guest.lockedBody': 'Los perfiles completos solo se muestran a los miembros.',
@@ -121,13 +123,14 @@ export const guest = defineMessages(
     'demo.r1.desc':
       'Taller familiar de servicio residencial y reemplazos. Cuadrilla pequeña y estable.',
     'demo.r2.desc':
-      'Trabajo comercial en azoteas y enfriadores. Muchas horas extra si las quieres.',
+      'Cableado comercial, paneles y modernización de iluminación. Muchas horas extra si las quieres.',
     'demo.r3.desc':
-      'Instalaciones en obra nueva. Casi siempre entre semana, equipo nuevo y herramientas incluidas.',
+      'Plomería en obra nueva, de la instalación base al acabado. Casi siempre entre semana y herramientas incluidas.',
     'demo.c1.desc':
       'Cinco años en servicio residencial. Busco un taller donde pueda crecer hasta ser líder.',
     'demo.c2.desc':
-      'Instalador en obras nuevas, listo para pasar a servicio. Buen historial y herramientas propias.',
-    'demo.c3.desc': 'Aprendiz terminando mi EPA 608. Con ganas de aprender y llegar puntual.',
+      'Plomero en obras nuevas, listo para pasar a servicio. Buen historial y herramientas propias.',
+    'demo.c3.desc':
+      'Aprendiz de electricista trabajando hacia mi licencia. Con ganas de aprender y llegar puntual.',
   }
 );

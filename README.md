@@ -121,4 +121,6 @@ trade badges (a green check once the matching license is verified under Profile 
 
 Run `supabase/migrations/20261205000000_trade_profiles.sql` (or `all-migrations.sql`) first: it adds
 the new profile columns and the `electrician_license` / `plumbing_license` verification kinds.
-Until it has run, the app falls back to the older profile fields and saving the new wizard fails.
+Also run `supabase/migrations/20261206000000_position_trade.sql`: job postings now name their trade
+(HVAC, plumber or electrician), the EPA 608 requirement only shows for HVAC jobs, and job seekers get
+the same trade chips in Discover. Until the first one has run, the app falls back to the older profile fields and saving the new wizard fails.

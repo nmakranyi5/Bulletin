@@ -1,3 +1,4 @@
+import { isProfession, professionLabel } from '../../../lib/trades';
 import { BriefcaseBusiness, MapPin, ShieldCheck } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -123,6 +124,7 @@ export function RecruiterCardContent({
       ? t('discover.repliesWithin', { window: URGENCY[urgencyOf(primary)].windowLabel })
       : null,
     primary ? closesOn(primary) : null,
+    primary?.trade && isProfession(primary.trade) ? professionLabel(primary.trade) : null,
     ...schedules,
     primary?.epa_608_required ? t('discover.epaPlus', { type: primary.epa_608_required }) : null,
     primary?.min_experience_years

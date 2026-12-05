@@ -37,7 +37,7 @@ export const fields = defineMessages(
     'recruiter.work.title': 'What you do',
     'recruiter.work.subtitle': 'The kind of work your crews take on.',
     'recruiter.area.title': 'Where you work',
-    'recruiter.area.subtitle': 'Your service area, so nearby techs can find you.',
+    'recruiter.area.subtitle': 'Your service area, so nearby workers can find you.',
     'recruiter.companyRequired': 'Company name is required.',
     'recruiter.yearBody': 'Enter the four-digit year your company was established, e.g. 2005.',
     'recruiter.companyName': 'Company name',
@@ -126,7 +126,8 @@ export const fields = defineMessages(
     'recruiter.work.title': 'A qué te dedicas',
     'recruiter.work.subtitle': 'El tipo de trabajo que hacen tus cuadrillas.',
     'recruiter.area.title': 'Dónde trabajas',
-    'recruiter.area.subtitle': 'Tu zona de servicio, para que los técnicos cercanos te encuentren.',
+    'recruiter.area.subtitle':
+      'Tu zona de servicio, para que los trabajadores cercanos te encuentren.',
     'recruiter.companyRequired': 'El nombre de la empresa es obligatorio.',
     'recruiter.yearBody':
       'Escribe el año de cuatro dígitos en que se fundó tu empresa, p. ej. 2005.',

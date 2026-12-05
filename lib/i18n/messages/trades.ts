@@ -28,7 +28,7 @@ export const trades = defineMessages(
     'trade.lift': 'Can lift 50+ lbs',
     'trade.verified': 'Verified {trade}',
     'sk.trade.title': "What's your trade?",
-    'sk.trade.subtitle': 'Pick the work you do. HVAC shops often hire across these trades.',
+    'sk.trade.subtitle': 'Pick the work you do. Shops hire across these trades.',
     'sk.trade.label': 'YOUR TRADE (PICK ALL THAT APPLY)',
     'sk.trade.err': 'Pick at least one trade.',
     'sk.loc.title': 'Where are you?',
@@ -103,8 +103,7 @@ export const trades = defineMessages(
     'trade.lift': 'Puede cargar 50+ lb',
     'trade.verified': '{trade} verificado',
     'sk.trade.title': '¿Cuál es tu oficio?',
-    'sk.trade.subtitle':
-      'Elige el trabajo que haces. Las empresas de HVAC suelen contratar en varios oficios.',
+    'sk.trade.subtitle': 'Elige el trabajo que haces. Los talleres contratan en varios oficios.',
     'sk.trade.label': 'TU OFICIO (ELIGE TODOS LOS QUE APLIQUEN)',
     'sk.trade.err': 'Elige al menos un oficio.',
     'sk.loc.title': '¿Dónde estás?',
