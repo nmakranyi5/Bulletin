@@ -4,6 +4,7 @@ import { Alert, LayoutAnimation } from 'react-native';
 
 import { isOpenForCandidates } from '../../../lib/close-date';
 import { supabase } from '../../../lib/supabase';
+import { fetchBlockedIds } from '../safety/safety';
 import { serverNow } from '../../../lib/time';
 import { fetchRatings } from '../profile/ratings';
 import { fetchVerifications } from '../profile/verifications';
@@ -122,9 +123,13 @@ export function useDiscover(
       return;
     }
 
+    // People you've blocked, or who blocked you (they never see why they vanished).
+    const blockedIds = await fetchBlockedIds();
+
     const excludeIds = [
       ...(sentTo.data ?? []).map((r: any) => r.to_user),
       ...(receivedFrom.data ?? []).map((r: any) => r.from_user),
+      ...blockedIds,
       session.user.id,
     ];
 

@@ -32,8 +32,11 @@ import { MessagesScreen } from '../features/messages/messages-screen';
 import { useMatches } from '../features/messages/use-matches';
 import { useReplyWindowNotices } from '../features/messages/use-reply-window-notices';
 import { ProfileDetailModal } from '../features/profile/profile-detail-modal';
+import { SafetyHost } from '../features/safety/safety-host';
+import { SafetyTarget } from '../features/safety/safety';
 import { OnboardingScreen } from '../features/profile/onboarding-screen';
 import { PositionsScreen } from '../features/profile/positions-screen';
+import { ReviewReportsScreen } from '../features/profile/review-reports-screen';
 import { ReviewVerificationsScreen } from '../features/profile/review-verifications-screen';
 import { VerificationScreen } from '../features/profile/verification-screen';
 import { ProfileScreen } from '../features/profile/profile-screen';
@@ -103,6 +106,7 @@ function MainApp({ session }: { session: Session }) {
   const [managingPositions, setManagingPositions] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [reviewing, setReviewing] = useState(false);
+  const [reviewingReports, setReviewingReports] = useState(false);
   // Which sub-tab each screen is on. They live here (not in the screens) so switching to
   // another tab and back puts you where you were.
   const [interestsSub, setInterestsSub] = useState<'sent' | 'received'>('received');
@@ -113,6 +117,8 @@ function MainApp({ session }: { session: Session }) {
 
   // Whose full card is open (from Interests or Messages). A received interest also
   // carries Accept / Decline.
+  // Who the report / block sheet is open for.
+  const [safetyTarget, setSafetyTarget] = useState<SafetyTarget | null>(null);
   const [profileView, setProfileView] = useState<{
     userId: string;
     positionId?: string | null;
@@ -268,6 +274,10 @@ function MainApp({ session }: { session: Session }) {
     return subScreen(<ReviewVerificationsScreen onBack={() => setReviewing(false)} />);
   }
 
+  if (reviewingReports) {
+    return subScreen(<ReviewReportsScreen onBack={() => setReviewingReports(false)} />);
+  }
+
   if (managingPositions) {
     return subScreen(
       <PositionsScreen session={session} onBack={() => setManagingPositions(false)} />
@@ -317,6 +327,9 @@ function MainApp({ session }: { session: Session }) {
             loading={discover.discoverLoading}
             professionFilter={professionFilter}
             onProfessionFilter={setProfessionFilter}
+            onSafety={(card) =>
+              setSafetyTarget({ userId: card.id, name: card.name || card.company_name || '' })
+            }
           />
         )}
 
@@ -355,6 +368,13 @@ function MainApp({ session }: { session: Session }) {
                 setProfileView({
                   userId: matches.selectedMatch!.otherUserId,
                   positionId: matches.selectedMatch!.positionId,
+                })
+              }
+              onSafety={() =>
+                setSafetyTarget({
+                  userId: matches.selectedMatch!.otherUserId,
+                  name: matches.selectedMatch!.name,
+                  interestId: matches.selectedMatch!.id,
                 })
               }
               replyRequest={matches.replyRequests.find(
@@ -396,6 +416,8 @@ function MainApp({ session }: { session: Session }) {
             onManagePositions={() => setManagingPositions(true)}
             onVerification={() => setVerifying(true)}
             onReviewVerifications={() => setReviewing(true)}
+            onReviewReports={() => setReviewingReports(true)}
+            onBlockedChanged={() => discover.fetchDiscoverCards()}
             onReplayTutorial={() => {
               matches.setSelectedMatch(null);
               setActiveTab('discover');
@@ -437,6 +459,11 @@ function MainApp({ session }: { session: Session }) {
         positionId={profileView?.positionId}
         me={myProfile}
         onClose={() => setProfileView(null)}
+        onSafety={(userId, name) => {
+          // One popup at a time (stacked popups are unreliable on phones).
+          setProfileView(null);
+          setSafetyTarget({ userId, name });
+        }}
         footer={
           profileView?.received ? (
             <>
@@ -463,6 +490,19 @@ function MainApp({ session }: { session: Session }) {
             </>
           ) : null
         }
+      />
+
+      <SafetyHost
+        target={safetyTarget}
+        onClose={() => setSafetyTarget(null)}
+        onDone={() => {
+          // They're gone from every list now: leave their chat and reload what's on screen.
+          setProfileView(null);
+          matches.setSelectedMatch(null);
+          interests.fetchInterests({ silent: true });
+          matches.fetchMatches({ silent: true });
+          discover.fetchDiscoverCards();
+        }}
       />
 
       <DeclineModal

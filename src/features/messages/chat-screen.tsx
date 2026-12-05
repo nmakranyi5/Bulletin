@@ -4,6 +4,7 @@ import {
   Ban,
   Check,
   CheckCheck,
+  Flag,
   Pencil,
   Send,
   Trash2,
@@ -60,6 +61,7 @@ export function ChatScreen({
   onClose,
   onDelete,
   onViewProfile,
+  onSafety,
   replyRequest,
   onRequestWindow,
   onRespondWindow,
@@ -72,6 +74,8 @@ export function ChatScreen({
   onDelete: () => void;
   // Opens the other person's full card.
   onViewProfile: () => void;
+  // Report or block the other person.
+  onSafety: () => void;
   // The open request to change this chat's reply time, if any.
   replyRequest?: ReplyRequest;
   // Ask for a different reply time; resolves true when sent.
@@ -410,6 +414,15 @@ export function ChatScreen({
           </View>
         </Pressable>
 
+        <Pressable
+          onPress={onSafety}
+          hitSlop={10}
+          style={shared.chatBackButton}
+          accessibilityRole="button"
+          accessibilityLabel={t('safety.open')}
+        >
+          <Flag size={19} color={c.textSecondary} strokeWidth={2.2} />
+        </Pressable>
         {archived && (
           <Pressable onPress={onDelete} hitSlop={10} style={shared.chatBackButton}>
             <Trash2 size={20} color={c.danger} strokeWidth={2.2} />

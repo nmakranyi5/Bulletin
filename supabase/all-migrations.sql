@@ -2679,3 +2679,475 @@ alter table public.positions
 
 -- Everything posted before this was HVAC.
 update public.positions set trade = 'hvac' where trade is null;
+
+-- ===== 20261207000000_report_block.sql =====
+-- Report and block. Blocking is silent: the other person is never told, they just stop
+-- appearing (and can't contact you). Reports go to the reviewers (profiles.is_reviewer) and are
+-- read in the Supabase table editor (Table Editor > reports) or with the SELECT at the bottom.
+
+-- ---------------------------------------------------------------------------------------
+-- Blocks. Written only through block_user() / unblock_user(); a user can read only their own.
+-- ---------------------------------------------------------------------------------------
+create table if not exists public.blocks (
+  blocker_id uuid not null references public.profiles(id) on delete cascade,
+  blocked_id uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (blocker_id, blocked_id),
+  constraint blocks_not_self check (blocker_id <> blocked_id)
+);
+create index if not exists blocks_blocked_idx on public.blocks (blocked_id);
+
+alter table public.blocks enable row level security;
+drop policy if exists "blocks: see my own" on public.blocks;
+create policy "blocks: see my own" on public.blocks
+  for select to authenticated using (blocker_id = auth.uid());
+
+-- ---------------------------------------------------------------------------------------
+-- Reports. Written only through report_user(); only reviewers can read or update them.
+-- Names are copied in so a report stays useful if either account is later deleted.
+-- ---------------------------------------------------------------------------------------
+create table if not exists public.reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter_id uuid references public.profiles(id) on delete set null,
+  reported_id uuid references public.profiles(id) on delete set null,
+  interest_id uuid references public.interests(id) on delete set null,
+  reason text not null,
+  details text,
+  -- The last messages of the chat being reported (only when reported from inside a chat).
+  context jsonb,
+  reporter_name text,
+  reported_name text,
+  reported_username text,
+  status text not null default 'open',
+  created_at timestamptz not null default now(),
+  constraint reports_reason_valid check (reason in (
+    'harassment', 'scam', 'fake', 'inappropriate', 'discrimination', 'spam', 'other'
+  )),
+  constraint reports_status_valid check (status in ('open', 'reviewing', 'actioned', 'dismissed')),
+  constraint reports_details_length check (details is null or char_length(details) <= 1000)
+);
+create index if not exists reports_status_idx on public.reports (status, created_at desc);
+create index if not exists reports_reported_idx on public.reports (reported_id);
+
+alter table public.reports enable row level security;
+drop policy if exists "reports: reviewers read" on public.reports;
+drop policy if exists "reports: reviewers update" on public.reports;
+create policy "reports: reviewers read" on public.reports
+  for select to authenticated using (public.is_reviewer());
+create policy "reports: reviewers update" on public.reports
+  for update to authenticated using (public.is_reviewer()) with check (public.is_reviewer());
+
+-- ---------------------------------------------------------------------------------------
+-- Who is blocked, in either direction. Discover and the lists use it to hide those people.
+-- ---------------------------------------------------------------------------------------
+create or replace function public.blocked_ids()
+returns setof uuid
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select b.blocked_id from public.blocks b where b.blocker_id = auth.uid()
+  union
+  select b.blocker_id from public.blocks b where b.blocked_id = auth.uid();
+$$;
+
+create or replace function public.is_blocked_pair(a uuid, b uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.blocks x
+     where (x.blocker_id = a and x.blocked_id = b)
+        or (x.blocker_id = b and x.blocked_id = a)
+  );
+$$;
+
+-- Nobody can send an interest across a block (the message is deliberately vague).
+create or replace function public.check_interest_not_blocked()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if public.is_blocked_pair(new.from_user, new.to_user) then
+    raise exception 'This person is not available';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists interests_check_blocked on public.interests;
+create trigger interests_check_blocked
+  before insert on public.interests
+  for each row execute function public.check_interest_not_blocked();
+
+-- ... and nothing more can be said in a chat once either side has blocked the other.
+create or replace function public.check_message_not_blocked()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  a uuid;
+  b uuid;
+begin
+  select i.from_user, i.to_user into a, b from public.interests i where i.id = new.interest_id;
+  if a is not null and public.is_blocked_pair(a, b) then
+    raise exception 'This chat is closed';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists messages_check_blocked on public.messages;
+create trigger messages_check_blocked
+  before insert on public.messages
+  for each row execute function public.check_message_not_blocked();
+
+-- ---------------------------------------------------------------------------------------
+-- block_user: records the block, drops interests still waiting between the two (so nobody is
+-- marked as "not replying" to someone they blocked), archives any open chat, and hides that
+-- archive from the person who blocked.
+-- ---------------------------------------------------------------------------------------
+create or replace function public.block_user(p_user uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null or public.is_guest() then
+    raise exception 'Create an account to do this';
+  end if;
+  if p_user is null or p_user = me then
+    raise exception 'You can''t block yourself';
+  end if;
+  if not exists (select 1 from public.profiles where id = p_user) then
+    raise exception 'This person is not available';
+  end if;
+
+  insert into public.blocks (blocker_id, blocked_id) values (me, p_user)
+  on conflict do nothing;
+
+  delete from public.interests i
+   where i.status = 'pending'
+     and ((i.from_user = me and i.to_user = p_user) or (i.from_user = p_user and i.to_user = me));
+
+  update public.interests i
+     set status = 'closed',
+         closed_reason = 'other',
+         closed_note = null,
+         closed_at = now(),
+         closed_by = me,
+         from_chat_hidden = i.from_chat_hidden or i.from_user = me,
+         to_chat_hidden = i.to_chat_hidden or i.to_user = me
+   where i.status = 'accepted'
+     and ((i.from_user = me and i.to_user = p_user) or (i.from_user = p_user and i.to_user = me));
+
+  -- Chats that were already archived: hide them from the blocker too.
+  update public.interests i
+     set from_chat_hidden = i.from_chat_hidden or i.from_user = me,
+         to_chat_hidden = i.to_chat_hidden or i.to_user = me
+   where i.status = 'closed'
+     and ((i.from_user = me and i.to_user = p_user) or (i.from_user = p_user and i.to_user = me));
+end;
+$$;
+
+create or replace function public.unblock_user(p_user uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null or public.is_guest() then
+    raise exception 'Create an account to do this';
+  end if;
+  delete from public.blocks where blocker_id = auth.uid() and blocked_id = p_user;
+end;
+$$;
+
+-- ---------------------------------------------------------------------------------------
+-- report_user: files a report (optionally from inside a chat, which attaches the recent
+-- messages) and, if asked, blocks the person in the same step. At most 10 reports a day each.
+-- ---------------------------------------------------------------------------------------
+create or replace function public.report_user(
+  p_user uuid,
+  p_reason text,
+  p_details text default null,
+  p_interest uuid default null,
+  p_block boolean default true
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  ctx jsonb := null;
+  my_name text;
+  their_name text;
+  their_username text;
+begin
+  if me is null or public.is_guest() then
+    raise exception 'Create an account to do this';
+  end if;
+  if p_user is null or p_user = me then
+    raise exception 'You can''t report yourself';
+  end if;
+  select name, username into their_name, their_username from public.profiles where id = p_user;
+  if not found then
+    raise exception 'This person is not available';
+  end if;
+  if p_reason is null or p_reason not in (
+    'harassment', 'scam', 'fake', 'inappropriate', 'discrimination', 'spam', 'other'
+  ) then
+    raise exception 'Please choose a reason';
+  end if;
+  if char_length(coalesce(p_details, '')) > 1000 then
+    raise exception 'Please keep the details under 1000 characters';
+  end if;
+  if (select count(*) from public.reports r
+       where r.reporter_id = me and r.created_at > now() - interval '24 hours') >= 10 then
+    raise exception 'You''ve sent a lot of reports today. Please try again tomorrow.';
+  end if;
+
+  -- Attach the chat only if it really is a chat between these two people.
+  if p_interest is not null and exists (
+    select 1 from public.interests i
+     where i.id = p_interest
+       and ((i.from_user = me and i.to_user = p_user) or (i.from_user = p_user and i.to_user = me))
+  ) then
+    select coalesce(jsonb_agg(m order by m.at), '[]'::jsonb) into ctx
+      from (
+        select x.created_at as at,
+               case when x.sender_id = me then 'reporter' else 'reported' end as side,
+               case when x.deleted_at is null then x.body else null end as body,
+               (x.deleted_at is not null) as deleted
+          from public.messages x
+         where x.interest_id = p_interest
+         order by x.created_at desc
+         limit 30
+      ) m;
+  else
+    p_interest := null;
+  end if;
+
+  select name into my_name from public.profiles where id = me;
+
+  insert into public.reports (
+    reporter_id, reported_id, interest_id, reason, details, context,
+    reporter_name, reported_name, reported_username
+  ) values (
+    me, p_user, p_interest, p_reason, nullif(btrim(coalesce(p_details, '')), ''), ctx,
+    my_name, their_name, their_username
+  );
+
+  if p_block then
+    perform public.block_user(p_user);
+  end if;
+end;
+$$;
+
+revoke all on function public.blocked_ids() from public, anon;
+revoke all on function public.block_user(uuid) from public, anon;
+revoke all on function public.unblock_user(uuid) from public, anon;
+revoke all on function public.report_user(uuid, text, text, uuid, boolean) from public, anon;
+revoke all on function public.is_blocked_pair(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.blocked_ids() to authenticated;
+grant execute on function public.block_user(uuid) to authenticated;
+grant execute on function public.unblock_user(uuid) to authenticated;
+grant execute on function public.report_user(uuid, text, text, uuid, boolean) to authenticated;
+
+-- To review reports (newest first), run this in the SQL editor:
+--   select r.created_at, r.status, r.reason, r.reported_name, r.reported_username,
+--          r.reporter_name, r.details, r.context
+--     from public.reports r order by r.created_at desc;
+-- Mark one handled:  update public.reports set status = 'actioned' where id = '...';
+-- Remove someone for good: delete them under Authentication > Users.
+
+-- ===== 20261208000000_review_reports.sql =====
+-- Reviewing reports in the app (Profile > Review reports, for accounts with is_reviewer = true).
+-- To make an account a reviewer, run this once in the SQL editor:
+--   update public.profiles set is_reviewer = true where username = 'admin';
+
+-- Everything a reviewer needs on one row: both people, the reason, the chat that was attached,
+-- and how many reports that person has had in total.
+create or replace function public.list_reports(p_handled boolean default false)
+returns table (
+  id uuid,
+  created_at timestamptz,
+  status text,
+  reason text,
+  details text,
+  context jsonb,
+  reporter_name text,
+  reporter_username text,
+  reported_id uuid,
+  reported_name text,
+  reported_username text,
+  reported_company text,
+  reported_is_recruiter boolean,
+  reported_hidden boolean,
+  reports_against int
+)
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_reviewer() then
+    raise exception 'Reviewers only';
+  end if;
+
+  return query
+  select r.id,
+         r.created_at,
+         r.status,
+         r.reason,
+         r.details,
+         r.context,
+         coalesce(rp.name, r.reporter_name),
+         rp.username,
+         r.reported_id,
+         coalesce(dp.name, r.reported_name),
+         coalesce(dp.username, r.reported_username),
+         dp.company_name,
+         coalesce(dp.is_recruiter, false),
+         coalesce(dp.hidden_from_discover, false),
+         (select count(*)::int from public.reports x
+           where x.reported_id is not distinct from r.reported_id
+             and r.reported_id is not null)
+    from public.reports r
+    left join public.profiles rp on rp.id = r.reporter_id
+    left join public.profiles dp on dp.id = r.reported_id
+   where (r.status = 'open') <> p_handled
+   order by r.created_at desc
+   limit 200;
+end;
+$$;
+
+-- Marks a report handled or dismissed, or reopens it, and can hide the reported person from
+-- everyone's Discover deck (p_hide true / false; null leaves it as it is). Hiding does not stop
+-- them using the app or finishing chats they are already in: to remove someone completely,
+-- delete them under Authentication > Users in Supabase.
+create or replace function public.review_report(
+  p_report uuid,
+  p_status text,
+  p_hide boolean default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  who uuid;
+begin
+  if not public.is_reviewer() then
+    raise exception 'Reviewers only';
+  end if;
+  if p_status not in ('open', 'actioned', 'dismissed') then
+    raise exception 'Unknown status';
+  end if;
+
+  update public.reports set status = p_status where id = p_report returning reported_id into who;
+  if not found then
+    raise exception 'That report no longer exists';
+  end if;
+
+  if p_hide is not null and who is not null then
+    update public.profiles set hidden_from_discover = p_hide where id = who;
+  end if;
+end;
+$$;
+
+revoke all on function public.list_reports(boolean) from public, anon;
+revoke all on function public.review_report(uuid, text, boolean) from public, anon;
+grant execute on function public.list_reports(boolean) to authenticated;
+grant execute on function public.review_report(uuid, text, boolean) to authenticated;
+
+-- ===== 20261209000000_feedback.sql =====
+-- In-app feedback (Profile > Settings > Send feedback). Stored here and emailed to you by the
+-- notify-report Edge Function (add a second Database Webhook on this table, Insert only).
+-- Read them in Table Editor > feedback, or newest first with:
+--   select created_at, kind, user_name, user_username, role, email, message
+--     from public.feedback order by created_at desc;
+
+create table if not exists public.feedback (
+  id uuid primary key default gen_random_uuid(),
+  -- Deleting an account deletes its feedback too.
+  user_id uuid references public.profiles(id) on delete cascade,
+  kind text not null,
+  message text not null,
+  user_name text,
+  user_username text,
+  role text,
+  -- Only filled in when the person ticks "you can email me back".
+  email text,
+  created_at timestamptz not null default now(),
+  constraint feedback_kind_valid check (kind in ('idea', 'problem', 'other')),
+  constraint feedback_message_length check (char_length(message) between 1 and 2000)
+);
+create index if not exists feedback_created_idx on public.feedback (created_at desc);
+
+alter table public.feedback enable row level security;
+drop policy if exists "feedback: reviewers read" on public.feedback;
+create policy "feedback: reviewers read" on public.feedback
+  for select to authenticated using (public.is_reviewer());
+
+create or replace function public.send_feedback(
+  p_kind text,
+  p_message text,
+  p_contact_ok boolean default false
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  msg text := btrim(coalesce(p_message, ''));
+  who record;
+begin
+  if me is null or public.is_guest() then
+    raise exception 'Create an account to do this';
+  end if;
+  if p_kind is null or p_kind not in ('idea', 'problem', 'other') then
+    raise exception 'Please choose a type';
+  end if;
+  if char_length(msg) = 0 then
+    raise exception 'Please write a message';
+  end if;
+  if char_length(msg) > 2000 then
+    raise exception 'Please keep it under 2000 characters';
+  end if;
+  if (select count(*) from public.feedback f
+       where f.user_id = me and f.created_at > now() - interval '24 hours') >= 10 then
+    raise exception 'You''ve sent a lot of feedback today. Please try again tomorrow.';
+  end if;
+
+  select p.name, p.username, case when p.is_recruiter then 'employer' else 'job seeker' end as role
+    into who from public.profiles p where p.id = me;
+
+  insert into public.feedback (user_id, kind, message, user_name, user_username, role, email)
+  values (
+    me, p_kind, msg, who.name, who.username, who.role,
+    case when p_contact_ok then (select u.email from auth.users u where u.id = me) else null end
+  );
+end;
+$$;
+
+revoke all on function public.send_feedback(text, text, boolean) from public, anon;
+grant execute on function public.send_feedback(text, text, boolean) to authenticated;

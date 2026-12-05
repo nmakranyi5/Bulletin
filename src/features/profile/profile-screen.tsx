@@ -7,7 +7,10 @@ import {
   CircleHelp,
   Download,
   FileText,
+  Flag,
+  ShieldBan,
   Mail,
+  MessageSquare,
   Pencil,
   Settings,
   ShieldCheck,
@@ -33,6 +36,8 @@ import { usePwaInstall } from '../../hooks/use-pwa-install';
 import { useRefreshControl } from '../../hooks/use-refresh-control';
 import { useSharedStyles } from '../../styles/shared';
 import { DeleteAccountModal } from './delete-account-modal';
+import { BlockedModal } from '../safety/blocked-modal';
+import { FeedbackModal } from '../feedback/feedback-modal';
 import { LANGUAGES, tv, useI18n, useT } from '../../../lib/i18n';
 
 export function ProfileScreen({
@@ -42,6 +47,8 @@ export function ProfileScreen({
   onReplayTutorial,
   onVerification,
   onReviewVerifications,
+  onReviewReports,
+  onBlockedChanged,
 }: {
   session: Session;
   onEditProfile: () => void;
@@ -49,6 +56,9 @@ export function ProfileScreen({
   onReplayTutorial: () => void;
   onVerification: () => void;
   onReviewVerifications: () => void;
+  onReviewReports: () => void;
+  // After someone is unblocked, so Discover can show them again.
+  onBlockedChanged?: () => void;
 }) {
   const c = useTheme().colors;
   const router = useRouter();
@@ -69,6 +79,7 @@ export function ProfileScreen({
     professions?: string[] | null;
   } | null>(null);
   const [pendingReviews, setPendingReviews] = useState(0);
+  const [openReports, setOpenReports] = useState(0);
   // You've sent a verification request that's still being reviewed.
   const [myRequestInReview, setMyRequestInReview] = useState(false);
   const [verifications, setVerifications] = useState<Verification[] | null>(null);
@@ -77,6 +88,8 @@ export function ProfileScreen({
   const [loading, setLoading] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
+  const [showBlocked, setShowBlocked] = useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
   const { mode, setMode } = useTheme();
   const { setting, setSetting: setLanguageSetting } = useI18n();
   const { mode: installMode, install } = usePwaInstall();
@@ -116,6 +129,11 @@ export function ProfileScreen({
       .then(({ data: rows }) => setMyRequestInReview((rows ?? []).length > 0));
     fetchVerifications([session.user.id]).then((v) => setVerifications(v[session.user.id] ?? []));
     if (data?.is_reviewer) {
+      supabase
+        .from('reports')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'open')
+        .then(({ count }) => setOpenReports(count ?? 0));
       supabase
         .rpc('list_pending_verifications')
         .then(({ data: rows }) => setPendingReviews((rows ?? []).length));
@@ -237,6 +255,19 @@ export function ProfileScreen({
           </Pressable>
         )}
 
+        {profile?.is_reviewer && (
+          <Pressable style={local.accountActionRow} onPress={onReviewReports}>
+            <Flag size={20} color={c.textSecondary} strokeWidth={2} />
+            <Text style={local.accountActionText}>{t('profile.reviewReports')}</Text>
+            {openReports > 0 && (
+              <View style={local.reviewCount}>
+                <Text style={local.reviewCountText}>{openReports}</Text>
+              </View>
+            )}
+            <ChevronRight size={18} color={c.muted} strokeWidth={2} />
+          </Pressable>
+        )}
+
         {!loading && !profile?.phone_verified_at && (
           <Pressable style={local.accountActionRow} onPress={() => setShowPhone(true)}>
             <ShieldCheck size={20} color={c.textSecondary} strokeWidth={2} />
@@ -320,6 +351,24 @@ export function ProfileScreen({
 
             <Pressable
               style={local.replayRow}
+              onPress={() => setShowFeedback(true)}
+              accessibilityRole="button"
+            >
+              <MessageSquare size={18} color={c.textSecondary} strokeWidth={2.2} />
+              <Text style={local.replayText}>{t('feedback.row')}</Text>
+            </Pressable>
+
+            <Pressable
+              style={local.replayRow}
+              onPress={() => setShowBlocked(true)}
+              accessibilityRole="button"
+            >
+              <ShieldBan size={18} color={c.textSecondary} strokeWidth={2.2} />
+              <Text style={local.replayText}>{t('safety.blockedPeople')}</Text>
+            </Pressable>
+
+            <Pressable
+              style={local.replayRow}
               onPress={() => router.push('/privacy' as any)}
               accessibilityRole="link"
             >
@@ -355,6 +404,14 @@ export function ProfileScreen({
           setShowPhone(false);
           loadProfile();
         }}
+      />
+
+      <FeedbackModal visible={showFeedback} onClose={() => setShowFeedback(false)} />
+
+      <BlockedModal
+        visible={showBlocked}
+        onClose={() => setShowBlocked(false)}
+        onChanged={() => onBlockedChanged?.()}
       />
 
       <DeleteAccountModal

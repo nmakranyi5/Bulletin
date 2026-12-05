@@ -136,3 +136,32 @@ edit it there and bump `LEGAL_UPDATED`. They are linked from the welcome screen,
 The privacy policy says outright that bulletin. does not sell personal data. If that ever changes,
 the policy and the sign-up flow must change first. The text is a good-faith draft, not legal advice:
 have a lawyer read it, and fill in the company name and governing law once there is an entity.
+
+## Report email alerts
+
+New reports email you (the alert has the reason, the people involved and the note; the chat itself
+stays in Profile > Review reports). It is a small Edge Function plus a Database Webhook:
+
+1. Sign up at [resend.com](https://resend.com), add and verify your domain (`bulletinjobs.co`), and
+   create an API key.
+2. In Supabase, **Edge Functions > Deploy a new function > Via Editor**, name it `notify-report`,
+   and paste `supabase/functions/notify-report/index.ts`. (With the CLI:
+   `supabase functions deploy notify-report`.)
+3. **Edge Functions > Secrets**: add `RESEND_API_KEY`, `REPORT_ALERT_TO` (where alerts go, for
+   example `support@bulletinjobs.co`, comma-separate several) and `REPORT_FROM` (for example
+   `bulletin. <alerts@bulletinjobs.co>`).
+4. **Database > Webhooks > Create a new hook**: table `reports`, event **Insert** only, type
+   **Supabase Edge Functions**, function `notify-report`.
+5. Add a second hook the same way for **feedback** (Profile > Settings > Send feedback): table
+   `feedback`, **Insert** only, function `notify-report`. Replies go straight to the sender when
+   they ticked "you can email me back" (the email's Reply-To is theirs). Run
+   `supabase/migrations/20261209000000_feedback.sql` first. Read them any time with
+   `select created_at, kind, user_name, role, email, message from public.feedback order by created_at desc;`
+6. Test it: send yourself a report from a second account, or run in the SQL editor
+   `insert into public.reports (reason, reported_name, reporter_name) values ('spam', 'Test', 'Me');`
+   and delete the row afterwards.
+
+Marking a report handled does not send anything (only inserts do). If an email never arrives, look
+under Edge Functions > notify-report > Logs: a missing secret or an unverified sender domain shows
+up there. The logic is covered by a small test you can run with
+`node --experimental-strip-types` against the function file.

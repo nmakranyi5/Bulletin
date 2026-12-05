@@ -47,6 +47,8 @@ const privacyEn: LegalDoc = {
         'Profile (employers): your name, username, optional photo, company name, your title, company size, type of work, year founded, service area, whether you are licensed and insured, a description, and the jobs you post (title, pay, location, schedule, requirements).',
         'Your activity: interests you send and receive, who you decline and why, your messages, and your reply-time record. Reply times are used to show whether people answer on time.',
         'Verification: if you choose to get verified, a photo or PDF of your certification, license or insurance, plus a license number and state for contractor licenses, and your phone number if you verify it. Files are visible only to our reviewers and are deleted once a decision is made. Other people see a badge, never your documents or numbers.',
+        'Feedback: if you send feedback from the app, we keep your message, its type, your name and username, and your email address only if you tick the box allowing us to reply. If you delete your account, your feedback is deleted too.',
+        'Reports and blocks: if you report someone, we keep the report (the reason, anything you add, the names of both people, the date and, if you report from a chat, that chat’s recent messages). A block is simply a list of the people you chose to block. We never tell the other person you blocked or reported them.',
         'Guests: if you try the app without an account, we create an anonymous guest session so you can browse. It has no name or email.',
         'Technical data: basic logs your device and our hosting providers produce, such as IP address and device type, used to keep the service working and secure.',
       ],
@@ -75,6 +77,7 @@ const privacyEn: LegalDoc = {
         'Your messages are visible only to you and the person you are chatting with.',
         'Guests see real profiles blurred and cut down to a first name and last initial until they create an account.',
         'A verification badge shows that something was verified. It does not show your documents.',
+        'Reports you send are seen only by our reviewers, not by the person you reported.',
       ],
     },
     {
@@ -86,6 +89,7 @@ const privacyEn: LegalDoc = {
         'Supabase: our database, sign-in, file storage and hosting of your data.',
         'A text-message provider, through our sign-in service, if you choose to verify your phone number.',
         'OpenStreetMap services: when you enter a ZIP code or city, or use the map, the place you enter (and, for the map, your map position and IP address) is sent to OpenStreetMap to look it up and draw the map. The map library is loaded from a public content network.',
+        'An email service provider, which delivers emails such as password resets and safety alerts to our team (for example, that a report was sent, with its reason and the note the reporter wrote).',
         'Our website host, which serves the web version at bulletinjobs.co.',
         'Apple and Google, if you install the app from their stores, under their own terms and privacy policies.',
       ],
@@ -99,7 +103,7 @@ const privacyEn: LegalDoc = {
     {
       title: 'How long we keep it',
       body: [
-        'We keep your information while your account exists. Verification files are deleted once a decision is made. When you delete your account, we delete your profile, jobs, interests, messages, photo and resume, and your sign-in account. Some information may remain briefly in backups before it is overwritten, and we may keep limited records where the law requires or to prevent fraud and abuse. Guest sessions that are not used are cleared periodically.',
+        'We keep your information while your account exists. Verification files are deleted once a decision is made. When you delete your account, we delete your profile, jobs, interests, messages, photo and resume, and your sign-in account. Some information may remain briefly in backups before it is overwritten, and we may keep limited records where the law requires or to prevent fraud and abuse. Reports are kept as long as we need them to keep people safe, even after an account is deleted, and are seen only by our reviewers. Guest sessions that are not used are cleared periodically.',
       ],
     },
     {
@@ -160,6 +164,8 @@ const privacyEs: LegalDoc = {
         'Perfil (empresas): tu nombre, nombre de usuario, foto opcional, nombre de la empresa, tu puesto, tamaño de la empresa, tipo de trabajo, año de fundación, zona de servicio, si tienes licencia y seguro, una descripción y los empleos que publicas (título, pago, ubicación, horario, requisitos).',
         'Tu actividad: los intereses que envías y recibes, a quién rechazas y por qué, tus mensajes y tu historial de tiempos de respuesta. Los tiempos de respuesta se usan para mostrar si las personas contestan a tiempo.',
         'Verificación: si decides verificarte, una foto o PDF de tu certificación, licencia o seguro, además del número y estado de licencia para licencias de contratista, y tu número de teléfono si lo verificas. Los archivos solo los ven nuestros revisores y se eliminan cuando se toma una decisión. Los demás ven una insignia, nunca tus documentos ni números.',
+        'Comentarios: si envías comentarios desde la app, guardamos tu mensaje, su tipo, tu nombre y nombre de usuario, y tu correo solo si marcas la casilla que nos permite responderte. Si eliminas tu cuenta, tus comentarios también se eliminan.',
+        'Reportes y bloqueos: si reportas a alguien, guardamos el reporte (el motivo, lo que agregues, los nombres de ambas personas, la fecha y, si lo haces desde un chat, los mensajes recientes de ese chat). Un bloqueo es solo una lista de las personas que decidiste bloquear. Nunca le avisamos a la otra persona que la bloqueaste o reportaste.',
         'Invitados: si pruebas la app sin cuenta, creamos una sesión anónima de invitado para que puedas explorar. No tiene nombre ni correo.',
         'Datos técnicos: registros básicos que generan tu dispositivo y nuestros proveedores de alojamiento, como la dirección IP y el tipo de dispositivo, que se usan para mantener el servicio funcionando y seguro.',
       ],
@@ -188,6 +194,7 @@ const privacyEs: LegalDoc = {
         'Tus mensajes solo los ven tú y la persona con quien chateas.',
         'Los invitados ven los perfiles reales borrosos y reducidos a un nombre y la inicial del apellido hasta que crean una cuenta.',
         'Una insignia de verificación muestra que algo fue verificado. No muestra tus documentos.',
+        'Los reportes que envías solo los ven nuestros revisores, no la persona que reportaste.',
       ],
     },
     {
@@ -199,6 +206,7 @@ const privacyEs: LegalDoc = {
         'Supabase: nuestra base de datos, inicio de sesión, almacenamiento de archivos y alojamiento de tus datos.',
         'Un proveedor de mensajes de texto, a través de nuestro servicio de inicio de sesión, si decides verificar tu teléfono.',
         'Servicios de OpenStreetMap: cuando escribes un código postal o una ciudad, o usas el mapa, el lugar que indicas (y, en el mapa, tu posición y tu dirección IP) se envía a OpenStreetMap para buscarlo y dibujar el mapa. La biblioteca del mapa se carga desde una red pública de contenido.',
+        'Un proveedor de correo electrónico, que entrega mensajes como el restablecimiento de contraseña y alertas de seguridad a nuestro equipo (por ejemplo, que se envió un reporte, con su motivo y la nota de quien reportó).',
         'Nuestro proveedor del sitio web, que sirve la versión web en bulletinjobs.co.',
         'Apple y Google, si instalas la app desde sus tiendas, bajo sus propios términos y políticas de privacidad.',
       ],
@@ -212,7 +220,7 @@ const privacyEs: LegalDoc = {
     {
       title: 'Cuánto tiempo la conservamos',
       body: [
-        'Conservamos tu información mientras exista tu cuenta. Los archivos de verificación se eliminan cuando se toma una decisión. Cuando eliminas tu cuenta, borramos tu perfil, empleos, intereses, mensajes, foto y currículum, y tu cuenta de acceso. Alguna información puede permanecer un tiempo breve en copias de seguridad hasta que se sobrescriban, y podemos conservar registros limitados cuando la ley lo exija o para prevenir fraudes y abusos. Las sesiones de invitado sin uso se limpian periódicamente.',
+        'Conservamos tu información mientras exista tu cuenta. Los archivos de verificación se eliminan cuando se toma una decisión. Cuando eliminas tu cuenta, borramos tu perfil, empleos, intereses, mensajes, foto y currículum, y tu cuenta de acceso. Alguna información puede permanecer un tiempo breve en copias de seguridad hasta que se sobrescriban, y podemos conservar registros limitados cuando la ley lo exija o para prevenir fraudes y abusos. Los reportes se conservan el tiempo que los necesitemos para mantener seguras a las personas, incluso después de eliminar una cuenta, y solo los ven nuestros revisores. Las sesiones de invitado sin uso se limpian periódicamente.',
       ],
     },
     {
@@ -313,9 +321,10 @@ const termsEn: LegalDoc = {
     {
       title: 'Reports and removal',
       body: [
-        'We may remove content, limit features or suspend or close accounts that break these terms or put others at risk, with or without notice. If you think someone has broken these terms, email ' +
+        'If someone breaks these terms or makes you feel unsafe, tap the flag on their chat or profile to report or block them. A block is private: they are not told, and neither of you will see the other again. A report goes to our reviewers, and also blocks that person. You can also email ' +
           email +
-          '. You can stop using bulletin. and delete your account at any time in Profile > Settings.',
+          '.',
+        'We review reports, but we cannot promise a particular outcome or response time. We may remove content, limit features or suspend or close accounts that break these terms or put others at risk, with or without notice. You can stop using bulletin. and delete your account at any time in Profile > Settings.',
       ],
     },
     {
@@ -411,9 +420,10 @@ const termsEs: LegalDoc = {
     {
       title: 'Reportes y eliminación',
       body: [
-        'Podemos eliminar contenido, limitar funciones o suspender o cerrar cuentas que incumplan estos términos o pongan en riesgo a otras personas, con o sin aviso. Si crees que alguien incumplió estos términos, escribe a ' +
+        'Si alguien incumple estos términos o te hace sentir inseguro, toca la bandera en su chat o perfil para reportarlo o bloquearlo. El bloqueo es privado: no se le avisa y ninguno de los dos volverá a ver al otro. Un reporte llega a nuestros revisores y también bloquea a esa persona. También puedes escribir a ' +
           email +
-          '. Puedes dejar de usar bulletin. y eliminar tu cuenta cuando quieras en Perfil > Ajustes.',
+          '.',
+        'Revisamos los reportes, pero no podemos prometer un resultado ni un plazo de respuesta. Podemos eliminar contenido, limitar funciones o suspender o cerrar cuentas que incumplan estos términos o pongan en riesgo a otras personas, con o sin aviso. Puedes dejar de usar bulletin. y eliminar tu cuenta cuando quieras en Perfil > Ajustes.',
       ],
     },
     {

@@ -59,7 +59,7 @@ export function AuthScreen({
 
     const redirect = Platform.OS === 'web' ? { emailRedirectTo: authRedirectUrl() } : {};
 
-    const { error } =
+    const { data, error } =
       mode === 'signUp' && upgradeGuest
         ? // A guest becomes this account (same user, so nothing they did is lost).
           await supabase.auth.updateUser(
@@ -85,7 +85,13 @@ export function AuthScreen({
       return;
     }
 
-    if (mode === 'signUp') {
+    // Only ask them to check their email when the project really requires confirmation:
+    // a new sign-up has no session yet, and a guest's email change is held as "new_email".
+    // With confirmation switched off in Supabase they are simply signed in, so say nothing.
+    const user = (data as any)?.user;
+    const needsConfirmation =
+      mode === 'signUp' && (upgradeGuest ? !!user?.new_email : !(data as any)?.session && !!user);
+    if (needsConfirmation) {
       Alert.alert(t('auth.checkEmailTitle'), t('auth.checkEmailBody'));
     }
   };
