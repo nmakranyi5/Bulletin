@@ -9,22 +9,33 @@ import { fetchRatings } from '../profile/ratings';
 import { fetchVerifications } from '../profile/verifications';
 import { MyProfile } from '../profile/use-my-profile';
 import { t } from '../../../lib/i18n';
+import { TRADE_PROFILE_COLUMNS } from '../../../lib/trades';
 
-// Accounts flagged `hidden_from_discover` (e.g. an admin account) never show up in the deck.
-// If the database doesn't have that column yet (the migration hasn't been run), fall back to
-// the plain query instead of showing nothing.
-async function withoutHidden<R extends { error: { code?: string } | null }>(
-  run: (hide: boolean) => PromiseLike<R>
+// Asks for people with the newest columns and the hidden-account filter; if the database is
+// missing a column because a migration hasn't been run (error 42703), falls back to the older
+// queries instead of showing nothing. (`hide`: leave out accounts flagged `hidden_from_discover`,
+// e.g. an admin account. `rich`: include the trade details.)
+async function withFallbacks<R extends { error: { code?: string } | null }>(
+  run: (hide: boolean, rich: boolean) => PromiseLike<R>
 ): Promise<R> {
-  const result = await run(true);
-  return result.error?.code === '42703' ? run(false) : result;
+  let result = await run(true, true);
+  for (const [hide, rich] of [
+    [true, false],
+    [false, false],
+  ] as const) {
+    if (result.error?.code !== '42703') break;
+    result = await run(hide, rich);
+  }
+  return result;
 }
 
 export function useDiscover(
   session: Session | null,
   myProfile: MyProfile | null,
   interestsRemaining: number,
-  sendInterest: (toUserId: string, positionId: string | null) => void
+  sendInterest: (toUserId: string, positionId: string | null) => void,
+  // Shops can narrow the deck to one trade.
+  professionFilter: string | null = null
 ) {
   const [discoverCards, setDiscoverCards] = useState<any[]>([]);
   const [discoverLoading, setDiscoverLoading] = useState(false);
@@ -118,23 +129,25 @@ export function useDiscover(
     ];
 
     if (myProfile.is_recruiter) {
-      const { data, error } = await withoutHidden((hide) => {
-        const q = supabase
+      const { data, error } = await withFallbacks((hide, rich) => {
+        let q = supabase
           .from('profiles')
           .select(
-            'id, name, username, avatar_url, phone_verified_at, description, certifications, epa_608_types, trade_start_year, trade_role, location, has_drivers_license, open_schedules, resume_url'
+            'id, name, username, avatar_url, phone_verified_at, description, certifications, epa_608_types, trade_start_year, trade_role, location, has_drivers_license, open_schedules, resume_url' +
+              (rich ? `, ${TRADE_PROFILE_COLUMNS}` : '')
           )
           .eq('is_recruiter', false)
           // Only people who finished setup (the rest have no name yet).
           .eq('onboarded', true)
           .not('id', 'in', `(${excludeIds.join(',')})`);
+        if (rich && professionFilter) q = q.contains('professions', [professionFilter]);
         return hide ? q.eq('hidden_from_discover', false) : q;
       });
 
       if (error) Alert.alert(t('common.error'), error.message);
       else setDiscoverCards(await withRatings(data ?? []));
     } else {
-      const { data, error } = await withoutHidden((hide) => {
+      const { data, error } = await withFallbacks((hide) => {
         const q = supabase
           .from('profiles')
           .select(
@@ -167,7 +180,7 @@ export function useDiscover(
       fetchDiscoverCards();
       if (myProfile.is_recruiter) fetchMyPositions();
     }
-  }, [myProfile?.is_recruiter]);
+  }, [myProfile?.is_recruiter, professionFilter]);
 
   const handlePositionSubmit = (selectedIds: string[]) => {
     if (!pendingInterestTarget) return;

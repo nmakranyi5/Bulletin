@@ -43,7 +43,8 @@ export const tour = defineMessages(
     'tour.profile.rating': 'Your rating starts at 5.0 and reflects how quickly you reply.',
     'tour.profileS.title': 'Profile: you',
     'tour.profileS.body': 'What shops see when they open your card.',
-    'tour.profileS.p1': 'Edit your certifications, experience, location and resume any time.',
+    'tour.profileS.p1':
+      'Edit your trade, certifications, experience, location and availability any time.',
     'tour.profileS.p3': 'Settings has dark mode and language, and lets you replay this tour.',
     'tour.loop.title': 'The whole loop',
     'tour.loop.bodyRecruiter':
@@ -100,7 +101,7 @@ export const tour = defineMessages(
     'tour.profileS.title': 'Perfil: tú',
     'tour.profileS.body': 'Lo que ven los talleres cuando abren tu tarjeta.',
     'tour.profileS.p1':
-      'Edita tus certificaciones, experiencia, ubicación y currículum cuando quieras.',
+      'Edita tu oficio, certificaciones, experiencia, ubicación y disponibilidad cuando quieras.',
     'tour.profileS.p3':
       'En Ajustes están el modo oscuro y el idioma, y puedes repetir este recorrido.',
     'tour.loop.title': 'Todo el ciclo',

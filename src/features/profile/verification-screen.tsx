@@ -54,8 +54,15 @@ export function VerificationScreen({
   const [licenseNumber, setLicenseNumber] = useState('');
   const [licenseState, setLicenseState] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [professions, setProfessions] = useState<string[] | null>(null);
 
   const load = async () => {
+    supabase
+      .from('profiles')
+      .select('professions')
+      .eq('id', session.user.id)
+      .maybeSingle()
+      .then(({ data }) => setProfessions((data as any)?.professions ?? []));
     const [reqs, bdg] = await Promise.all([
       supabase
         .from('verification_requests')
@@ -154,7 +161,11 @@ export function VerificationScreen({
   return (
     <SafeAreaView style={shared.simpleScreen}>
       <View style={shared.chatHeader}>
-        <Pressable onPress={onBack} style={shared.chatBackButton} accessibilityLabel={t('ver.goBack')}>
+        <Pressable
+          onPress={onBack}
+          style={shared.chatBackButton}
+          accessibilityLabel={t('ver.goBack')}
+        >
           <ArrowLeft size={22} color={c.text} strokeWidth={2.2} />
         </Pressable>
         <View style={shared.chatHeaderInfo}>
@@ -168,27 +179,21 @@ export function VerificationScreen({
         keyboardShouldPersistTaps="handled"
       >
         <Text style={shared.subtitle}>
-          {isRecruiter
-            ? t('ver.introRecruiter')
-            : t('ver.introSeeker')}
+          {isRecruiter ? t('ver.introRecruiter') : t('ver.introSeeker')}
         </Text>
-        <Text style={local.privacy}>
-          {t('ver.privacy')}
-        </Text>
+        <Text style={local.privacy}>{t('ver.privacy')}</Text>
 
         {!loading && requests.some((r) => r.status === 'pending') && (
           <View style={local.banner}>
             <Clock size={16} color={c.amber} strokeWidth={2.4} />
-            <Text style={local.bannerText}>
-              {t('ver.inReviewBanner')}
-            </Text>
+            <Text style={local.bannerText}>{t('ver.inReviewBanner')}</Text>
           </View>
         )}
 
         {loading ? (
           <Text style={shared.subtitle}>{t('common.loading')}</Text>
         ) : (
-          kindsFor(isRecruiter).map((kind) => {
+          kindsFor(isRecruiter, professions).map((kind) => {
             const info = KIND_INFO[kind];
             const last = latest(kind);
             const badge = activeBadge(kind);
@@ -243,7 +248,9 @@ export function VerificationScreen({
 
                 {!badge && !pending && openKind !== kind && (
                   <Pressable style={local.button} onPress={() => openForm(kind)}>
-                    <Text style={local.buttonText}>{rejected ? t('ver.tryAgain') : t('ver.start')}</Text>
+                    <Text style={local.buttonText}>
+                      {rejected ? t('ver.tryAgain') : t('ver.start')}
+                    </Text>
                   </Pressable>
                 )}
 

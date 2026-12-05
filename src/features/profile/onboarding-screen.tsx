@@ -1,7 +1,7 @@
 import { Session } from '@supabase/supabase-js';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
-import { FileCheck, FileUp, UserRound } from 'lucide-react-native';
+import { UserRound } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Image, Pressable, StyleSheet, Text, TextInput } from 'react-native';
 import { useTheme } from '../../../lib/app-theme';
@@ -64,35 +64,29 @@ export function OnboardingScreen({
 
   // First-time setup shows one step at a time; editing shows every step together.
   const wizard = !onCancel;
-  const steps: { key: string; title: string; subtitle: string }[] = [
-    {
-      key: 'basics',
-      // (Editing an existing profile isn't "getting set up".)
-      title: wizard ? (isRecruiter ? t('onb.setupCompany') : t('onb.setupYou')) : t('onb.basics'),
-      subtitle: wizard ? t('onb.startBasics') : t('onb.basicsSub'),
-    },
-    // New job seekers add their resume right after the basics; shops look at it first.
-    ...(wizard && !isRecruiter
-      ? [
-          {
-            key: 'resume',
-            title: t('onb.resumeTitle'),
-            subtitle: t('onb.resumeSub'),
-          },
-        ]
-      : []),
-    ...(isRecruiter ? RECRUITER_STEPS : SEEKER_STEPS),
-    {
-      key: 'replies',
-      title: t('onb.repliesTitle'),
-      subtitle: t('onb.repliesSub'),
-    },
-    {
-      key: 'about',
-      title: isRecruiter ? t('onb.aboutCompany') : t('onb.aboutYou'),
-      subtitle: isRecruiter ? t('onb.aboutCompanySub') : t('onb.aboutYouSub'),
-    },
-  ];
+  const basicsStep = {
+    key: 'basics',
+    // (Editing an existing profile isn't "getting set up".)
+    title: wizard ? (isRecruiter ? t('onb.setupCompany') : t('onb.nameTitle')) : t('onb.basics'),
+    subtitle: wizard ? (isRecruiter ? t('onb.startBasics') : t('onb.nameSub')) : t('onb.basicsSub'),
+  };
+  const repliesStep = {
+    key: 'replies',
+    title: t('onb.repliesTitle'),
+    subtitle: t('onb.repliesSub'),
+  };
+  const aboutStep = {
+    key: 'about',
+    title: isRecruiter ? t('onb.aboutCompany') : t('onb.aboutYou'),
+    subtitle: isRecruiter ? t('onb.aboutCompanySub') : t('onb.aboutYouSub'),
+  };
+  const steps: { key: string; title: string; subtitle: string }[] = isRecruiter
+    ? [basicsStep, ...RECRUITER_STEPS, repliesStep, aboutStep]
+    : wizard
+      ? // Job seekers: trade first, then who they are, then structured facts only: no photo,
+        // resume or free text while signing up. Those can be added later from the profile.
+        [SEEKER_STEPS[0], basicsStep, ...SEEKER_STEPS.slice(1), repliesStep]
+      : [basicsStep, ...SEEKER_STEPS, repliesStep, aboutStep];
 
   // What stops you moving on from a step, or null when it is fine to continue.
   const stepProblem = (key: string): { title: string; message: string } | null => {
@@ -115,7 +109,7 @@ export function OnboardingScreen({
         setName(data.name ?? '');
         setUsername(data.username ?? '');
         setIsRecruiter(!!data.is_recruiter);
-        setSeeker(seekerFromRow(data));
+        setSeeker(data.onboarded ? seekerFromRow(data) : emptySeeker);
         setRecruiter(recruiterFromRow(data));
         setDescription(data.description ?? '');
         if (isReplyDays(data.reply_days)) setReplyDays(data.reply_days);
@@ -234,20 +228,23 @@ export function OnboardingScreen({
     if (key === 'basics') {
       return (
         <>
-          <Pressable style={local.avatarPicker} onPress={pickAvatar}>
-            {avatarUri ? (
-              <Image source={{ uri: avatarUri }} style={shared.avatarPreview} />
-            ) : (
-              <UserRound size={40} color={c.muted} strokeWidth={1.5} />
-            )}
-            <Text style={local.avatarPickerText}>
-              {avatarUri
-                ? t('onb.changePhoto')
-                : isRecruiter
-                  ? t('onb.addLogo')
-                  : t('onb.addPhoto')}
-            </Text>
-          </Pressable>
+          {/* Job seekers skip the photo while signing up (it can be added later). */}
+          {(!wizard || isRecruiter) && (
+            <Pressable style={local.avatarPicker} onPress={pickAvatar}>
+              {avatarUri ? (
+                <Image source={{ uri: avatarUri }} style={shared.avatarPreview} />
+              ) : (
+                <UserRound size={40} color={c.muted} strokeWidth={1.5} />
+              )}
+              <Text style={local.avatarPickerText}>
+                {avatarUri
+                  ? t('onb.changePhoto')
+                  : isRecruiter
+                    ? t('onb.addLogo')
+                    : t('onb.addPhoto')}
+              </Text>
+            </Pressable>
+          )}
 
           <TextInput
             style={shared.authInput}
@@ -265,31 +262,8 @@ export function OnboardingScreen({
             onChangeText={setUsername}
             autoCapitalize="none"
           />
-        </>
-      );
-    }
 
-    if (key === 'resume') {
-      return (
-        <>
-          <Pressable
-            style={[local.resumeDrop, resumeFile && local.resumeDropDone]}
-            onPress={pickResume}
-            accessibilityRole="button"
-            accessibilityLabel={resumeFile ? t('onb.replaceResume') : t('onb.uploadResumeLabel')}
-          >
-            {resumeFile ? (
-              <FileCheck size={34} color={c.green} strokeWidth={1.8} />
-            ) : (
-              <FileUp size={34} color={c.muted} strokeWidth={1.8} />
-            )}
-            <Text style={local.resumeDropTitle} numberOfLines={2}>
-              {resumeFile ? resumeFile.name : t('onb.uploadYourResume')}
-            </Text>
-            <Text style={local.resumeDropHint}>
-              {resumeFile ? t('onb.chooseDifferent') : t('onb.pdfFromFiles')}
-            </Text>
-          </Pressable>
+          {wizard && !isRecruiter && <Text style={shared.chipHint}>{t('sk.photoLater')}</Text>}
         </>
       );
     }

@@ -33,7 +33,7 @@ export const guest = defineMessages(
     'guest.hint3.late': 'Too slow: everyone can see it',
     'guest.hint4.title': 'That was the practice. Now it is real.',
     'guest.hint4.body':
-      'From here on you are looking at real profiles. Browse as much as you like, and swipe left to skip anyone. To like someone or send a message, you will need a free account. It takes about a minute.',
+      'From here on these are real profiles, so they are blurred. Swipe left to skip anyone you like, then create a free account to unlock them, send interest and chat. It takes about a minute.',
     'guest.demoLike': 'In the real app, swiping right sends your interest. Here it just moves on.',
     'guest.replay': 'Tutorial',
     'guest.replayLong': 'Replay the tutorial',
@@ -42,6 +42,9 @@ export const guest = defineMessages(
     'guest.emptySeeker': 'Create a free account to see more HVAC jobs and connect with shops.',
     'guest.emptyRecruiter': 'Create a free account to see more HVAC techs and connect with them.',
     'guest.createFree': 'Create free account',
+    'guest.lockedTitle': 'Create a free account to unlock',
+    'guest.lockedBody': 'Full profiles are only shown to members.',
+    'wall.unlock': 'Create a free account to unlock full profiles.',
     'wall.like': 'Create a free account to connect.',
     'wall.interests': 'Create a free account to see your interests.',
     'wall.messages': 'Create a free account to start chatting.',
@@ -91,7 +94,7 @@ export const guest = defineMessages(
     'guest.hint3.late': 'Muy lento: todos lo ven',
     'guest.hint4.title': 'Eso fue la práctica. Ahora es de verdad.',
     'guest.hint4.body':
-      'De aquí en adelante ves perfiles reales. Explora todo lo que quieras y desliza a la izquierda para saltar a cualquiera. Para darle me gusta a alguien o enviar un mensaje necesitarás una cuenta gratis. Toma como un minuto.',
+      'De aquí en adelante son perfiles reales, por eso están borrosos. Desliza a la izquierda para saltar a cualquiera, y crea una cuenta gratis para desbloquearlos, enviar interés y chatear. Toma como un minuto.',
     'guest.demoLike':
       'En la app real, deslizar a la derecha envía tu interés. Aquí solo pasa a la siguiente.',
     'guest.replay': 'Tutorial',
@@ -103,6 +106,9 @@ export const guest = defineMessages(
     'guest.emptyRecruiter':
       'Crea una cuenta gratis para ver más técnicos de HVAC y conectar con ellos.',
     'guest.createFree': 'Crear cuenta gratis',
+    'guest.lockedTitle': 'Crea una cuenta gratis para desbloquear',
+    'guest.lockedBody': 'Los perfiles completos solo se muestran a los miembros.',
+    'wall.unlock': 'Crea una cuenta gratis para desbloquear los perfiles completos.',
     'wall.like': 'Crea una cuenta gratis para conectar.',
     'wall.interests': 'Crea una cuenta gratis para ver tus intereses.',
     'wall.messages': 'Crea una cuenta gratis para empezar a chatear.',

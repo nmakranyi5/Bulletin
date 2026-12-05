@@ -3,7 +3,13 @@
 
 import { labelMap, t } from './i18n/core';
 
-export const VERIFICATION_KINDS = ['epa_608', 'contractor_license', 'insurance'] as const;
+export const VERIFICATION_KINDS = [
+  'epa_608',
+  'electrician_license',
+  'plumbing_license',
+  'contractor_license',
+  'insurance',
+] as const;
 export type VerificationKind = (typeof VERIFICATION_KINDS)[number];
 
 export type VerificationStatus = 'pending' | 'approved' | 'rejected';
@@ -30,6 +36,30 @@ export const KIND_INFO: Record<
       return t('verif.epa_608.ask');
     },
     checklist: ({ name }) => t('verif.epa_608.check', { name }),
+  },
+  electrician_license: {
+    get badge() {
+      return t('verif.electrician_license.badge');
+    },
+    get title() {
+      return t('verif.electrician_license.title');
+    },
+    get ask() {
+      return t('verif.electrician_license.ask');
+    },
+    checklist: ({ name }) => t('verif.electrician_license.check', { name }),
+  },
+  plumbing_license: {
+    get badge() {
+      return t('verif.plumbing_license.badge');
+    },
+    get title() {
+      return t('verif.plumbing_license.title');
+    },
+    get ask() {
+      return t('verif.plumbing_license.ask');
+    },
+    checklist: ({ name }) => t('verif.plumbing_license.check', { name }),
   },
   contractor_license: {
     get badge() {
@@ -61,8 +91,18 @@ export const KIND_INFO: Record<
 };
 
 // Job seekers get their certification checked; recruiters get their business checked.
-export function kindsFor(isRecruiter: boolean): VerificationKind[] {
-  return isRecruiter ? ['contractor_license', 'insurance'] : ['epa_608'];
+export function kindsFor(
+  isRecruiter: boolean,
+  // A job seeker's trades: each one gets its own check (HVAC = the EPA 608 card).
+  professions?: readonly string[] | null
+): VerificationKind[] {
+  if (isRecruiter) return ['contractor_license', 'insurance'];
+  const kinds: VerificationKind[] = [];
+  if (professions?.includes('hvac')) kinds.push('epa_608');
+  if (professions?.includes('electrician')) kinds.push('electrician_license');
+  if (professions?.includes('plumber')) kinds.push('plumbing_license');
+  // Profiles from before trades existed were all HVAC.
+  return kinds.length > 0 ? kinds : ['epa_608'];
 }
 
 export function isKind(value: string | null | undefined): value is VerificationKind {
@@ -77,14 +117,64 @@ export function badgeLabel(kind: string, detail?: string | null): string | null 
 }
 
 export const US_STATES = [
-  'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'DC', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN',
-  'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH',
-  'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT',
-  'VT', 'VA', 'WA', 'WV', 'WI', 'WY',
+  'AL',
+  'AK',
+  'AZ',
+  'AR',
+  'CA',
+  'CO',
+  'CT',
+  'DE',
+  'DC',
+  'FL',
+  'GA',
+  'HI',
+  'ID',
+  'IL',
+  'IN',
+  'IA',
+  'KS',
+  'KY',
+  'LA',
+  'ME',
+  'MD',
+  'MA',
+  'MI',
+  'MN',
+  'MS',
+  'MO',
+  'MT',
+  'NE',
+  'NV',
+  'NH',
+  'NJ',
+  'NM',
+  'NY',
+  'NC',
+  'ND',
+  'OH',
+  'OK',
+  'OR',
+  'PA',
+  'RI',
+  'SC',
+  'SD',
+  'TN',
+  'TX',
+  'UT',
+  'VT',
+  'VA',
+  'WA',
+  'WV',
+  'WI',
+  'WY',
 ] as const;
 
 export function cleanState(input: string): string {
-  return input.replace(/[^a-z]/gi, '').slice(0, 2).toUpperCase();
+  return input
+    .replace(/[^a-z]/gi, '')
+    .slice(0, 2)
+    .toUpperCase();
 }
 
 export function isStateCode(value: string): boolean {
@@ -108,6 +198,8 @@ export type RejectReason = keyof typeof REJECT_REASONS;
 
 export const REJECT_REASONS_FOR: Record<VerificationKind, RejectReason[]> = {
   epa_608: ['unreadable', 'name_mismatch', 'expired', 'wrong_document', 'other'],
+  electrician_license: ['unreadable', 'name_mismatch', 'expired', 'wrong_document', 'other'],
+  plumbing_license: ['unreadable', 'name_mismatch', 'expired', 'wrong_document', 'other'],
   contractor_license: ['not_found', 'name_mismatch', 'expired', 'unreadable', 'other'],
   insurance: ['unreadable', 'name_mismatch', 'expired', 'wrong_document', 'other'],
 };

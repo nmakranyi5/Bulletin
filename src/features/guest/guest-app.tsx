@@ -13,6 +13,7 @@ import { DiscoverScreen } from '../discover/discover-screen';
 import { useDiscover } from '../discover/use-discover';
 import { useSwipeDeck } from '../discover/use-swipe-deck';
 import { demoDeck, isDemoCard } from './demo-cards';
+import { lockProfile } from './locked-card';
 import { GuestHint } from './guest-hint';
 import { GuestWall, WallReason } from './guest-wall';
 import type { GuestRole } from './side-screen';
@@ -85,9 +86,9 @@ export function GuestApp({
     [session?.user.id, viewerIsRecruiter]
   );
   const discover = useDiscover(session, guestProfile, 0, noop);
-  // Guests never get to see resumes.
+  // Real people are blurred (and stripped down) until the guest makes an account.
   const realCards = useMemo(
-    () => discover.discoverCards.map((card: any) => ({ ...card, resume_url: null })),
+    () => discover.discoverCards.map((card: any) => lockProfile(card)),
     [discover.discoverCards]
   );
 
@@ -143,6 +144,11 @@ export function GuestApp({
 
   const expandTop = () => {
     if (!topCard) return;
+    // A blurred profile can't be opened; ask for the account instead.
+    if (topCard.locked) {
+      setWall('unlock');
+      return;
+    }
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setExpandedId(topCard.id);
   };
@@ -212,6 +218,7 @@ export function GuestApp({
           cards={cards}
           topCard={topCard}
           cardStyle={swipe.cardStyle}
+          nextCardStyle={swipe.nextCardStyle}
           passStyle={swipe.passStyle}
           interestedStyle={swipe.interestedStyle}
           gesture={swipe.gesture}

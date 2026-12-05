@@ -8,9 +8,10 @@ import {
   useSharedValue,
   withSpring,
   withTiming,
+  Easing,
 } from 'react-native-reanimated';
 
-import { SWIPE_VELOCITY, swipeMetrics } from '../../constants/app';
+import { SWIPE_FLY_MS, SWIPE_VELOCITY, swipeMetrics } from '../../constants/app';
 import { t } from '../../../lib/i18n';
 
 // Drag/swipe animation for the discover deck. `onSwiped` runs on the JS thread once
@@ -61,12 +62,16 @@ export function useSwipeDeck(
       return;
     }
 
-    translateX.value = withTiming(direction * SWIPE_DISTANCE, { duration: 150 }, (finished) => {
-      if (!finished) return;
+    translateX.value = withTiming(
+      direction * SWIPE_DISTANCE,
+      { duration: SWIPE_FLY_MS, easing: Easing.bezier(0.22, 0.8, 0.3, 1) },
+      (finished) => {
+        if (!finished) return;
 
-      cardOpacity.value = 0;
-      runOnJS(onSwiped)(direction);
-    });
+        cardOpacity.value = 0;
+        runOnJS(onSwiped)(direction);
+      }
+    );
   };
 
   /*
@@ -102,7 +107,7 @@ export function useSwipeDeck(
 
         translateX.value = withTiming(
           resolvedDirection * SWIPE_DISTANCE,
-          { duration: 150 },
+          { duration: SWIPE_FLY_MS, easing: Easing.bezier(0.22, 0.8, 0.3, 1) },
           (finished) => {
             if (!finished) return;
 
@@ -129,8 +134,16 @@ export function useSwipeDeck(
 
   const gesture = Gesture.Race(pan, tap);
 
+  // The card fades out over the second half of its flight, so it doesn't just vanish at the end.
   const cardStyle = useAnimatedStyle(() => ({
-    opacity: cardOpacity.value,
+    opacity:
+      cardOpacity.value *
+      interpolate(
+        Math.abs(translateX.value),
+        [0, SWIPE_DISTANCE * 0.5, SWIPE_DISTANCE],
+        [1, 1, 0],
+        'clamp'
+      ),
     transform: [
       {
         translateX: translateX.value,
@@ -149,5 +162,26 @@ export function useSwipeDeck(
     opacity: interpolate(translateX.value, [0, SWIPE_THRESHOLD], [0, 1], 'clamp'),
   }));
 
-  return { gesture, buttonSwipe, cardStyle, passStyle, interestedStyle };
+  // The card underneath grows into place as the top one leaves, instead of popping forward.
+  const nextCardStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        scale: interpolate(
+          Math.abs(translateX.value),
+          [0, SWIPE_THRESHOLD * 1.6],
+          [0.94, 1],
+          'clamp'
+        ),
+      },
+    ],
+  }));
+
+  return {
+    gesture,
+    buttonSwipe,
+    cardStyle,
+    nextCardStyle,
+    passStyle,
+    interestedStyle,
+  };
 }
