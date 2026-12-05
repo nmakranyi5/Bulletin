@@ -59,7 +59,7 @@ export function DiscoverScreen({
   // Floats over the bottom of the cards (the guest tutorial's speech bubble), so the cards
   // keep their full size.
   overlay?: ReactNode;
-  // Recruiters can narrow the deck to one trade (null = all trades).
+  // Narrow the deck to one trade (null = all trades).
   professionFilter?: string | null;
   onProfessionFilter?: (value: string | null) => void;
 }) {
@@ -124,7 +124,7 @@ export function DiscoverScreen({
             </View>
           )}
         </View>
-        {isRecruiter && !guest && onProfessionFilter && (
+        {!guest && onProfessionFilter && (
           <View style={local.filterRow} accessibilityRole="tablist">
             {[null, ...PROFESSIONS].map((p) => {
               const active = (professionFilter ?? null) === p;

@@ -1,7 +1,7 @@
 {
   "name": "bulletin.",
   "short_name": "bulletin.",
-  "description": "Real conversations. No BS. Find HVAC work or HVAC techs and actually hear back.",
+  "description": "Real conversations. No BS. Find skilled trades work or hire tradespeople, and actually hear back.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

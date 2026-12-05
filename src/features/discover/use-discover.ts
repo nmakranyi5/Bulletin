@@ -34,7 +34,7 @@ export function useDiscover(
   myProfile: MyProfile | null,
   interestsRemaining: number,
   sendInterest: (toUserId: string, positionId: string | null) => void,
-  // Shops can narrow the deck to one trade.
+  // Narrows the deck to one trade (shops by who they hire, people by what they do).
   professionFilter: string | null = null
 ) {
   const [discoverCards, setDiscoverCards] = useState<any[]>([]);
@@ -147,11 +147,13 @@ export function useDiscover(
       if (error) Alert.alert(t('common.error'), error.message);
       else setDiscoverCards(await withRatings(data ?? []));
     } else {
-      const { data, error } = await withFallbacks((hide) => {
+      const { data, error } = await withFallbacks((hide, rich) => {
         const q = supabase
           .from('profiles')
           .select(
-            'id, name, username, avatar_url, phone_verified_at, description, company_name, recruiter_title, company_size, work_types, company_founded_year, licensed_insured, location, positions:positions!recruiter_id(id, title, company, pay_range, pay_type, pay_min, pay_max, pay_extras, urgency, close_at, location, work_style, experience_level, skills, description, active, epa_608_required, schedule_type, schedule_types, min_experience_years)'
+            'id, name, username, avatar_url, phone_verified_at, description, company_name, recruiter_title, company_size, work_types, company_founded_year, licensed_insured, location, positions:positions!recruiter_id(id, title, company, pay_range, pay_type, pay_min, pay_max, pay_extras, urgency, close_at, location, work_style, experience_level, skills, description, active, epa_608_required, schedule_type, schedule_types, min_experience_years' +
+              (rich ? ', trade' : '') +
+              ')'
           )
           .eq('is_recruiter', true)
           .eq('onboarded', true)
@@ -165,7 +167,12 @@ export function useDiscover(
         const withOpenPositions = (data ?? [])
           .map((r: any) => ({
             ...r,
-            positions: (r.positions ?? []).filter((p: any) => isOpenForCandidates(p, serverNow())),
+            positions: (r.positions ?? []).filter(
+              (p: any) =>
+                isOpenForCandidates(p, serverNow()) &&
+                // A trade filter keeps only the shops hiring in that trade.
+                (!professionFilter || p.trade === professionFilter)
+            ),
           }))
           .filter((r: any) => r.positions.length > 0);
         setDiscoverCards(await withRatings(withOpenPositions));

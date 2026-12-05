@@ -32,6 +32,7 @@ function demoShops(): any[] {
         {
           id: 'demo-pos-1',
           title: 'HVAC Service Technician',
+          trade: 'hvac',
           company: 'Cedar Ridge Heating & Air',
           pay_type: 'Hourly',
           pay_min: 28,
@@ -52,12 +53,12 @@ function demoShops(): any[] {
       id: 'demo-shop-2',
       name: 'Dan Whitfield',
       username: 'northstar',
-      company_name: 'North Star Mechanical',
+      company_name: 'North Star Electric',
       recruiter_title: 'Owner',
       phone_verified_at: inDays(-90),
       description: t('demo.r2.desc'),
       company_size: '51–200',
-      work_types: ['Light commercial'],
+      work_types: ['Commercial'],
       company_founded_year: 1998,
       licensed_insured: true,
       location: 'Round Rock, TX',
@@ -66,8 +67,9 @@ function demoShops(): any[] {
       positions: [
         {
           id: 'demo-pos-2',
-          title: 'Commercial HVAC Technician',
-          company: 'North Star Mechanical',
+          title: 'Commercial Electrician',
+          trade: 'electrician',
+          company: 'North Star Electric',
           pay_type: 'Hourly',
           pay_min: 32,
           pay_max: 45,
@@ -76,7 +78,7 @@ function demoShops(): any[] {
           close_at: inDays(12),
           location: 'Round Rock, TX',
           schedule_types: ['Standard hours', 'Weekend rotation'],
-          epa_608_required: 'III',
+          epa_608_required: null,
           min_experience_years: 3,
           skills: [],
           active: true,
@@ -87,7 +89,7 @@ function demoShops(): any[] {
       id: 'demo-shop-3',
       name: 'Priya Shah',
       username: 'bluebonnet',
-      company_name: 'Bluebonnet Climate Co.',
+      company_name: 'Bluebonnet Plumbing Co.',
       recruiter_title: 'Hiring manager',
       phone_verified_at: inDays(-12),
       description: t('demo.r3.desc'),
@@ -101,8 +103,9 @@ function demoShops(): any[] {
       positions: [
         {
           id: 'demo-pos-3',
-          title: 'HVAC Installer',
-          company: 'Bluebonnet Climate Co.',
+          title: 'Plumber',
+          trade: 'plumber',
+          company: 'Bluebonnet Plumbing Co.',
           pay_type: 'Hourly',
           pay_min: 24,
           pay_max: 32,
@@ -121,7 +124,7 @@ function demoShops(): any[] {
   ];
 }
 
-// Techs, for someone who is hiring.
+// Tradespeople, for someone who is hiring.
 function demoTechs(): any[] {
   const year = new Date().getFullYear();
   return [
@@ -132,9 +135,16 @@ function demoTechs(): any[] {
       avatar_url: null,
       phone_verified_at: inDays(-20),
       description: t('demo.c1.desc'),
+      professions: ['hvac'],
       epa_608_types: ['I', 'II'],
       trade_start_year: year - 5,
       trade_role: 'Service Tech',
+      travel_radius_miles: 30,
+      availability: 'immediately',
+      clean_driving_record: true,
+      license_years: 8,
+      construction_experience: true,
+      can_lift_50: true,
       location: 'Round Rock, TX',
       has_drivers_license: true,
       open_schedules: ['Standard hours', 'On-call / emergency'],
@@ -149,15 +159,23 @@ function demoTechs(): any[] {
       avatar_url: null,
       phone_verified_at: null,
       description: t('demo.c2.desc'),
-      epa_608_types: ['I', 'II', 'III'],
+      professions: ['plumber'],
+      trade_licenses: ['plumber_journeyman'],
+      epa_608_types: [],
       trade_start_year: year - 8,
       trade_role: 'Installer',
+      travel_radius_miles: 20,
+      availability: 'next_week',
+      clean_driving_record: true,
+      license_years: 12,
+      construction_experience: true,
+      can_lift_50: true,
       location: 'Austin, TX',
       has_drivers_license: true,
       open_schedules: ['Standard hours', 'Weekend rotation'],
       resume_url: null,
       rating: { rating: 4.6, onTime: 11, late: 2 },
-      verifications: [{ kind: 'epa_608', detail: null }],
+      verifications: [{ kind: 'plumbing_license', detail: null }],
     },
     {
       id: 'demo-tech-3',
@@ -166,9 +184,17 @@ function demoTechs(): any[] {
       avatar_url: null,
       phone_verified_at: inDays(-3),
       description: t('demo.c3.desc'),
-      epa_608_types: ['I'],
+      professions: ['electrician'],
+      trade_licenses: ['electrician_apprentice'],
+      epa_608_types: [],
       trade_start_year: year - 1,
       trade_role: 'Helper',
+      travel_radius_miles: 10,
+      availability: 'tomorrow',
+      clean_driving_record: false,
+      license_years: 1,
+      construction_experience: false,
+      can_lift_50: true,
       location: 'Pflugerville, TX',
       has_drivers_license: false,
       open_schedules: ['Standard hours'],
@@ -179,7 +205,7 @@ function demoTechs(): any[] {
   ];
 }
 
-// The cards for the tutorial: shops if you're looking for work, techs if you're hiring.
+// The cards for the tutorial: shops if you're looking for work, tradespeople if you're hiring.
 export function demoDeck(role: 'seeker' | 'recruiter'): any[] {
   return role === 'seeker' ? demoShops() : demoTechs();
 }

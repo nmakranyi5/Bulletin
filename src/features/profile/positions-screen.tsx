@@ -1,15 +1,7 @@
 import { Session } from '@supabase/supabase-js';
 import { ArrowLeft, BriefcaseBusiness, X } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Alert,
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../../lib/app-theme';
 import {
@@ -46,6 +38,7 @@ import { FormStep, StepForm } from '../../components/step-form';
 import { useSharedStyles } from '../../styles/shared';
 import { confirmPositionClose, promptClose, promptExtend, reopenPosition } from './position-close';
 import { useT } from '../../../lib/i18n';
+import { PROFESSIONS, Profession, professionLabel } from '../../../lib/trades';
 
 export function PositionsScreen({ session, onBack }: { session: Session; onBack: () => void }) {
   const c = useTheme().colors;
@@ -71,6 +64,7 @@ export function PositionsScreen({ session, onBack }: { session: Session; onBack:
   const [locationLat, setLocationLat] = useState<number | null>(null);
   const [locationLng, setLocationLng] = useState<number | null>(null);
   const [scheduleTypes, setScheduleTypes] = useState<string[]>([]);
+  const [trade, setTrade] = useState('');
   const [epaRequired, setEpaRequired] = useState('');
   const [minYears, setMinYears] = useState('');
   const [description, setDescription] = useState('');
@@ -156,6 +150,7 @@ export function PositionsScreen({ session, onBack }: { session: Session; onBack:
     setLocationLat(typeof position.location_lat === 'number' ? position.location_lat : null);
     setLocationLng(typeof position.location_lng === 'number' ? position.location_lng : null);
     setScheduleTypes(getSchedules(position));
+    setTrade(position.trade ?? '');
     setEpaRequired(position.epa_608_required ?? '');
     setMinYears(position.min_experience_years != null ? String(position.min_experience_years) : '');
     setDescription(position.description ?? '');
@@ -237,7 +232,9 @@ export function PositionsScreen({ session, onBack }: { session: Session; onBack:
       location_lng: location.trim() ? locationLng : null,
       schedule_types: scheduleTypes,
       schedule_type: null, // superseded by schedule_types
-      epa_608_required: epaRequired || null,
+      trade: trade || null,
+      // The EPA 608 card only matters for HVAC work.
+      epa_608_required: trade === 'hvac' ? epaRequired || null : null,
       min_experience_years: parsedMinYears,
       description: description.trim() || null,
       skills,
@@ -307,6 +304,9 @@ export function PositionsScreen({ session, onBack }: { session: Session; onBack:
     if (key === 'basics' && (!title.trim() || !company.trim())) {
       return { title: t('common.missingInfo'), message: t('pos.titleCompanyRequired') };
     }
+    if (key === 'basics' && !trade) {
+      return { title: t('common.missingInfo'), message: t('pos.tradeRequired') };
+    }
     if (key === 'pay') {
       const min = parsePay(payMin);
       const max = parsePay(payMax);
@@ -351,6 +351,16 @@ export function PositionsScreen({ session, onBack }: { session: Session; onBack:
             placeholderTextColor={c.muted}
             value={company}
             onChangeText={setCompany}
+          />
+
+          <ChipSelect
+            label={t('pos.trade')}
+            options={PROFESSIONS.map((p) => professionLabel(p))}
+            selected={trade ? [professionLabel(trade as Profession)] : []}
+            onToggle={(o) => {
+              const next = PROFESSIONS.find((p) => professionLabel(p) === o);
+              if (next) setTrade(next);
+            }}
           />
 
           <ChipSelect
@@ -451,18 +461,20 @@ export function PositionsScreen({ session, onBack }: { session: Session; onBack:
     if (key === 'requirements') {
       return (
         <>
-          <ChipSelect
-            label={t('pos.epaRequired')}
-            options={EPA_TYPES.map((ty) => `Type ${ty}`)}
-            selected={epaRequired ? [`Type ${epaRequired}`] : []}
-            onToggle={(o) => {
-              const ty = o.replace('Type ', '');
-              setEpaRequired((prev) => (prev === ty ? '' : ty));
-            }}
-          />
-          <Text style={shared.chipHint}>
-            {t('pos.epaHint')}
-          </Text>
+          {trade === 'hvac' && (
+            <>
+              <ChipSelect
+                label={t('pos.epaRequired')}
+                options={EPA_TYPES.map((ty) => `Type ${ty}`)}
+                selected={epaRequired ? [`Type ${epaRequired}`] : []}
+                onToggle={(o) => {
+                  const ty = o.replace('Type ', '');
+                  setEpaRequired((prev) => (prev === ty ? '' : ty));
+                }}
+              />
+              <Text style={shared.chipHint}>{t('pos.epaHint')}</Text>
+            </>
+          )}
 
           <TextInput
             style={shared.authInput}
@@ -534,9 +546,7 @@ export function PositionsScreen({ session, onBack }: { session: Session; onBack:
           maximumDate={new Date(serverNow() + MAX_CLOSE_AHEAD_MS)}
           placeholder={t('pos.pickDate')}
         />
-        <Text style={shared.chipHint}>
-          {t('pos.closeHint')}
-        </Text>
+        <Text style={shared.chipHint}>{t('pos.closeHint')}</Text>
       </>
     );
   };
@@ -584,9 +594,7 @@ export function PositionsScreen({ session, onBack }: { session: Session; onBack:
           <View style={shared.emptyState}>
             <BriefcaseBusiness size={48} color={c.muted} strokeWidth={1.5} />
             <Text style={shared.emptyTitle}>{t('pos.none')}</Text>
-            <Text style={shared.emptySubtitle}>
-              {t('pos.noneHint')}
-            </Text>
+            <Text style={shared.emptySubtitle}>{t('pos.noneHint')}</Text>
             <Pressable style={shared.refreshButton} onPress={openAddForm}>
               <Text style={shared.refreshText}>{t('pos.addButton')}</Text>
             </Pressable>

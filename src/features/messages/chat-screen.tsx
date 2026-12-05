@@ -187,7 +187,7 @@ export function ChatScreen({
       .select('id, sender_id, body, created_at, read_at, edited_at, deleted_at')
       .single();
 
-    if (error) {
+    if (error || !data) {
       setMessages((prev) =>
         prev.map((m) => (m.id === tempId ? { ...m, status: 'failed' as const } : m))
       );
@@ -603,6 +603,8 @@ export function ChatScreen({
             style={[local.chatSendButton, !draft.trim() && local.chatSendButtonDisabled]}
             onPress={handleSend}
             disabled={!draft.trim()}
+            accessibilityRole="button"
+            accessibilityLabel={editingId ? t('chat.saveEdit') : t('chat.send')}
           >
             {editingId ? (
               <Check size={18} color={c.onAccent} strokeWidth={2.8} />

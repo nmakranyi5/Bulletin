@@ -4,14 +4,14 @@ export const tour = defineMessages(
   {
     'tour.welcome.title': 'Welcome to bulletin.',
     'tour.welcome.bodyRecruiter':
-      'Find HVAC techs who fit your open jobs, and actually hear back. Here is how it works.',
+      'Find tradespeople who fit your open jobs, and actually hear back. Here is how it works.',
     'tour.welcome.bodySeeker':
-      'Find HVAC shops that fit you, and actually hear back. Here is how it works.',
+      'Find shops that fit you, and actually hear back. Here is how it works.',
     'tour.welcome.p1': 'It takes about a minute.',
     'tour.welcome.p2': 'You can replay it any time from Profile > Settings.',
-    'tour.discoverR.title': 'Discover: find techs',
+    'tour.discoverR.title': 'Discover: find tradespeople',
     'tour.discoverR.body':
-      'Each card is a tech. Tap it to see their certifications, experience, schedule and resume.',
+      'Each card is a person. Tap it to see their certifications, experience, schedule and availability.',
     'tour.discoverR.p1':
       'Swipe right, or tap the check, to show interest. Pick which of your positions it is for.',
     'tour.discoverS.title': 'Discover: find shops',
@@ -48,7 +48,7 @@ export const tour = defineMessages(
     'tour.profileS.p3': 'Settings has dark mode and language, and lets you replay this tour.',
     'tour.loop.title': 'The whole loop',
     'tour.loop.bodyRecruiter':
-      'Discover a tech, send interest, they accept, you chat, and you close it with a deal or a reason.',
+      'Discover someone, send interest, they accept, you chat, and you close it with a deal or a reason.',
     'tour.loop.bodySeeker':
       'Discover a job, send interest, they accept, you chat, and you close it with a deal or a reason.',
     'tour.loop.p1': 'Reply on time and your rating stays high. Miss deadlines and it drops.',
@@ -58,14 +58,14 @@ export const tour = defineMessages(
   {
     'tour.welcome.title': 'Te damos la bienvenida a bulletin.',
     'tour.welcome.bodyRecruiter':
-      'Encuentra técnicos de HVAC que encajen con tus puestos abiertos y recibe respuesta de verdad. Así funciona.',
+      'Encuentra trabajadores de oficios que encajen con tus puestos abiertos y recibe respuesta de verdad. Así funciona.',
     'tour.welcome.bodySeeker':
-      'Encuentra talleres de HVAC que encajen contigo y recibe respuesta de verdad. Así funciona.',
+      'Encuentra talleres que encajen contigo y recibe respuesta de verdad. Así funciona.',
     'tour.welcome.p1': 'Toma cerca de un minuto.',
     'tour.welcome.p2': 'Puedes repetirlo cuando quieras desde Perfil > Ajustes.',
-    'tour.discoverR.title': 'Descubrir: encuentra técnicos',
+    'tour.discoverR.title': 'Descubrir: encuentra trabajadores',
     'tour.discoverR.body':
-      'Cada tarjeta es un técnico. Tócala para ver sus certificaciones, experiencia, horario y currículum.',
+      'Cada tarjeta es una persona. Tócala para ver sus certificaciones, experiencia, horario y disponibilidad.',
     'tour.discoverR.p1':
       'Desliza a la derecha, o toca la palomita, para mostrar interés. Elige para cuál de tus puestos es.',
     'tour.discoverS.title': 'Descubrir: encuentra talleres',
@@ -106,7 +106,7 @@ export const tour = defineMessages(
       'En Ajustes están el modo oscuro y el idioma, y puedes repetir este recorrido.',
     'tour.loop.title': 'Todo el ciclo',
     'tour.loop.bodyRecruiter':
-      'Descubres un técnico, envías interés, acepta, chatean y lo cierras con un trato o un motivo.',
+      'Descubres a alguien, envías interés, acepta, chatean y lo cierras con un trato o un motivo.',
     'tour.loop.bodySeeker':
       'Descubres un trabajo, envías interés, aceptan, chatean y lo cierras con un trato o un motivo.',
     'tour.loop.p1': 'Responde a tiempo y tu calificación se mantiene alta. Si te atrasas, baja.',

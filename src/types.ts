@@ -29,6 +29,7 @@ export type InterestRow = {
     title: string;
     company: string;
     epa_608_required?: string | null;
+    trade?: string | null;
     min_experience_years?: number | null;
     urgency?: string | null;
   } | null;
