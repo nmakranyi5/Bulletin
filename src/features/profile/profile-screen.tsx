@@ -18,6 +18,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../lib/app-theme';
 import { formatWorkerEpa } from '../../../lib/hvac';
+import { cleanProfessions, professionsSummary } from '../../../lib/trades';
 import { Rating } from '../../../lib/rating';
 import { supabase } from '../../../lib/supabase';
 import { RatingBadge } from '../../components/rating-badge';
@@ -142,8 +143,13 @@ export function ProfileScreen({
         .filter(Boolean)
         .join(t('profile.at'))
     : [
+        profile && professionsSummary(profile.professions),
         profile?.trade_role && tv(profile.trade_role),
-        profile && formatWorkerEpa(profile.epa_608_types),
+        // EPA 608 is an HVAC card: only mention it for HVAC workers (or older profiles with no trade).
+        profile &&
+          (cleanProfessions(profile.professions).length === 0 ||
+            cleanProfessions(profile.professions).includes('hvac')) &&
+          formatWorkerEpa(profile.epa_608_types),
       ]
         .filter(Boolean)
         .join(' · ');
