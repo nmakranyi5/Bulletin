@@ -38,7 +38,7 @@ export function GuestWall({
             <Text style={local.linkText}>{t('wall.login')}</Text>
           </Pressable>
 
-          <Pressable style={local.link} onPress={onClose} accessibilityRole="button">
+          <Pressable style={local.laterLink} onPress={onClose} accessibilityRole="button">
             <Text style={local.laterText}>{t('wall.later')}</Text>
           </Pressable>
         </View>
@@ -76,6 +76,8 @@ function useLocalStyles() {
           color: c.textSecondary,
         },
         link: { alignItems: 'center', paddingTop: 16 },
+        // A little more air above "Keep looking", so it's clearly the quiet way out.
+        laterLink: { alignItems: 'center', paddingTop: 30, paddingBottom: 4 },
         linkText: { fontSize: 15, fontWeight: '700', color: c.text },
         laterText: { fontSize: 14, fontWeight: '600', color: c.textSecondary },
       }),
