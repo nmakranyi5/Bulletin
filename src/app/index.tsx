@@ -302,7 +302,6 @@ function MainApp({ session }: { session: Session }) {
             topCard={discover.topCard}
             cardStyle={swipe.cardStyle}
             nextCardStyle={swipe.nextCardStyle}
-            idleGesture={swipe.idleGesture}
             passStyle={swipe.passStyle}
             interestedStyle={swipe.interestedStyle}
             gesture={swipe.gesture}

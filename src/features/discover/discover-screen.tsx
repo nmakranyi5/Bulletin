@@ -18,7 +18,6 @@ export function DiscoverScreen({
   topCard,
   cardStyle,
   nextCardStyle,
-  idleGesture,
   passStyle,
   interestedStyle,
   gesture,
@@ -36,10 +35,8 @@ export function DiscoverScreen({
   cards: any[];
   topCard: any | undefined;
   cardStyle: any;
-  // The card under the top one (it scales up as the top card leaves) and a gesture that does
-  // nothing, for the cards that aren't on top.
+  // The card under the top one (it scales up as the top card leaves).
   nextCardStyle: any;
-  idleGesture: any;
   passStyle: any;
   interestedStyle: any;
   gesture: any;
@@ -113,36 +110,51 @@ export function DiscoverScreen({
                 const isTop = index === visibleCards.length - 1;
 
                 /*
-                 * Every card has the same structure (only the top one has gestures and
-                 * badges), so a card isn't rebuilt when it moves up to the top: that is what
-                 * keeps the swipe smooth.
+                 * Background cards are real cards, but completely static.
                  */
-                const isNext = index === visibleCards.length - 2;
-                return (
-                  <GestureDetector key={card.id} gesture={isTop ? gesture : idleGesture}>
+                if (!isTop) {
+                  return (
                     <Animated.View
-                      pointerEvents={isTop ? 'auto' : 'none'}
-                      style={[local.card, isTop ? cardStyle : isNext ? nextCardStyle : null]}
+                      key={card.id}
+                      pointerEvents="none"
+                      style={[
+                        local.card,
+                        // The card right under the top one grows into place as that one leaves.
+                        index === visibleCards.length - 2 ? nextCardStyle : null,
+                      ]}
                     >
-                      {isTop ? (
-                        <Animated.View style={[local.swipeBadge, local.passBadge, passStyle]}>
-                          <Text style={local.passText}>{t('discover.pass')}</Text>
-                        </Animated.View>
-                      ) : null}
+                      {isRecruiter ? (
+                        <WorkerCardContent candidate={card} simple={!!guest} />
+                      ) : (
+                        <RecruiterCardContent recruiter={card} me={me} simple={!!guest} />
+                      )}
+                    </Animated.View>
+                  );
+                }
 
-                      {isTop ? (
-                        <Animated.View
-                          style={[local.swipeBadge, local.interestedBadge, interestedStyle]}
-                        >
-                          <Text style={local.interestedText}>{t('discover.interested')}</Text>
-                        </Animated.View>
-                      ) : null}
+                /*
+                 * Only the top card participates in gestures/animation.
+                 */
+                return (
+                  <GestureDetector key={card.id} gesture={gesture}>
+                    <Animated.View style={[local.card, cardStyle]}>
+                      {/* Pass badge */}
+                      <Animated.View style={[local.swipeBadge, local.passBadge, passStyle]}>
+                        <Text style={local.passText}>{t('discover.pass')}</Text>
+                      </Animated.View>
+
+                      {/* Interested badge */}
+                      <Animated.View
+                        style={[local.swipeBadge, local.interestedBadge, interestedStyle]}
+                      >
+                        <Text style={local.interestedText}>{t('discover.interested')}</Text>
+                      </Animated.View>
 
                       {isRecruiter ? (
                         <WorkerCardContent
                           candidate={card}
                           simple={!!guest}
-                          expanded={isTop && expandedCardId === card.id}
+                          expanded={expandedCardId === card.id}
                           onCollapse={onCollapse}
                         />
                       ) : (
@@ -150,7 +162,7 @@ export function DiscoverScreen({
                           recruiter={card}
                           simple={!!guest}
                           me={me}
-                          expanded={isTop && expandedCardId === card.id}
+                          expanded={expandedCardId === card.id}
                           onCollapse={onCollapse}
                         />
                       )}

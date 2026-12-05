@@ -176,13 +176,8 @@ export function useSwipeDeck(
     ],
   }));
 
-  // Cards that aren't on top use the same layout (so they aren't rebuilt when one becomes the
-  // top card) but no touch handling.
-  const idleGesture = Gesture.Pan().enabled(false);
-
   return {
     gesture,
-    idleGesture,
     buttonSwipe,
     cardStyle,
     nextCardStyle,
