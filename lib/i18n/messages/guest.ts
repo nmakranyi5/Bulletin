@@ -18,9 +18,9 @@ export const guest = defineMessages(
     'guest.skip': 'Skip the tutorial',
     'guest.next': 'Got it',
     'guest.start': 'Start browsing',
-    'guest.hint1.title': 'Try it: swipe this card',
+    'guest.hint1.title': 'Practice card: swipe it',
     'guest.hint1.body':
-      'These are practice profiles. Swipe the card right if you like it, or left to skip it. The ✔ and ✖ buttons below do the same.',
+      'Swipe right if you like it, left to skip it. The ✔ and ✖ buttons do the same.',
     'guest.hint1.right': 'Swipe right: I like it',
     'guest.hint1.left': 'Swipe left: skip',
     'guest.hint2.title': 'Tap a card to read more',
@@ -76,9 +76,9 @@ export const guest = defineMessages(
     'guest.skip': 'Omitir el tutorial',
     'guest.next': 'Entendido',
     'guest.start': 'Empezar a explorar',
-    'guest.hint1.title': 'Pruébalo: desliza esta tarjeta',
+    'guest.hint1.title': 'Tarjeta de práctica: deslízala',
     'guest.hint1.body':
-      'Estos son perfiles de práctica. Desliza la tarjeta a la derecha si te gusta, o a la izquierda para saltarla. Los botones ✔ y ✖ de abajo hacen lo mismo.',
+      'Desliza a la derecha si te gusta, a la izquierda para saltarla. Los botones ✔ y ✖ hacen lo mismo.',
     'guest.hint1.right': 'Derecha: me gusta',
     'guest.hint1.left': 'Izquierda: saltar',
     'guest.hint2.title': 'Toca una tarjeta para ver más',

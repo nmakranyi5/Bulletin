@@ -51,11 +51,27 @@ export function ExpandableCard({
             <View style={local.compactInfo}>{info}</View>
           </View>
         ) : (
-          <View style={[shared.profileSection, lean && { height: '32%' }]}>
+          // Lean (guest) cards size the photo area to what's in it, so the icon is never squeezed.
+          <View
+            style={[
+              shared.profileSection,
+              lean && {
+                height: undefined,
+                flexShrink: 0,
+                justifyContent: 'center',
+                paddingTop: 22,
+              },
+            ]}
+          >
             {avatarUrl ? (
-              <Image source={{ uri: avatarUrl }} style={shared.cardAvatarPreview} />
+              <Image
+                source={{ uri: avatarUrl }}
+                style={lean ? local.leanAvatar : shared.cardAvatarPreview}
+              />
             ) : (
-              <UserRound size={92} color={c.muted} strokeWidth={1.5} />
+              <View style={{ flexShrink: 0 }}>
+                <UserRound size={lean ? 52 : 92} color={c.muted} strokeWidth={1.5} />
+              </View>
             )}
             <View style={shared.profileInfo}>{info}</View>
           </View>
@@ -138,6 +154,13 @@ function useLocalStyles() {
           paddingHorizontal: 18,
           paddingVertical: 14,
           backgroundColor: c.border,
+        },
+
+        leanAvatar: {
+          width: 52,
+          height: 52,
+          borderRadius: 26,
+          flexShrink: 0,
         },
 
         compactAvatar: {
