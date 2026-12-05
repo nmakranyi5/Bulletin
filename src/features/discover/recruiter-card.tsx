@@ -71,7 +71,7 @@ export function RecruiterCardContent({
       {recruiter.company_name ? (
         <Text numberOfLines={2} style={local.contactLine}>
           {recruiter.recruiter_title ? `${tv(recruiter.recruiter_title)} ` : ''}@{' '}
-          <Text style={local.companyName}>{recruiter.company_name}</Text>
+          {recruiter.company_name}
         </Text>
       ) : null}
 
@@ -253,12 +253,8 @@ function useLocalStyles() {
           marginTop: 2,
           fontSize: 15,
           lineHeight: 20,
-          color: c.textSecondary,
-        },
-
-        companyName: {
           fontWeight: '700',
-          color: c.text,
+          color: c.textSecondary,
         },
 
         trustTag: {
