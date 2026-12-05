@@ -11,7 +11,7 @@ import {
   Easing,
 } from 'react-native-reanimated';
 
-import { SWIPE_FLY_MS, SWIPE_VELOCITY, swipeMetrics } from '../../constants/app';
+import { SWIPE_BUTTON_MS, SWIPE_FLY_MS, SWIPE_VELOCITY, swipeMetrics } from '../../constants/app';
 import { t } from '../../../lib/i18n';
 
 // Drag/swipe animation for the discover deck. `onSwiped` runs on the JS thread once
@@ -64,7 +64,7 @@ export function useSwipeDeck(
 
     translateX.value = withTiming(
       direction * SWIPE_DISTANCE,
-      { duration: SWIPE_FLY_MS, easing: Easing.bezier(0.22, 0.8, 0.3, 1) },
+      { duration: SWIPE_BUTTON_MS, easing: Easing.bezier(0.3, 0.1, 0.25, 1) },
       (finished) => {
         if (!finished) return;
 
@@ -140,7 +140,7 @@ export function useSwipeDeck(
       cardOpacity.value *
       interpolate(
         Math.abs(translateX.value),
-        [0, SWIPE_DISTANCE * 0.5, SWIPE_DISTANCE],
+        [0, SWIPE_DISTANCE * 0.4, SWIPE_DISTANCE],
         [1, 1, 0],
         'clamp'
       ),
@@ -168,7 +168,7 @@ export function useSwipeDeck(
       {
         scale: interpolate(
           Math.abs(translateX.value),
-          [0, SWIPE_THRESHOLD * 1.6],
+          [0, SWIPE_DISTANCE * 0.75],
           [0.94, 1],
           'clamp'
         ),
