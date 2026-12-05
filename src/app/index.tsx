@@ -120,6 +120,7 @@ function MainApp({ session }: { session: Session }) {
   } | null>(null);
 
   const { myProfile, fetchMyProfile } = useMyProfile(session, true);
+  const [professionFilter, setProfessionFilter] = useState<string | null>(null);
 
   // The hooks below depend on each other's refetchers; the callbacks are only
   // invoked later (never during render), so referencing later consts is safe.
@@ -142,7 +143,8 @@ function MainApp({ session }: { session: Session }) {
     session,
     myProfile,
     interests.interestsRemaining,
-    interests.sendInterest
+    interests.sendInterest,
+    professionFilter
   );
   const swipe = useSwipeDeck(
     discover.topCard?.id,
@@ -313,6 +315,8 @@ function MainApp({ session }: { session: Session }) {
             isRecruiter={!!myProfile?.is_recruiter}
             me={myProfile}
             loading={discover.discoverLoading}
+            professionFilter={professionFilter}
+            onProfessionFilter={setProfessionFilter}
           />
         )}
 
@@ -377,7 +381,10 @@ function MainApp({ session }: { session: Session }) {
               meta={matches.convoMeta}
               onMatchPress={matches.setSelectedMatch}
               onViewProfile={(m) =>
-                setProfileView({ userId: m.otherUserId, positionId: m.positionId })
+                setProfileView({
+                  userId: m.otherUserId,
+                  positionId: m.positionId,
+                })
               }
               onRefresh={matches.fetchMatches}
             />

@@ -11,7 +11,9 @@ import { useRefreshControl } from '../../hooks/use-refresh-control';
 import { useSharedStyles } from '../../styles/shared';
 import { RecruiterCardContent } from './recruiter-card';
 import { WorkerCardContent } from './worker-card';
+import { LockedCard } from '../guest/locked-card';
 import { useT } from '../../../lib/i18n';
+import { PROFESSIONS, professionLabel } from '../../../lib/trades';
 
 export function DiscoverScreen({
   cards,
@@ -31,6 +33,8 @@ export function DiscoverScreen({
   loading,
   guest,
   overlay,
+  professionFilter,
+  onProfessionFilter,
 }: {
   cards: any[];
   topCard: any | undefined;
@@ -55,6 +59,9 @@ export function DiscoverScreen({
   // Floats over the bottom of the cards (the guest tutorial's speech bubble), so the cards
   // keep their full size.
   overlay?: ReactNode;
+  // Recruiters can narrow the deck to one trade (null = all trades).
+  professionFilter?: string | null;
+  onProfessionFilter?: (value: string | null) => void;
 }) {
   const c = useTheme().colors;
   const shared = useSharedStyles();
@@ -63,6 +70,26 @@ export function DiscoverScreen({
   const refreshControl = useRefreshControl(onRefresh);
   const { width } = useWindowDimensions();
   const local = useLocalStyles(Math.min(width - 36, CARD_MAX_WIDTH), compact);
+
+  // The inside of a card. Only the top one is interactive (it can expand).
+  const content = (card: any, top = false) =>
+    isRecruiter ? (
+      <WorkerCardContent
+        candidate={card}
+        simple={!!guest}
+        expanded={top && expandedCardId === card.id}
+        onCollapse={top ? onCollapse : undefined}
+      />
+    ) : (
+      <RecruiterCardContent
+        recruiter={card}
+        me={me}
+        simple={!!guest}
+        expanded={top && expandedCardId === card.id}
+        onCollapse={top ? onCollapse : undefined}
+      />
+    );
+
   return (
     <>
       {/* Header */}
@@ -97,6 +124,26 @@ export function DiscoverScreen({
             </View>
           )}
         </View>
+        {isRecruiter && !guest && onProfessionFilter && (
+          <View style={local.filterRow} accessibilityRole="tablist">
+            {[null, ...PROFESSIONS].map((p) => {
+              const active = (professionFilter ?? null) === p;
+              return (
+                <Pressable
+                  key={p ?? 'all'}
+                  style={[local.filterChip, active && local.filterChipActive]}
+                  onPress={() => onProfessionFilter(p)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                >
+                  <Text style={[local.filterChipText, active && local.filterChipTextActive]}>
+                    {p ? professionLabel(p) : t('discover.allTrades')}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
       </View>
 
       {/* Deck */}
@@ -123,10 +170,10 @@ export function DiscoverScreen({
                         index === visibleCards.length - 2 ? nextCardStyle : null,
                       ]}
                     >
-                      {isRecruiter ? (
-                        <WorkerCardContent candidate={card} simple={!!guest} />
+                      {guest && card.locked ? (
+                        <LockedCard onUnlock={guest.onCreateAccount}>{content(card)}</LockedCard>
                       ) : (
-                        <RecruiterCardContent recruiter={card} me={me} simple={!!guest} />
+                        content(card)
                       )}
                     </Animated.View>
                   );
@@ -150,21 +197,10 @@ export function DiscoverScreen({
                         <Text style={local.interestedText}>{t('discover.interested')}</Text>
                       </Animated.View>
 
-                      {isRecruiter ? (
-                        <WorkerCardContent
-                          candidate={card}
-                          simple={!!guest}
-                          expanded={expandedCardId === card.id}
-                          onCollapse={onCollapse}
-                        />
+                      {guest && card.locked ? (
+                        <LockedCard onUnlock={guest.onCreateAccount}>{content(card)}</LockedCard>
                       ) : (
-                        <RecruiterCardContent
-                          recruiter={card}
-                          simple={!!guest}
-                          me={me}
-                          expanded={expandedCardId === card.id}
-                          onCollapse={onCollapse}
-                        />
+                        content(card, true)
                       )}
                     </Animated.View>
                   </GestureDetector>
@@ -260,6 +296,24 @@ function useLocalStyles(cardWidth: number, compact: boolean) {
           paddingTop: 8,
           paddingBottom: compact ? 8 : 14,
         },
+
+        filterRow: {
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: 6,
+          marginTop: 8,
+        },
+        filterChip: {
+          paddingHorizontal: 11,
+          paddingVertical: 5,
+          borderRadius: 999,
+          borderWidth: 1,
+          borderColor: c.border,
+          backgroundColor: c.surface,
+        },
+        filterChipActive: { backgroundColor: c.accent, borderColor: c.accent },
+        filterChipText: { fontSize: 12.5, fontWeight: '700', color: c.text },
+        filterChipTextActive: { color: c.onAccent },
 
         deck: {
           flex: 1,

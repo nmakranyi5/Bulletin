@@ -14,6 +14,7 @@ import { positions } from './positions';
 import { profile } from './profile';
 import { reasons } from './reasons';
 import { timers } from './timers';
+import { trades } from './trades';
 import { tour } from './tour';
 import { ui } from './ui';
 import { verification } from './verification';
@@ -30,12 +31,14 @@ export const en = {
   ...interests.en,
   ...messages.en,
   ...modals.en,
-  ...app.en, ...guest.en,
+  ...app.en,
+  ...guest.en,
   ...profile.en,
   ...positions.en,
   ...fields.en,
   ...tour.en,
   ...ui.en,
+  ...trades.en,
   ...verification.en,
 };
 export const es: Record<keyof typeof en, string> = {
@@ -50,11 +53,13 @@ export const es: Record<keyof typeof en, string> = {
   ...interests.es,
   ...messages.es,
   ...modals.es,
-  ...app.es, ...guest.es,
+  ...app.es,
+  ...guest.es,
   ...profile.es,
   ...positions.es,
   ...fields.es,
   ...tour.es,
   ...ui.es,
+  ...trades.es,
   ...verification.es,
 };

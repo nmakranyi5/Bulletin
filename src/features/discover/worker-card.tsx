@@ -1,4 +1,4 @@
-import { FileText, MapPin } from 'lucide-react-native';
+import { BadgeCheck, FileText, MapPin } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTheme } from '../../../lib/app-theme';
@@ -10,7 +10,15 @@ import { VerifiedBadge } from '../../components/verified-badge';
 import { Tag } from '../../components/tag';
 import { useSharedStyles } from '../../styles/shared';
 import { ExpandableCard } from './expandable-card';
-import { useT } from '../../../lib/i18n';
+import { tv, useT } from '../../../lib/i18n';
+import {
+  availabilityTag,
+  cleanProfessions,
+  drivingTag,
+  licenseLabel,
+  professionLabel,
+  travelTag,
+} from '../../../lib/trades';
 
 export function WorkerCardContent({
   candidate,
@@ -58,20 +66,71 @@ export function WorkerCardContent({
     </>
   );
 
+  // Their trades, each with a check once it has been verified (EPA 608 card for HVAC, license
+  // for electricians and plumbers).
+  const professions = cleanProfessions(candidate.professions);
+  const trades = professions.length > 0 ? professions : (['hvac'] as const);
+  const verifiedKinds = new Set((candidate.verifications ?? []).map((v: any) => v.kind));
+  const kindOf = {
+    hvac: 'epa_608',
+    electrician: 'electrician_license',
+    plumber: 'plumbing_license',
+  };
+
   const basics = (
     <>
-      <Text style={shared.sectionLabel}>{t('discover.epa608')}</Text>
-      {/* shared.position is flex: 1 for rows; don't let it stretch in this column. */}
-      <Text
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.7}
-        style={[shared.position, { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' }]}
-      >
-        {formatWorkerEpa(candidate.epa_608_types)}
-      </Text>
+      <Text style={shared.sectionLabel}>{t('discover.trade')}</Text>
+      <View style={[shared.tags, { marginTop: 8 }]}>
+        {trades.map((p) => {
+          const verified = verifiedKinds.has(kindOf[p]);
+          return (
+            <View
+              key={p}
+              style={[
+                {
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                  paddingHorizontal: 14,
+                  paddingVertical: 8,
+                  borderRadius: 20,
+                  borderWidth: 1.5,
+                  borderColor: verified ? c.green : c.borderStrong,
+                },
+              ]}
+            >
+              {verified ? <BadgeCheck size={16} color={c.green} strokeWidth={2.4} /> : null}
+              <Text style={{ fontSize: 18, fontWeight: '800', color: c.text, letterSpacing: -0.3 }}>
+                {professionLabel(p)}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
     </>
   );
+
+  // The facts shops screen for, as small tags.
+  const facts = [
+    trades.includes('hvac') && (candidate.epa_608_types ?? []).length > 0
+      ? formatWorkerEpa(candidate.epa_608_types)
+      : null,
+    ...(candidate.trade_licenses ?? []).map((l: string) => licenseLabel(l)),
+    candidate.trade_role ? tv(candidate.trade_role) : null,
+    candidate.trade_start_year ? formatTradeStart(candidate.trade_start_year) : null,
+    availabilityTag(candidate.availability),
+    travelTag(candidate.travel_radius_miles),
+  ].filter(Boolean) as string[];
+
+  const screening = [
+    drivingTag(candidate.clean_driving_record, candidate.license_years),
+    candidate.construction_experience ? t('trade.construction') : null,
+    candidate.can_lift_50 ? t('trade.lift') : null,
+    // Older profiles only have this.
+    candidate.clean_driving_record == null && candidate.has_drivers_license
+      ? t('discover.licenseTag')
+      : null,
+  ].filter(Boolean) as string[];
 
   const location = candidate.location ? (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 12 }}>
@@ -86,12 +145,11 @@ export function WorkerCardContent({
     <>
       {basics}
 
-      {!!(candidate.trade_role || candidate.trade_start_year) && (
+      {facts.length > 0 && (
         <View style={shared.tags}>
-          {candidate.trade_role ? <Tag text={candidate.trade_role} /> : null}
-          {candidate.trade_start_year ? (
-            <Tag text={formatTradeStart(candidate.trade_start_year)!} />
-          ) : null}
+          {facts.slice(0, lean ? 3 : 5).map((f) => (
+            <Tag key={f} text={f} />
+          ))}
         </View>
       )}
 
@@ -109,14 +167,23 @@ export function WorkerCardContent({
     <>
       {basics}
 
-      {!!(candidate.trade_role || candidate.trade_start_year || candidate.has_drivers_license) && (
+      {facts.length > 0 && (
         <View style={shared.tags}>
-          {candidate.trade_role ? <Tag text={candidate.trade_role} /> : null}
-          {candidate.trade_start_year ? (
-            <Tag text={formatTradeStart(candidate.trade_start_year)!} />
-          ) : null}
-          {candidate.has_drivers_license ? <Tag text={t('discover.licenseTag')} /> : null}
+          {facts.map((f) => (
+            <Tag key={f} text={f} />
+          ))}
         </View>
+      )}
+
+      {screening.length > 0 && (
+        <>
+          <Text style={[shared.sectionLabel, { marginTop: 18 }]}>{t('discover.goodToKnow')}</Text>
+          <View style={[shared.tags, { marginTop: 8 }]}>
+            {screening.map((f) => (
+              <Tag key={f} text={f} />
+            ))}
+          </View>
+        </>
       )}
 
       {location}
@@ -155,7 +222,9 @@ export function WorkerCardContent({
             accessibilityRole="button"
           >
             <FileText size={18} color={c.text} strokeWidth={2.2} />
-            <Text style={{ fontSize: 15, fontWeight: '700', color: c.text }}>{t('discover.viewResume')}</Text>
+            <Text style={{ fontSize: 15, fontWeight: '700', color: c.text }}>
+              {t('discover.viewResume')}
+            </Text>
           </Pressable>
           <ResumeViewerModal
             visible={resumeOpen}

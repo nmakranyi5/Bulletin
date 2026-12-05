@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../lib/app-theme';
 import { supabase } from '../../../lib/supabase';
+import { TRADE_PROFILE_COLUMNS } from '../../../lib/trades';
 import { RecruiterCardContent } from '../discover/recruiter-card';
 import { WorkerCardContent } from '../discover/worker-card';
 import { fetchRatings } from './ratings';
@@ -11,6 +12,17 @@ import { useT } from '../../../lib/i18n';
 
 const PROFILE_COLUMNS =
   'id, name, username, avatar_url, phone_verified_at, description, is_recruiter, certifications, epa_608_types, trade_start_year, trade_role, location, has_drivers_license, open_schedules, resume_url, company_name, recruiter_title, company_size, work_types, company_founded_year, licensed_insured, positions:positions!recruiter_id(id, title, company, pay_range, pay_type, pay_min, pay_max, pay_extras, urgency, location, work_style, experience_level, skills, description, active, epa_608_required, schedule_type, schedule_types, min_experience_years)';
+
+// The newest columns first; if the database doesn't have them yet, the older ones.
+async function loadProfile(userId: string) {
+  const rich = await supabase
+    .from('profiles')
+    .select(`${PROFILE_COLUMNS}, ${TRADE_PROFILE_COLUMNS}`)
+    .eq('id', userId)
+    .single();
+  if (rich.error?.code !== '42703') return rich;
+  return supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', userId).single();
+}
 
 // The same expanded card you see in Discover, opened from Interests or Messages.
 // `positionId` puts the posting you're talking about first on a recruiter's card.
@@ -41,21 +53,24 @@ export function ProfileDetailModal({
     if (!userId) return;
 
     let alive = true;
-    Promise.all([
-      fetchRatings([userId]),
-      fetchVerifications([userId]),
-      supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', userId).single(),
-    ]).then(([ratings, verifications, { data, error }]) => {
-      if (!alive) return;
-      if (error || !data) {
-        setFailed(true);
-        return;
+    Promise.all([fetchRatings([userId]), fetchVerifications([userId]), loadProfile(userId)]).then(
+      ([ratings, verifications, { data, error }]) => {
+        if (!alive) return;
+        if (error || !data) {
+          setFailed(true);
+          return;
+        }
+        const positions = ((data as any).positions ?? [])
+          .filter((p: any) => p.active || p.id === positionId)
+          .sort((a: any, b: any) => (a.id === positionId ? -1 : b.id === positionId ? 1 : 0));
+        setProfile({
+          ...data,
+          positions,
+          rating: ratings[userId],
+          verifications: verifications[userId],
+        });
       }
-      const positions = ((data as any).positions ?? [])
-        .filter((p: any) => p.active || p.id === positionId)
-        .sort((a: any, b: any) => (a.id === positionId ? -1 : b.id === positionId ? 1 : 0));
-      setProfile({ ...data, positions, rating: ratings[userId], verifications: verifications[userId] });
-    });
+    );
 
     return () => {
       alive = false;

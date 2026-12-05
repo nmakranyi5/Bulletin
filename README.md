@@ -102,8 +102,23 @@ To make this work:
 3. Creating an account from guest mode upgrades the same user (`updateUser` with email and
    password), so nothing is lost.
 
+Real profiles are blurred for guests (and stripped to a first name and last initial, with no
+free text or photos) until they create an account.
+
 Anonymous users pile up, so clear old ones now and then:
 
 ```sql
 delete from auth.users where is_anonymous and created_at < now() - interval '30 days';
 ```
+
+## Trade profiles (job seekers)
+
+Job seekers go through a structured wizard instead of uploading a resume: trade (HVAC, plumber,
+electrician or all), name, ZIP and city (no street address, no photo at first), certifications and
+licenses, travel radius, construction experience, driving record, total experience, physical
+capability (lift 50 lb+) and availability. Recruiters can filter the deck by trade, and profiles show
+trade badges (a green check once the matching license is verified under Profile > Get verified).
+
+Run `supabase/migrations/20261205000000_trade_profiles.sql` (or `all-migrations.sql`) first: it adds
+the new profile columns and the `electrician_license` / `plumbing_license` verification kinds.
+Until it has run, the app falls back to the older profile fields and saving the new wizard fails.

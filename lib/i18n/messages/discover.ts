@@ -3,6 +3,7 @@ import { defineMessages } from './define';
 export const discover = defineMessages(
   {
     'discover.findHire': 'Find your next hire.',
+    'discover.allTrades': 'All',
     'discover.findJob': 'Find your next opportunity.',
     'discover.pass': 'PASS',
     'discover.interested': 'INTERESTED',
@@ -26,6 +27,8 @@ export const discover = defineMessages(
     'discover.licensedInsured': 'Licensed & insured',
     'discover.serves': 'Serves {place}',
     'discover.epa608': 'EPA 608',
+    'discover.trade': 'TRADE',
+    'discover.goodToKnow': 'GOOD TO KNOW',
     'discover.licenseTag': "Valid driver's license",
     'discover.openTo': 'OPEN TO',
     'discover.about': 'ABOUT',
@@ -43,6 +46,7 @@ export const discover = defineMessages(
   },
   {
     'discover.findHire': 'Encuentra a tu próxima contratación.',
+    'discover.allTrades': 'Todos',
     'discover.findJob': 'Encuentra tu próxima oportunidad.',
     'discover.pass': 'DESCARTAR',
     'discover.interested': 'ME INTERESA',
@@ -66,6 +70,8 @@ export const discover = defineMessages(
     'discover.licensedInsured': 'Con licencia y seguro',
     'discover.serves': 'Atiende {place}',
     'discover.epa608': 'EPA 608',
+    'discover.trade': 'OFICIO',
+    'discover.goodToKnow': 'BUENO SABER',
     'discover.licenseTag': 'Licencia de conducir vigente',
     'discover.openTo': 'DISPONIBLE PARA',
     'discover.about': 'ACERCA DE',

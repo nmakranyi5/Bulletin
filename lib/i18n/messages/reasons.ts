@@ -46,6 +46,18 @@ export const reasons = defineMessages(
       'Upload a clear photo of your EPA 608 card. The name on it must match your profile.',
     'verif.epa_608.check':
       'Is the name on the card {name}? Does it show the certification types they claim?',
+    'verif.electrician_license.badge': 'Electrician verified',
+    'verif.electrician_license.title': 'Electrician license',
+    'verif.electrician_license.ask':
+      'Upload a clear photo of your electrician license or card. The name on it must match your profile.',
+    'verif.electrician_license.check':
+      'Is the name on the license {name}? Is it a current electrician license?',
+    'verif.plumbing_license.badge': 'Plumber verified',
+    'verif.plumbing_license.title': 'Plumbing license',
+    'verif.plumbing_license.ask':
+      'Upload a clear photo of your plumbing license or card. The name on it must match your profile.',
+    'verif.plumbing_license.check':
+      'Is the name on the license {name}? Is it a current plumbing license?',
     'verif.contractor_license.badge': 'Licensed',
     'verif.contractor_license.title': 'Contractor license',
     'verif.contractor_license.ask':
@@ -111,6 +123,18 @@ export const reasons = defineMessages(
       'Sube una foto clara de tu tarjeta EPA 608. El nombre debe coincidir con tu perfil.',
     'verif.epa_608.check':
       '¿El nombre de la tarjeta es {name}? ¿Muestra los tipos de certificación que dice tener?',
+    'verif.electrician_license.badge': 'Electricista verificado',
+    'verif.electrician_license.title': 'Licencia de electricista',
+    'verif.electrician_license.ask':
+      'Sube una foto clara de tu licencia o tarjeta de electricista. El nombre debe coincidir con tu perfil.',
+    'verif.electrician_license.check':
+      '¿El nombre de la licencia es {name}? ¿Es una licencia de electricista vigente?',
+    'verif.plumbing_license.badge': 'Plomero verificado',
+    'verif.plumbing_license.title': 'Licencia de plomería',
+    'verif.plumbing_license.ask':
+      'Sube una foto clara de tu licencia o tarjeta de plomería. El nombre debe coincidir con tu perfil.',
+    'verif.plumbing_license.check':
+      '¿El nombre de la licencia es {name}? ¿Es una licencia de plomería vigente?',
     'verif.contractor_license.badge': 'Con licencia',
     'verif.contractor_license.title': 'Licencia de contratista',
     'verif.contractor_license.ask':

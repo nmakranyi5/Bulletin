@@ -5,7 +5,7 @@ import { useTheme } from '../../../lib/app-theme';
 import { useT } from '../../../lib/i18n';
 import { useSharedStyles } from '../../styles/shared';
 
-export type WallReason = 'like' | 'interests' | 'messages' | 'profile';
+export type WallReason = 'like' | 'unlock' | 'interests' | 'messages' | 'profile';
 
 // The soft wall: shown when a guest tries something that needs an account.
 export function GuestWall({

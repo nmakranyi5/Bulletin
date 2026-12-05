@@ -62,6 +62,7 @@ export function ProfileScreen({
     epa_608_types: string[] | null;
     phone_verified_at: string | null;
     is_reviewer: boolean;
+    professions?: string[] | null;
   } | null>(null);
   const [pendingReviews, setPendingReviews] = useState(0);
   // You've sent a verification request that's still being reviewed.
@@ -89,6 +90,18 @@ export function ProfileScreen({
       Alert.alert(t('common.error'), error.message);
     } else if (data) {
       setProfile(data);
+      // Which trades they work in (decides which badges they can earn). Asked separately so an
+      // older database without trades doesn't break the profile.
+      supabase
+        .from('profiles')
+        .select('professions')
+        .eq('id', session.user.id)
+        .maybeSingle()
+        .then(({ data: row }) =>
+          setProfile((prev) =>
+            prev ? { ...prev, professions: (row as any)?.professions ?? [] } : prev
+          )
+        );
     }
 
     fetchRatings([session.user.id]).then((r) => setRating(r[session.user.id]));
@@ -117,7 +130,9 @@ export function ProfileScreen({
   const fullyVerified =
     !!profile &&
     verifications !== null &&
-    kindsFor(profile.is_recruiter).every((k) => verifications.some((v) => v.kind === k));
+    kindsFor(profile.is_recruiter, profile.professions).every((k) =>
+      verifications.some((v) => v.kind === k)
+    );
 
   const roleLine = profile?.is_recruiter
     ? [profile.recruiter_title && tv(profile.recruiter_title), profile.company_name]
