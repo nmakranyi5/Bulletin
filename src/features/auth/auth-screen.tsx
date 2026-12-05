@@ -19,6 +19,7 @@ import { supabase } from '../../../lib/supabase';
 import { useSharedStyles } from '../../styles/shared';
 import { useT } from '../../../lib/i18n';
 import { LanguageToggle } from '../../components/language-toggle';
+import { LegalAgree } from '../legal/legal-links';
 import { ForgotPasswordScreen } from './forgot-password-screen';
 
 export function AuthScreen({
@@ -194,6 +195,8 @@ export function AuthScreen({
                   : t('auth.signUp')}
             </Text>
           </Pressable>
+
+          {mode === 'signUp' && <LegalAgree />}
 
           {mode === 'signIn' && (
             <Pressable

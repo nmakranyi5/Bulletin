@@ -1,10 +1,12 @@
 import { Session } from '@supabase/supabase-js';
+import { useRouter } from 'expo-router';
 import {
   BadgeCheck,
   BriefcaseBusiness,
   ChevronRight,
   CircleHelp,
   Download,
+  FileText,
   Mail,
   Pencil,
   Settings,
@@ -48,6 +50,7 @@ export function ProfileScreen({
   onReviewVerifications: () => void;
 }) {
   const c = useTheme().colors;
+  const router = useRouter();
   const shared = useSharedStyles();
   const t = useT();
   const local = useLocalStyles();
@@ -302,6 +305,24 @@ export function ProfileScreen({
             <Pressable style={local.replayRow} onPress={contactSupport} accessibilityRole="button">
               <Mail size={18} color={c.textSecondary} strokeWidth={2.2} />
               <Text style={local.replayText}>{t('support.row')}</Text>
+            </Pressable>
+
+            <Pressable
+              style={local.replayRow}
+              onPress={() => router.push('/privacy' as any)}
+              accessibilityRole="link"
+            >
+              <FileText size={18} color={c.textSecondary} strokeWidth={2.2} />
+              <Text style={local.replayText}>{t('legal.privacy')}</Text>
+            </Pressable>
+
+            <Pressable
+              style={local.replayRow}
+              onPress={() => router.push('/terms' as any)}
+              accessibilityRole="link"
+            >
+              <FileText size={18} color={c.textSecondary} strokeWidth={2.2} />
+              <Text style={local.replayText}>{t('legal.terms')}</Text>
             </Pressable>
 
             <Pressable style={local.deleteAccountRow} onPress={() => setShowDelete(true)}>

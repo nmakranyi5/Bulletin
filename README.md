@@ -124,3 +124,15 @@ the new profile columns and the `electrician_license` / `plumbing_license` verif
 Also run `supabase/migrations/20261206000000_position_trade.sql`: job postings now name their trade
 (HVAC, plumber or electrician), the EPA 608 requirement only shows for HVAC jobs, and job seekers get
 the same trade chips in Discover. Until the first one has run, the app falls back to the older profile fields and saving the new wizard fails.
+
+## Privacy Policy and Terms of Service
+
+Both live in the app as `/privacy` and `/terms` (`src/features/legal`), work signed out, and follow
+the app's language (English and Spanish) and theme. The text is plain data in `lib/legal-content.ts`;
+edit it there and bump `LEGAL_UPDATED`. They are linked from the welcome screen, the sign-up form
+(consent line) and Profile > Settings. Use `https://bulletinjobs.co/privacy` and
+`https://bulletinjobs.co/terms` in the App Store / Google Play listings.
+
+The privacy policy says outright that bulletin. does not sell personal data. If that ever changes,
+the policy and the sign-up flow must change first. The text is a good-faith draft, not legal advice:
+have a lawyer read it, and fill in the company name and governing law once there is an entity.

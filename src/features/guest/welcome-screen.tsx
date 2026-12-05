@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../../lib/app-theme';
 import { useT } from '../../../lib/i18n';
 import { LanguageToggle } from '../../components/language-toggle';
+import { LegalLinks } from '../legal/legal-links';
 import { useSharedStyles } from '../../styles/shared';
 
 // The first screen a signed-out visitor sees.
@@ -47,6 +48,8 @@ export function WelcomeScreen({
         </View>
 
         <View style={local.footer}>
+          <LegalLinks />
+          <View style={{ height: 14 }} />
           <LanguageToggle />
         </View>
       </View>

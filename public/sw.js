@@ -2,7 +2,7 @@
 // It only caches this site's own files. Data (Supabase), maps and other sites always go to the
 // network, so nothing private is ever stored here.
 
-const CACHE = 'bulletin-shell-v1';
+const CACHE = 'bulletin-shell-v2';
 
 // On install, save the page and the files it points at, so the app also opens offline right
 // after the first visit (the page that registered us loaded before we could cache anything).
@@ -52,12 +52,14 @@ self.addEventListener('fetch', (event) => {
           const fresh = await fetch(req);
           if (fresh.ok) {
             const cache = await caches.open(CACHE);
-            cache.put(new URL('./', self.registration.scope).href, fresh.clone());
+            // Each page is saved under its own address (home, /privacy, /terms).
+            cache.put(req, fresh.clone());
           }
           return fresh;
         } catch {
           const cache = await caches.open(CACHE);
           return (
+            (await cache.match(req)) ||
             (await cache.match(new URL('./', self.registration.scope).href)) ||
             Response.error()
           );

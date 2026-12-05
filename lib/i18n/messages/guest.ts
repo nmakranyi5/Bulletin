@@ -5,6 +5,10 @@ export const guest = defineMessages(
     'welcome.pitch': 'Hiring, back to basics.',
     'welcome.about':
       'A bulletin board for the trades. No resume piles, no algorithms, no AI in the middle. Just real workers and real employers talking to each other, and everyone replies.',
+    'legal.privacy': 'Privacy Policy',
+    'legal.terms': 'Terms of Service',
+    'legal.back': 'Back',
+    'legal.agree': 'By creating an account you agree to the {terms} and the {privacy}.',
     'welcome.try': 'Try it out',
     'welcome.create': 'Create account',
     'welcome.haveAccount': 'Already have an account?',
@@ -71,6 +75,10 @@ export const guest = defineMessages(
     'welcome.pitch': 'Contratar, de vuelta a lo básico.',
     'welcome.about':
       'Un tablón de anuncios para los oficios. Sin montones de currículums, sin algoritmos, sin IA de por medio. Solo trabajadores y empresas de verdad hablando entre sí, y todos responden.',
+    'legal.privacy': 'Política de privacidad',
+    'legal.terms': 'Términos de servicio',
+    'legal.back': 'Atrás',
+    'legal.agree': 'Al crear una cuenta aceptas los {terms} y la {privacy}.',
     'welcome.try': 'Pruébala',
     'welcome.create': 'Crear cuenta',
     'welcome.haveAccount': '¿Ya tienes cuenta?',
