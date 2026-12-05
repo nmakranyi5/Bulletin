@@ -1,4 +1,4 @@
-// The trades a job seeker can work in, and the screening facts shops ask about. Pure helpers
+// The trades a job seeker can work in, and the screening facts employers ask about. Pure helpers
 // (no React) so the rules can be tested on their own.
 
 import { t } from './i18n/core';
@@ -41,7 +41,7 @@ export function travelTag(miles: number | null | undefined): string | null {
     : t('trade.travelTag', { miles });
 }
 
-// Past this distance, shops worry about reliability: a gentle note in setup, not a block.
+// Past this distance, employers worry about reliability: a gentle note in setup, not a block.
 export const LONG_COMMUTE_MILES = 30;
 
 export const AVAILABILITY = ['immediately', 'tomorrow', 'next_week', 'two_weeks', 'later'] as const;

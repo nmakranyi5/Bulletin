@@ -1,7 +1,10 @@
 export const SWIPE_VELOCITY = 400;
-// How long a card takes to fly off the screen after a swipe (it eases out, so it starts quick
-// and settles). Was 150; slower so it doesn't blur past.
-export const SWIPE_FLY_MS = 380;
+// How long a card takes to fly off the screen after a finger swipe (it eases out, so it starts
+// quick and settles). Was 150, then 380; slower so it doesn't blur past.
+export const SWIPE_FLY_MS = 520;
+// The same for the X / check buttons. There's no finger to hand over momentum, so this one is
+// slower and eases in as well as out, which is what makes it feel smooth instead of snapping.
+export const SWIPE_BUTTON_MS = 820;
 export const MAX_INTERESTS = 10;
 
 // Cards never get wider than this (tablets, landscape, split view).

@@ -27,6 +27,7 @@ export function WelcomeScreen({
         <View style={local.hero}>
           <Text style={local.logo}>bulletin.</Text>
           <Text style={local.pitch}>{t('welcome.pitch')}</Text>
+          <Text style={local.about}>{t('welcome.about')}</Text>
         </View>
 
         <View style={local.actions}>
@@ -75,6 +76,14 @@ function useLocalStyles() {
           letterSpacing: -0.5,
           color: c.textSecondary,
           maxWidth: 320,
+        },
+        about: {
+          marginTop: 14,
+          fontSize: 16,
+          lineHeight: 23,
+          fontWeight: '500',
+          color: c.textStrong,
+          maxWidth: 340,
         },
         actions: { paddingBottom: 12 },
         secondary: {

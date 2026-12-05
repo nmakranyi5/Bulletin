@@ -7,7 +7,7 @@ export const isDemoCard = (card: { id?: string } | undefined) => !!card?.id?.sta
 const DAY = 86_400_000;
 const inDays = (n: number) => new Date(Date.now() + n * DAY).toISOString();
 
-// Shops, for someone who is looking for work.
+// Employers, for someone who is looking for work.
 function demoShops(): any[] {
   return [
     {
@@ -205,7 +205,7 @@ function demoTechs(): any[] {
   ];
 }
 
-// The cards for the tutorial: shops if you're looking for work, tradespeople if you're hiring.
+// The cards for the tutorial: employers if you're looking for work, tradespeople if you're hiring.
 export function demoDeck(role: 'seeker' | 'recruiter'): any[] {
   return role === 'seeker' ? demoShops() : demoTechs();
 }
