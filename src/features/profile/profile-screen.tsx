@@ -143,10 +143,15 @@ export function ProfileScreen({
         .filter(Boolean)
         .join(t('profile.at'))
     : [
-        profile && professionsSummary(profile.professions),
+        // Profiles from before trades existed were all HVAC (same as their card and badges).
+        // (Wait for the trades to load, so an electrician never sees "HVAC" flash by.)
+        profile?.professions &&
+          professionsSummary(
+            cleanProfessions(profile.professions).length ? profile.professions : ['hvac']
+          ),
         profile?.trade_role && tv(profile.trade_role),
         // EPA 608 is an HVAC card: only mention it for HVAC workers (or older profiles with no trade).
-        profile &&
+        profile?.professions &&
           (cleanProfessions(profile.professions).length === 0 ||
             cleanProfessions(profile.professions).includes('hvac')) &&
           formatWorkerEpa(profile.epa_608_types),

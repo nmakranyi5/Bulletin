@@ -38,7 +38,7 @@ import { FormStep, StepForm } from '../../components/step-form';
 import { useSharedStyles } from '../../styles/shared';
 import { confirmPositionClose, promptClose, promptExtend, reopenPosition } from './position-close';
 import { useT } from '../../../lib/i18n';
-import { PROFESSIONS, Profession, professionLabel } from '../../../lib/trades';
+import { PROFESSIONS, Profession, isProfession, professionLabel } from '../../../lib/trades';
 
 export function PositionsScreen({ session, onBack }: { session: Session; onBack: () => void }) {
   const c = useTheme().colors;
@@ -622,6 +622,7 @@ export function PositionsScreen({ session, onBack }: { session: Session; onBack:
                   {item.title}
                 </Text>
                 <Text numberOfLines={1} style={shared.interestRowMeta}>
+                  {isProfession(item.trade) ? `${professionLabel(item.trade)} · ` : ''}
                   {t('pos.meta', {
                     company: item.company,
                     urgency: URGENCY[urgencyOf(item)].label,
