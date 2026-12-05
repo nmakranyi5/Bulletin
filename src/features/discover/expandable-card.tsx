@@ -18,6 +18,7 @@ export function ExpandableCard({
   onCollapse,
   brief,
   details,
+  lean = false,
 }: {
   avatarUrl?: string | null;
   info: ReactNode;
@@ -27,6 +28,8 @@ export function ExpandableCard({
   onCollapse?: () => void;
   brief: ReactNode;
   details: ReactNode;
+  // Guest preview: a shorter photo area so the key details have room.
+  lean?: boolean;
 }) {
   const c = useTheme().colors;
   const shared = useSharedStyles();
@@ -48,7 +51,7 @@ export function ExpandableCard({
             <View style={local.compactInfo}>{info}</View>
           </View>
         ) : (
-          <View style={shared.profileSection}>
+          <View style={[shared.profileSection, lean && { height: '32%' }]}>
             {avatarUrl ? (
               <Image source={{ uri: avatarUrl }} style={shared.cardAvatarPreview} />
             ) : (
