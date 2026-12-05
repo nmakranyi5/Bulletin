@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, X } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -16,6 +16,7 @@ export function GuestHint({
   onPrimary,
   primaryLabel,
   note,
+  onClose,
 }: {
   // 0-based
   step: number;
@@ -26,6 +27,8 @@ export function GuestHint({
   primaryLabel?: string;
   // A short extra line above the title (e.g. what swiping right does in the real app).
   note?: string;
+  // Hides just this tip (so the card underneath can be read); the tutorial carries on.
+  onClose?: () => void;
 }) {
   const t = useT();
   const c = useTheme().colors;
@@ -38,9 +41,21 @@ export function GuestHint({
         <View style={local.stepPill}>
           <Text style={local.stepText}>{t('guest.hint.step', { step: n, total })}</Text>
         </View>
-        <Pressable onPress={onSkip} hitSlop={10} accessibilityRole="button">
-          <Text style={local.skip}>{t('guest.skip')}</Text>
-        </Pressable>
+        <View style={local.topRight}>
+          <Pressable onPress={onSkip} hitSlop={10} accessibilityRole="button">
+            <Text style={local.skip}>{t('guest.skip')}</Text>
+          </Pressable>
+          {onClose && (
+            <Pressable
+              onPress={onClose}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={t('guest.hideTip')}
+            >
+              <X size={16} color={c.textSecondary} strokeWidth={2.6} />
+            </Pressable>
+          )}
+        </View>
       </View>
 
       {note ? <Text style={local.note}>{note}</Text> : null}
@@ -92,13 +107,17 @@ function useLocalStyles() {
     () =>
       StyleSheet.create({
         bubble: {
-          marginHorizontal: 18,
-          marginBottom: 4,
-          padding: 14,
+          marginHorizontal: 14,
+          padding: 12,
           borderRadius: 18,
           backgroundColor: c.surface,
           borderWidth: 1.5,
           borderColor: c.accent,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: 0.18,
+          shadowRadius: 14,
+          elevation: 8,
         },
         topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
         stepPill: {
@@ -109,6 +128,7 @@ function useLocalStyles() {
         },
         stepText: { fontSize: 11, fontWeight: '800', color: c.onAccent },
         note: { marginTop: 8, fontSize: 12, fontStyle: 'italic', color: c.textSecondary },
+        topRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
         skip: { fontSize: 12, fontWeight: '600', color: c.textSecondary },
         title: {
           marginTop: 6,

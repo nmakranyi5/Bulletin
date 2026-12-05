@@ -27,10 +27,13 @@ export function RecruiterCardContent({
   expanded = false,
   modal = false,
   onCollapse,
+  simple = false,
 }: {
   recruiter: any;
   me?: any;
   expanded?: boolean;
+  // Only the important bits on the collapsed card (guest preview): who, the job, pay, place.
+  simple?: boolean;
   // Shown in the profile popup instead of Discover: header gets a close button.
   modal?: boolean;
   onCollapse?: () => void;
@@ -53,26 +56,30 @@ export function RecruiterCardContent({
     experienceMismatchNote(primary?.min_experience_years, me?.trade_start_year),
   ].filter(Boolean) as string[];
 
+  const lean = simple && !expanded && !modal;
+
   const info = (
     <>
-      <Text numberOfLines={modal ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.7} style={[shared.name, modal && { fontSize: 26, lineHeight: 30 }]}>
+      <Text numberOfLines={modal || lean ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.7} style={[shared.name, modal && { fontSize: 26, lineHeight: 30 }]}>
         {recruiter.company_name || recruiter.name}
       </Text>
-      {recruiter.company_name ? (
+      {recruiter.company_name && !lean ? (
         <Text numberOfLines={1} style={local.contactLine}>
           {recruiter.name}
           {recruiter.recruiter_title ? ` · ${recruiter.recruiter_title}` : ''}
         </Text>
       ) : null}
 
-      <View style={shared.recruiterMeta}>
-        <Text numberOfLines={1} style={shared.recruiterTitle}>
-          {t('discover.openPositions', { count: positions.length })}
-        </Text>
-      </View>
+      {!lean && (
+        <View style={shared.recruiterMeta}>
+          <Text numberOfLines={1} style={shared.recruiterTitle}>
+            {t('discover.openPositions', { count: positions.length })}
+          </Text>
+        </View>
+      )}
       <RatingBadge rating={recruiter.rating} />
-      <VerifiedBadge verifiedAt={recruiter.phone_verified_at} />
-      <VerificationBadges items={recruiter.verifications} />
+      {!lean && <VerifiedBadge verifiedAt={recruiter.phone_verified_at} />}
+      {!lean && <VerificationBadges items={recruiter.verifications} />}
     </>
   );
 
@@ -82,7 +89,7 @@ export function RecruiterCardContent({
 
       <View style={local.positionRow}>
         <BriefcaseBusiness size={20} color={c.text} strokeWidth={2.2} />
-        <Text numberOfLines={modal ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.7} style={[shared.position, modal && { fontSize: 22, lineHeight: 26 }]}>
+        <Text numberOfLines={modal || lean ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.7} style={[shared.position, modal && { fontSize: 22, lineHeight: 26 }]}>
           {primary?.title ?? 'Position'}
         </Text>
       </View>
@@ -121,10 +128,10 @@ export function RecruiterCardContent({
 
       {requirementTags.length > 0 && (
         <View style={shared.tags}>
-          {requirementTags.slice(0, compact ? 2 : 3).map((tag) => (
+          {requirementTags.slice(0, lean || compact ? 2 : 3).map((tag) => (
             <Tag key={tag} text={tag} />
           ))}
-          {requirementTags.length > (compact ? 2 : 3) && (
+          {!lean && requirementTags.length > (compact ? 2 : 3) && (
             <Tag text={t('discover.moreTags', { count: requirementTags.length - (compact ? 2 : 3) })} />
           )}
         </View>
@@ -222,6 +229,7 @@ export function RecruiterCardContent({
       modal={modal}
       onCollapse={onCollapse}
       brief={brief}
+      lean={lean}
       details={details}
     />
   );

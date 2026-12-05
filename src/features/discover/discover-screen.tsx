@@ -1,4 +1,4 @@
-import { Check, Handshake, X } from 'lucide-react-native';
+import { Check, CircleHelp, Handshake, X } from 'lucide-react-native';
 import { ReactNode, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -29,7 +29,7 @@ export function DiscoverScreen({
   me,
   loading,
   guest,
-  banner,
+  overlay,
 }: {
   cards: any[];
   topCard: any | undefined;
@@ -48,9 +48,10 @@ export function DiscoverScreen({
   loading: boolean;
   // Guest mode: no interest counter, a "preview" subtitle, and an empty state that asks for an
   // account instead of offering a refresh.
-  guest?: { onCreateAccount: () => void };
-  // Shown between the header and the cards (the guest tutorial's speech bubble).
-  banner?: ReactNode;
+  guest?: { onCreateAccount: () => void; onReplayTutorial: () => void };
+  // Floats over the bottom of the cards (the guest tutorial's speech bubble), so the cards
+  // keep their full size.
+  overlay?: ReactNode;
 }) {
   const c = useTheme().colors;
   const shared = useSharedStyles();
@@ -77,7 +78,16 @@ export function DiscoverScreen({
             )}
           </View>
 
-          {!guest && (
+          {guest ? (
+            <Pressable
+              style={local.interestCounter}
+              onPress={guest.onReplayTutorial}
+              accessibilityRole="button"
+            >
+              <CircleHelp size={14} color={c.text} strokeWidth={2.4} />
+              <Text style={local.interestCounterText}>{t('guest.replay')}</Text>
+            </Pressable>
+          ) : (
             <View style={local.interestCounter}>
               <Handshake size={14} color={c.text} strokeWidth={2.4} />
               <Text style={local.interestCounterText}>{interestsRemaining}</Text>
@@ -85,8 +95,6 @@ export function DiscoverScreen({
           )}
         </View>
       </View>
-
-      {banner}
 
       {/* Deck */}
       <View style={local.deck}>
@@ -105,9 +113,9 @@ export function DiscoverScreen({
                   return (
                     <View key={card.id} pointerEvents="none" style={local.card}>
                       {isRecruiter ? (
-                        <WorkerCardContent candidate={card} />
+                        <WorkerCardContent candidate={card} simple={!!guest} />
                       ) : (
-                        <RecruiterCardContent recruiter={card} me={me} />
+                        <RecruiterCardContent recruiter={card} me={me} simple={!!guest} />
                       )}
                     </View>
                   );
@@ -134,12 +142,14 @@ export function DiscoverScreen({
                       {isRecruiter ? (
                         <WorkerCardContent
                           candidate={card}
+                          simple={!!guest}
                           expanded={expandedCardId === card.id}
                           onCollapse={onCollapse}
                         />
                       ) : (
                         <RecruiterCardContent
                           recruiter={card}
+                          simple={!!guest}
                           me={me}
                           expanded={expandedCardId === card.id}
                           onCollapse={onCollapse}
@@ -181,9 +191,25 @@ export function DiscoverScreen({
                   {guest && !loading ? t('guest.createFree') : t('common.refresh')}
                 </Text>
               </Pressable>
+
+              {guest && !loading && (
+                <Pressable
+                  style={{ marginTop: 14 }}
+                  onPress={guest.onReplayTutorial}
+                  accessibilityRole="button"
+                >
+                  <Text style={shared.subtitle}>{t('guest.replayLong')}</Text>
+                </Pressable>
+              )}
             </View>
           </RefreshableEmpty>
         )}
+
+        {overlay ? (
+          <View pointerEvents="box-none" style={local.overlay}>
+            {overlay}
+          </View>
+        ) : null}
       </View>
 
       {/* Actions */}
@@ -228,6 +254,14 @@ function useLocalStyles(cardWidth: number, compact: boolean) {
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
+        },
+
+        overlay: {
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 4,
+          zIndex: 50,
         },
 
         card: {

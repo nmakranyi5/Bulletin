@@ -17,9 +17,12 @@ export function WorkerCardContent({
   expanded = false,
   modal = false,
   onCollapse,
+  simple = false,
 }: {
   candidate: any;
   expanded?: boolean;
+  // Only the important bits on the collapsed card (guest preview): who, certification, role, place.
+  simple?: boolean;
   // Shown in the profile popup instead of Discover: header gets a close button.
   modal?: boolean;
   onCollapse?: () => void;
@@ -28,6 +31,8 @@ export function WorkerCardContent({
   const shared = useSharedStyles();
   const t = useT();
   const [resumeOpen, setResumeOpen] = useState(false);
+
+  const lean = simple && !expanded && !modal;
 
   const info = (
     <>
@@ -40,14 +45,16 @@ export function WorkerCardContent({
         {candidate.name}
       </Text>
 
-      <View style={shared.recruiterMeta}>
-        <Text numberOfLines={1} style={shared.recruiterTitle}>
-          @{candidate.username}
-        </Text>
-      </View>
+      {!lean && (
+        <View style={shared.recruiterMeta}>
+          <Text numberOfLines={1} style={shared.recruiterTitle}>
+            @{candidate.username}
+          </Text>
+        </View>
+      )}
       <RatingBadge rating={candidate.rating} />
-      <VerifiedBadge verifiedAt={candidate.phone_verified_at} />
-      <VerificationBadges items={candidate.verifications} />
+      {!lean && <VerifiedBadge verifiedAt={candidate.phone_verified_at} />}
+      {!lean && <VerificationBadges items={candidate.verifications} />}
     </>
   );
 
@@ -90,7 +97,7 @@ export function WorkerCardContent({
 
       {location}
 
-      {candidate.description ? (
+      {candidate.description && !lean ? (
         <Text numberOfLines={3} style={shared.note}>
           {candidate.description}
         </Text>
@@ -169,6 +176,7 @@ export function WorkerCardContent({
       modal={modal}
       onCollapse={onCollapse}
       brief={brief}
+      lean={lean}
       details={details}
     />
   );

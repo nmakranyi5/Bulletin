@@ -35,6 +35,9 @@ export const guest = defineMessages(
     'guest.hint4.body':
       'From here on you are looking at real profiles. Browse as much as you like, and swipe left to skip anyone. To like someone or send a message, you will need a free account. It takes about a minute.',
     'guest.demoLike': 'In the real app, swiping right sends your interest. Here it just moves on.',
+    'guest.replay': 'Tutorial',
+    'guest.replayLong': 'Replay the tutorial',
+    'guest.hideTip': 'Hide this tip',
     'guest.emptyTitle': "That's the preview.",
     'guest.emptySeeker': 'Create a free account to see more HVAC jobs and connect with shops.',
     'guest.emptyRecruiter': 'Create a free account to see more HVAC techs and connect with them.',
@@ -91,6 +94,9 @@ export const guest = defineMessages(
       'De aquí en adelante ves perfiles reales. Explora todo lo que quieras y desliza a la izquierda para saltar a cualquiera. Para darle me gusta a alguien o enviar un mensaje necesitarás una cuenta gratis. Toma como un minuto.',
     'guest.demoLike':
       'En la app real, deslizar a la derecha envía tu interés. Aquí solo pasa a la siguiente.',
+    'guest.replay': 'Tutorial',
+    'guest.replayLong': 'Repetir el tutorial',
+    'guest.hideTip': 'Ocultar este consejo',
     'guest.emptyTitle': 'Eso fue la vista previa.',
     'guest.emptySeeker':
       'Crea una cuenta gratis para ver más empleos de HVAC y conectar con talleres.',

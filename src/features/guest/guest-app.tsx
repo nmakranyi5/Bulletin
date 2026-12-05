@@ -164,6 +164,15 @@ export function GuestApp({
     }
   );
 
+  // "Tutorial" button: back to the first practice card.
+  const replay = () => {
+    setExpandedId(null);
+    setSwipedRightInDemo(false);
+    setHintClosed(false);
+    setTutorialOn(true);
+    setDemoLeft(demoDeck(role));
+  };
+
   const goTab = (tab: TabKey) => {
     if (tab !== 'discover') setWall(tab);
   };
@@ -178,7 +187,11 @@ export function GuestApp({
     primaryLabel: step === 2 ? t('guest.next') : t('guest.start'),
     note: swipedRightInDemo && step === 1 ? t('guest.demoLike') : undefined,
   };
-  const inlineHint = step === 0 || step === 1 ? <GuestHint {...hintProps} /> : null;
+  // The two tips over the card can be hidden, to read the card underneath.
+  const inlineHint =
+    (step === 0 || step === 1) && !hintClosed ? (
+      <GuestHint {...hintProps} onClose={() => setHintClosed(true)} />
+    ) : null;
   const popupHint = (step === 2 || step === 3) && !hintClosed;
 
   const tabs = (variant: 'bottom' | 'side') => (
@@ -210,8 +223,8 @@ export function GuestApp({
           isRecruiter={viewerIsRecruiter}
           me={guestProfile ?? { epa_608_types: ['I', 'II', 'III'], trade_start_year: 2015 }}
           loading={demoLeft === null || (!topCard && deckLoading)}
-          guest={{ onCreateAccount }}
-          banner={inlineHint}
+          guest={{ onCreateAccount, onReplayTutorial: replay }}
+          overlay={inlineHint}
         />
       </SafeAreaView>
       {!desktop && tabs('bottom')}
