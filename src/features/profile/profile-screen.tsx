@@ -7,6 +7,7 @@ import {
   CircleHelp,
   Download,
   FileText,
+  Flag,
   ShieldBan,
   Mail,
   Pencil,
@@ -44,6 +45,7 @@ export function ProfileScreen({
   onReplayTutorial,
   onVerification,
   onReviewVerifications,
+  onReviewReports,
   onBlockedChanged,
 }: {
   session: Session;
@@ -52,6 +54,7 @@ export function ProfileScreen({
   onReplayTutorial: () => void;
   onVerification: () => void;
   onReviewVerifications: () => void;
+  onReviewReports: () => void;
   // After someone is unblocked, so Discover can show them again.
   onBlockedChanged?: () => void;
 }) {
@@ -74,6 +77,7 @@ export function ProfileScreen({
     professions?: string[] | null;
   } | null>(null);
   const [pendingReviews, setPendingReviews] = useState(0);
+  const [openReports, setOpenReports] = useState(0);
   // You've sent a verification request that's still being reviewed.
   const [myRequestInReview, setMyRequestInReview] = useState(false);
   const [verifications, setVerifications] = useState<Verification[] | null>(null);
@@ -122,6 +126,11 @@ export function ProfileScreen({
       .then(({ data: rows }) => setMyRequestInReview((rows ?? []).length > 0));
     fetchVerifications([session.user.id]).then((v) => setVerifications(v[session.user.id] ?? []));
     if (data?.is_reviewer) {
+      supabase
+        .from('reports')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'open')
+        .then(({ count }) => setOpenReports(count ?? 0));
       supabase
         .rpc('list_pending_verifications')
         .then(({ data: rows }) => setPendingReviews((rows ?? []).length));
@@ -237,6 +246,19 @@ export function ProfileScreen({
             {pendingReviews > 0 && (
               <View style={local.reviewCount}>
                 <Text style={local.reviewCountText}>{pendingReviews}</Text>
+              </View>
+            )}
+            <ChevronRight size={18} color={c.muted} strokeWidth={2} />
+          </Pressable>
+        )}
+
+        {profile?.is_reviewer && (
+          <Pressable style={local.accountActionRow} onPress={onReviewReports}>
+            <Flag size={20} color={c.textSecondary} strokeWidth={2} />
+            <Text style={local.accountActionText}>{t('profile.reviewReports')}</Text>
+            {openReports > 0 && (
+              <View style={local.reviewCount}>
+                <Text style={local.reviewCountText}>{openReports}</Text>
               </View>
             )}
             <ChevronRight size={18} color={c.muted} strokeWidth={2} />
