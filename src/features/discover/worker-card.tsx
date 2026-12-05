@@ -110,7 +110,7 @@ export function WorkerCardContent({
     </>
   );
 
-  // The facts shops screen for, as small tags.
+  // The facts employers screen for, as small tags.
   const facts = [
     trades.includes('hvac') && (candidate.epa_608_types ?? []).length > 0
       ? formatWorkerEpa(candidate.epa_608_types)

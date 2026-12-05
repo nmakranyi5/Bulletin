@@ -4,7 +4,7 @@ export const guest = defineMessages(
   {
     'welcome.pitch': 'Hiring, back to basics.',
     'welcome.about':
-      'A bulletin board for the trades. No resume piles, no algorithms, no AI in the middle. Just real workers and real shops talking to each other, and everyone replies.',
+      'A bulletin board for the trades. No resume piles, no algorithms, no AI in the middle. Just real workers and real employers talking to each other, and everyone replies.',
     'welcome.try': 'Try it out',
     'welcome.create': 'Create account',
     'welcome.haveAccount': 'Already have an account?',
@@ -12,7 +12,7 @@ export const guest = defineMessages(
     'guest.sideTitle': 'Which side are you on?',
     'guest.sideSub': 'Try the app with a few sample profiles. No account needed.',
     'guest.seeker': "I'm looking for work",
-    'guest.seekerHint': 'Browse shops that are hiring',
+    'guest.seekerHint': 'Browse employers that are hiring',
     'guest.recruiter': "I'm hiring",
     'guest.recruiterHint': 'Browse skilled tradespeople',
     'guest.subtitle': 'Preview · no account needed',
@@ -41,7 +41,7 @@ export const guest = defineMessages(
     'guest.replayLong': 'Replay the tutorial',
     'guest.hideTip': 'Hide this tip',
     'guest.emptyTitle': "That's the preview.",
-    'guest.emptySeeker': 'Create a free account to see more jobs and connect with shops.',
+    'guest.emptySeeker': 'Create a free account to see more jobs and connect with employers.',
     'guest.emptyRecruiter': 'Create a free account to see more tradespeople and connect with them.',
     'guest.createFree': 'Create free account',
     'guest.lockedTitle': 'Create a free account to unlock',
@@ -56,13 +56,13 @@ export const guest = defineMessages(
     'wall.later': 'Keep looking',
     'guest.sampleTag': 'Sample',
     'demo.r1.desc':
-      'Family-owned shop doing residential service and replacements. Small, steady crew.',
+      'Family-owned company doing residential service and replacements. Small, steady crew.',
     'demo.r2.desc':
       'Commercial wiring, panels and lighting retrofits. Lots of overtime if you want it.',
     'demo.r3.desc':
       'New construction plumbing, from rough-in to finish. Mostly weekdays, tools provided.',
     'demo.c1.desc':
-      'Five years of residential service. Looking for a shop with room to grow into a lead role.',
+      'Five years of residential service. Looking for a company with room to grow into a lead role.',
     'demo.c2.desc': 'Plumber on new builds, ready to move into service. Clean record, own tools.',
     'demo.c3.desc':
       'Apprentice electrician working toward my license. Eager to learn and show up on time.',
@@ -70,7 +70,7 @@ export const guest = defineMessages(
   {
     'welcome.pitch': 'Contratar, de vuelta a lo básico.',
     'welcome.about':
-      'Un tablón de anuncios para los oficios. Sin montones de currículums, sin algoritmos, sin IA de por medio. Solo trabajadores y talleres de verdad hablando entre sí, y todos responden.',
+      'Un tablón de anuncios para los oficios. Sin montones de currículums, sin algoritmos, sin IA de por medio. Solo trabajadores y empresas de verdad hablando entre sí, y todos responden.',
     'welcome.try': 'Pruébala',
     'welcome.create': 'Crear cuenta',
     'welcome.haveAccount': '¿Ya tienes cuenta?',
@@ -78,7 +78,7 @@ export const guest = defineMessages(
     'guest.sideTitle': '¿De qué lado estás?',
     'guest.sideSub': 'Prueba la app con unos perfiles de ejemplo. No necesitas cuenta.',
     'guest.seeker': 'Busco trabajo',
-    'guest.seekerHint': 'Mira talleres que contratan',
+    'guest.seekerHint': 'Mira empresas que contratan',
     'guest.recruiter': 'Estoy contratando',
     'guest.recruiterHint': 'Mira trabajadores de oficios',
     'guest.subtitle': 'Vista previa · sin cuenta',
@@ -108,7 +108,7 @@ export const guest = defineMessages(
     'guest.replayLong': 'Repetir el tutorial',
     'guest.hideTip': 'Ocultar este consejo',
     'guest.emptyTitle': 'Eso fue la vista previa.',
-    'guest.emptySeeker': 'Crea una cuenta gratis para ver más empleos y conectar con talleres.',
+    'guest.emptySeeker': 'Crea una cuenta gratis para ver más empleos y conectar con empresas.',
     'guest.emptyRecruiter':
       'Crea una cuenta gratis para ver más trabajadores de oficios y conectar con ellos.',
     'guest.createFree': 'Crear cuenta gratis',
@@ -125,13 +125,13 @@ export const guest = defineMessages(
     'wall.later': 'Seguir viendo',
     'guest.sampleTag': 'Ejemplo',
     'demo.r1.desc':
-      'Taller familiar de servicio residencial y reemplazos. Cuadrilla pequeña y estable.',
+      'Empresa familiar de servicio residencial y reemplazos. Cuadrilla pequeña y estable.',
     'demo.r2.desc':
       'Cableado comercial, paneles y modernización de iluminación. Muchas horas extra si las quieres.',
     'demo.r3.desc':
       'Plomería en obra nueva, de la instalación base al acabado. Casi siempre entre semana y herramientas incluidas.',
     'demo.c1.desc':
-      'Cinco años en servicio residencial. Busco un taller donde pueda crecer hasta ser líder.',
+      'Cinco años en servicio residencial. Busco una empresa donde pueda crecer hasta ser líder.',
     'demo.c2.desc':
       'Plomero en obras nuevas, listo para pasar a servicio. Buen historial y herramientas propias.',
     'demo.c3.desc':

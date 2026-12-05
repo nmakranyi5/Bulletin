@@ -34,7 +34,7 @@ export function useDiscover(
   myProfile: MyProfile | null,
   interestsRemaining: number,
   sendInterest: (toUserId: string, positionId: string | null) => void,
-  // Narrows the deck to one trade (shops by who they hire, people by what they do).
+  // Narrows the deck to one trade (employers by who they hire, people by what they do).
   professionFilter: string | null = null
 ) {
   const [discoverCards, setDiscoverCards] = useState<any[]>([]);
@@ -170,7 +170,7 @@ export function useDiscover(
             positions: (r.positions ?? []).filter(
               (p: any) =>
                 isOpenForCandidates(p, serverNow()) &&
-                // A trade filter keeps only the shops hiring in that trade.
+                // A trade filter keeps only the employers hiring in that trade.
                 (!professionFilter || p.trade === professionFilter)
             ),
           }))

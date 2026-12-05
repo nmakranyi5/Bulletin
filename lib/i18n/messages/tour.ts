@@ -6,7 +6,7 @@ export const tour = defineMessages(
     'tour.welcome.bodyRecruiter':
       'Find tradespeople who fit your open jobs, and actually hear back. Here is how it works.',
     'tour.welcome.bodySeeker':
-      'Find shops that fit you, and actually hear back. Here is how it works.',
+      'Find employers that fit you, and actually hear back. Here is how it works.',
     'tour.welcome.p1': 'It takes about a minute.',
     'tour.welcome.p2': 'You can replay it any time from Profile > Settings.',
     'tour.discoverR.title': 'Discover: find tradespeople',
@@ -14,7 +14,7 @@ export const tour = defineMessages(
       'Each card is a person. Tap it to see their certifications, experience, schedule and availability.',
     'tour.discoverR.p1':
       'Swipe right, or tap the check, to show interest. Pick which of your positions it is for.',
-    'tour.discoverS.title': 'Discover: find shops',
+    'tour.discoverS.title': 'Discover: find employers',
     'tour.discoverS.body':
       'Each card is a company with an open job. Tap it to see pay, schedule and what they need.',
     'tour.discoverS.p1': 'Swipe right, or tap the check, to show interest in a job.',
@@ -42,7 +42,7 @@ export const tour = defineMessages(
       'When a hire-by date passes, the position closes on its own and people waiting get their interest back.',
     'tour.profile.rating': 'Your rating starts at 5.0 and reflects how quickly you reply.',
     'tour.profileS.title': 'Profile: you',
-    'tour.profileS.body': 'What shops see when they open your card.',
+    'tour.profileS.body': 'What employers see when they open your card.',
     'tour.profileS.p1':
       'Edit your trade, certifications, experience, location and availability any time.',
     'tour.profileS.p3': 'Settings has dark mode and language, and lets you replay this tour.',
@@ -60,7 +60,7 @@ export const tour = defineMessages(
     'tour.welcome.bodyRecruiter':
       'Encuentra trabajadores de oficios que encajen con tus puestos abiertos y recibe respuesta de verdad. Así funciona.',
     'tour.welcome.bodySeeker':
-      'Encuentra talleres que encajen contigo y recibe respuesta de verdad. Así funciona.',
+      'Encuentra empresas que encajen contigo y recibe respuesta de verdad. Así funciona.',
     'tour.welcome.p1': 'Toma cerca de un minuto.',
     'tour.welcome.p2': 'Puedes repetirlo cuando quieras desde Perfil > Ajustes.',
     'tour.discoverR.title': 'Descubrir: encuentra trabajadores',
@@ -68,7 +68,7 @@ export const tour = defineMessages(
       'Cada tarjeta es una persona. Tócala para ver sus certificaciones, experiencia, horario y disponibilidad.',
     'tour.discoverR.p1':
       'Desliza a la derecha, o toca la palomita, para mostrar interés. Elige para cuál de tus puestos es.',
-    'tour.discoverS.title': 'Descubrir: encuentra talleres',
+    'tour.discoverS.title': 'Descubrir: encuentra empresas',
     'tour.discoverS.body':
       'Cada tarjeta es una empresa con un puesto abierto. Tócala para ver el pago, el horario y lo que piden.',
     'tour.discoverS.p1':
@@ -99,7 +99,7 @@ export const tour = defineMessages(
       'Cuando pasa la fecha límite, el puesto se cierra solo y quienes esperaban recuperan su interés.',
     'tour.profile.rating': 'Tu calificación empieza en 5.0 y refleja qué tan rápido respondes.',
     'tour.profileS.title': 'Perfil: tú',
-    'tour.profileS.body': 'Lo que ven los talleres cuando abren tu tarjeta.',
+    'tour.profileS.body': 'Lo que ven las empresas cuando abren tu tarjeta.',
     'tour.profileS.p1':
       'Edita tu oficio, certificaciones, experiencia, ubicación y disponibilidad cuando quieras.',
     'tour.profileS.p3':
