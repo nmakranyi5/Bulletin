@@ -1,10 +1,12 @@
 import { Session } from '@supabase/supabase-js';
+import { useRouter } from 'expo-router';
 import {
   BadgeCheck,
   BriefcaseBusiness,
   ChevronRight,
   CircleHelp,
   Download,
+  FileText,
   Mail,
   Pencil,
   Settings,
@@ -16,6 +18,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../lib/app-theme';
 import { formatWorkerEpa } from '../../../lib/hvac';
+import { cleanProfessions, professionsSummary } from '../../../lib/trades';
 import { Rating } from '../../../lib/rating';
 import { supabase } from '../../../lib/supabase';
 import { RatingBadge } from '../../components/rating-badge';
@@ -48,6 +51,7 @@ export function ProfileScreen({
   onReviewVerifications: () => void;
 }) {
   const c = useTheme().colors;
+  const router = useRouter();
   const shared = useSharedStyles();
   const t = useT();
   const local = useLocalStyles();
@@ -139,8 +143,18 @@ export function ProfileScreen({
         .filter(Boolean)
         .join(t('profile.at'))
     : [
+        // Profiles from before trades existed were all HVAC (same as their card and badges).
+        // (Wait for the trades to load, so an electrician never sees "HVAC" flash by.)
+        profile?.professions &&
+          professionsSummary(
+            cleanProfessions(profile.professions).length ? profile.professions : ['hvac']
+          ),
         profile?.trade_role && tv(profile.trade_role),
-        profile && formatWorkerEpa(profile.epa_608_types),
+        // EPA 608 is an HVAC card: only mention it for HVAC workers (or older profiles with no trade).
+        profile?.professions &&
+          (cleanProfessions(profile.professions).length === 0 ||
+            cleanProfessions(profile.professions).includes('hvac')) &&
+          formatWorkerEpa(profile.epa_608_types),
       ]
         .filter(Boolean)
         .join(' · ');
@@ -302,6 +316,24 @@ export function ProfileScreen({
             <Pressable style={local.replayRow} onPress={contactSupport} accessibilityRole="button">
               <Mail size={18} color={c.textSecondary} strokeWidth={2.2} />
               <Text style={local.replayText}>{t('support.row')}</Text>
+            </Pressable>
+
+            <Pressable
+              style={local.replayRow}
+              onPress={() => router.push('/privacy' as any)}
+              accessibilityRole="link"
+            >
+              <FileText size={18} color={c.textSecondary} strokeWidth={2.2} />
+              <Text style={local.replayText}>{t('legal.privacy')}</Text>
+            </Pressable>
+
+            <Pressable
+              style={local.replayRow}
+              onPress={() => router.push('/terms' as any)}
+              accessibilityRole="link"
+            >
+              <FileText size={18} color={c.textSecondary} strokeWidth={2.2} />
+              <Text style={local.replayText}>{t('legal.terms')}</Text>
             </Pressable>
 
             <Pressable style={local.deleteAccountRow} onPress={() => setShowDelete(true)}>

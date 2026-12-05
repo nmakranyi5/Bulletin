@@ -19,6 +19,14 @@ export function cleanProfessions(list: readonly unknown[] | null | undefined): P
   return PROFESSIONS.filter((p) => (list ?? []).includes(p));
 }
 
+// What someone does, in a few words: "HVAC", "HVAC, Electrician" or "All trades" (null if unknown).
+export function professionsSummary(list: readonly unknown[] | null | undefined): string | null {
+  const trades = cleanProfessions(list);
+  if (trades.length === 0) return null;
+  if (trades.length === PROFESSIONS.length) return t('trade.allTrades');
+  return trades.map(professionLabel).join(', ');
+}
+
 export function hasAllProfessions(list: readonly string[]): boolean {
   return PROFESSIONS.every((p) => list.includes(p));
 }
