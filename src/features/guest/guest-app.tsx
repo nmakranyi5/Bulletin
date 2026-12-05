@@ -212,6 +212,8 @@ export function GuestApp({
           cards={cards}
           topCard={topCard}
           cardStyle={swipe.cardStyle}
+          nextCardStyle={swipe.nextCardStyle}
+          idleGesture={swipe.idleGesture}
           passStyle={swipe.passStyle}
           interestedStyle={swipe.interestedStyle}
           gesture={swipe.gesture}

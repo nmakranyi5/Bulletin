@@ -1,4 +1,7 @@
 export const SWIPE_VELOCITY = 400;
+// How long a card takes to fly off the screen after a swipe (it eases out, so it starts quick
+// and settles). Was 150; slower so it doesn't blur past.
+export const SWIPE_FLY_MS = 380;
 export const MAX_INTERESTS = 10;
 
 // Cards never get wider than this (tablets, landscape, split view).

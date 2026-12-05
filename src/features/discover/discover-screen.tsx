@@ -17,6 +17,8 @@ export function DiscoverScreen({
   cards,
   topCard,
   cardStyle,
+  nextCardStyle,
+  idleGesture,
   passStyle,
   interestedStyle,
   gesture,
@@ -34,6 +36,10 @@ export function DiscoverScreen({
   cards: any[];
   topCard: any | undefined;
   cardStyle: any;
+  // The card under the top one (it scales up as the top card leaves) and a gesture that does
+  // nothing, for the cards that aren't on top.
+  nextCardStyle: any;
+  idleGesture: any;
   passStyle: any;
   interestedStyle: any;
   gesture: any;
@@ -107,43 +113,36 @@ export function DiscoverScreen({
                 const isTop = index === visibleCards.length - 1;
 
                 /*
-                 * Background cards are real cards, but completely static.
+                 * Every card has the same structure (only the top one has gestures and
+                 * badges), so a card isn't rebuilt when it moves up to the top: that is what
+                 * keeps the swipe smooth.
                  */
-                if (!isTop) {
-                  return (
-                    <View key={card.id} pointerEvents="none" style={local.card}>
-                      {isRecruiter ? (
-                        <WorkerCardContent candidate={card} simple={!!guest} />
-                      ) : (
-                        <RecruiterCardContent recruiter={card} me={me} simple={!!guest} />
-                      )}
-                    </View>
-                  );
-                }
-
-                /*
-                 * Only the top card participates in gestures/animation.
-                 */
+                const isNext = index === visibleCards.length - 2;
                 return (
-                  <GestureDetector key={card.id} gesture={gesture}>
-                    <Animated.View style={[local.card, cardStyle]}>
-                      {/* Pass badge */}
-                      <Animated.View style={[local.swipeBadge, local.passBadge, passStyle]}>
-                        <Text style={local.passText}>{t('discover.pass')}</Text>
-                      </Animated.View>
+                  <GestureDetector key={card.id} gesture={isTop ? gesture : idleGesture}>
+                    <Animated.View
+                      pointerEvents={isTop ? 'auto' : 'none'}
+                      style={[local.card, isTop ? cardStyle : isNext ? nextCardStyle : null]}
+                    >
+                      {isTop ? (
+                        <Animated.View style={[local.swipeBadge, local.passBadge, passStyle]}>
+                          <Text style={local.passText}>{t('discover.pass')}</Text>
+                        </Animated.View>
+                      ) : null}
 
-                      {/* Interested badge */}
-                      <Animated.View
-                        style={[local.swipeBadge, local.interestedBadge, interestedStyle]}
-                      >
-                        <Text style={local.interestedText}>{t('discover.interested')}</Text>
-                      </Animated.View>
+                      {isTop ? (
+                        <Animated.View
+                          style={[local.swipeBadge, local.interestedBadge, interestedStyle]}
+                        >
+                          <Text style={local.interestedText}>{t('discover.interested')}</Text>
+                        </Animated.View>
+                      ) : null}
 
                       {isRecruiter ? (
                         <WorkerCardContent
                           candidate={card}
                           simple={!!guest}
-                          expanded={expandedCardId === card.id}
+                          expanded={isTop && expandedCardId === card.id}
                           onCollapse={onCollapse}
                         />
                       ) : (
@@ -151,7 +150,7 @@ export function DiscoverScreen({
                           recruiter={card}
                           simple={!!guest}
                           me={me}
-                          expanded={expandedCardId === card.id}
+                          expanded={isTop && expandedCardId === card.id}
                           onCollapse={onCollapse}
                         />
                       )}
