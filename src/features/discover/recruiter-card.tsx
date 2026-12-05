@@ -63,7 +63,7 @@ export function RecruiterCardContent({
       <Text numberOfLines={modal || lean ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.7} style={[shared.name, modal && { fontSize: 26, lineHeight: 30 }]}>
         {recruiter.company_name || recruiter.name}
       </Text>
-      {recruiter.company_name && !lean ? (
+      {recruiter.company_name ? (
         <Text numberOfLines={1} style={local.contactLine}>
           {recruiter.name}
           {recruiter.recruiter_title ? ` · ${recruiter.recruiter_title}` : ''}
