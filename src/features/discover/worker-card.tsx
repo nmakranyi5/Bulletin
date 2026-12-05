@@ -25,6 +25,7 @@ export function WorkerCardContent({
   expanded = false,
   modal = false,
   onCollapse,
+  onSafety,
   simple = false,
 }: {
   candidate: any;
@@ -34,6 +35,8 @@ export function WorkerCardContent({
   // Shown in the profile popup instead of Discover: header gets a close button.
   modal?: boolean;
   onCollapse?: () => void;
+  // Report or block this person (shown as a flag on the expanded card).
+  onSafety?: () => void;
 }) {
   const c = useTheme().colors;
   const shared = useSharedStyles();
@@ -244,6 +247,7 @@ export function WorkerCardContent({
       expanded={expanded}
       modal={modal}
       onCollapse={onCollapse}
+      onSafety={onSafety}
       brief={brief}
       lean={lean}
       details={details}

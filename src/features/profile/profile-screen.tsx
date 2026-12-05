@@ -7,6 +7,7 @@ import {
   CircleHelp,
   Download,
   FileText,
+  ShieldBan,
   Mail,
   Pencil,
   Settings,
@@ -33,6 +34,7 @@ import { usePwaInstall } from '../../hooks/use-pwa-install';
 import { useRefreshControl } from '../../hooks/use-refresh-control';
 import { useSharedStyles } from '../../styles/shared';
 import { DeleteAccountModal } from './delete-account-modal';
+import { BlockedModal } from '../safety/blocked-modal';
 import { LANGUAGES, tv, useI18n, useT } from '../../../lib/i18n';
 
 export function ProfileScreen({
@@ -42,6 +44,7 @@ export function ProfileScreen({
   onReplayTutorial,
   onVerification,
   onReviewVerifications,
+  onBlockedChanged,
 }: {
   session: Session;
   onEditProfile: () => void;
@@ -49,6 +52,8 @@ export function ProfileScreen({
   onReplayTutorial: () => void;
   onVerification: () => void;
   onReviewVerifications: () => void;
+  // After someone is unblocked, so Discover can show them again.
+  onBlockedChanged?: () => void;
 }) {
   const c = useTheme().colors;
   const router = useRouter();
@@ -77,6 +82,7 @@ export function ProfileScreen({
   const [loading, setLoading] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
+  const [showBlocked, setShowBlocked] = useState(false);
   const { mode, setMode } = useTheme();
   const { setting, setSetting: setLanguageSetting } = useI18n();
   const { mode: installMode, install } = usePwaInstall();
@@ -320,6 +326,15 @@ export function ProfileScreen({
 
             <Pressable
               style={local.replayRow}
+              onPress={() => setShowBlocked(true)}
+              accessibilityRole="button"
+            >
+              <ShieldBan size={18} color={c.textSecondary} strokeWidth={2.2} />
+              <Text style={local.replayText}>{t('safety.blockedPeople')}</Text>
+            </Pressable>
+
+            <Pressable
+              style={local.replayRow}
               onPress={() => router.push('/privacy' as any)}
               accessibilityRole="link"
             >
@@ -355,6 +370,12 @@ export function ProfileScreen({
           setShowPhone(false);
           loadProfile();
         }}
+      />
+
+      <BlockedModal
+        visible={showBlocked}
+        onClose={() => setShowBlocked(false)}
+        onChanged={() => onBlockedChanged?.()}
       />
 
       <DeleteAccountModal

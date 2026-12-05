@@ -35,6 +35,7 @@ export function DiscoverScreen({
   overlay,
   professionFilter,
   onProfessionFilter,
+  onSafety,
 }: {
   cards: any[];
   topCard: any | undefined;
@@ -62,6 +63,8 @@ export function DiscoverScreen({
   // Narrow the deck to one trade (null = all trades).
   professionFilter?: string | null;
   onProfessionFilter?: (value: string | null) => void;
+  // Report or block the person on a card (not offered to guests).
+  onSafety?: (card: any) => void;
 }) {
   const c = useTheme().colors;
   const shared = useSharedStyles();
@@ -79,6 +82,7 @@ export function DiscoverScreen({
         simple={!!guest}
         expanded={top && expandedCardId === card.id}
         onCollapse={top ? onCollapse : undefined}
+        onSafety={top && onSafety ? () => onSafety(card) : undefined}
       />
     ) : (
       <RecruiterCardContent
@@ -87,6 +91,7 @@ export function DiscoverScreen({
         simple={!!guest}
         expanded={top && expandedCardId === card.id}
         onCollapse={top ? onCollapse : undefined}
+        onSafety={top && onSafety ? () => onSafety(card) : undefined}
       />
     );
 

@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, UserRound, X } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, Flag, UserRound, X } from 'lucide-react-native';
 import { ReactNode, useMemo } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../lib/app-theme';
@@ -16,6 +16,7 @@ export function ExpandableCard({
   expanded,
   modal = false,
   onCollapse,
+  onSafety,
   brief,
   details,
   lean = false,
@@ -26,6 +27,8 @@ export function ExpandableCard({
   // In the profile popup the header carries a close button and there's no "Show less".
   modal?: boolean;
   onCollapse?: () => void;
+  // Shows a flag button in the expanded header that opens report / block.
+  onSafety?: () => void;
   brief: ReactNode;
   details: ReactNode;
   // Guest preview: a shorter photo area so the key details have room.
@@ -98,6 +101,17 @@ export function ExpandableCard({
           <UserRound size={48} color={c.muted} strokeWidth={1.5} />
         )}
         <View style={local.compactInfo}>{info}</View>
+        {onSafety && (
+          <Pressable
+            style={local.closeButton}
+            onPress={onSafety}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t('safety.open')}
+          >
+            <Flag size={16} color={c.textSecondary} strokeWidth={2.4} />
+          </Pressable>
+        )}
         {modal ? (
           <View style={local.closeButton}>
             <X size={18} color={c.text} strokeWidth={2.4} />

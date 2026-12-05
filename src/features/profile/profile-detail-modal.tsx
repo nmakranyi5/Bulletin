@@ -32,6 +32,7 @@ export function ProfileDetailModal({
   me,
   footer,
   onClose,
+  onSafety,
 }: {
   userId: string | null;
   positionId?: string | null;
@@ -39,6 +40,8 @@ export function ProfileDetailModal({
   me?: any;
   footer?: ReactNode;
   onClose: () => void;
+  // Report or block this person (a flag in the card header).
+  onSafety?: (userId: string, name: string) => void;
 }) {
   const c = useTheme().colors;
   const shared = useSharedStyles();
@@ -89,9 +92,20 @@ export function ProfileDetailModal({
                 expanded
                 modal
                 onCollapse={onClose}
+                onSafety={
+                  onSafety
+                    ? () => onSafety(profile.id, profile.name || profile.company_name)
+                    : undefined
+                }
               />
             ) : (
-              <WorkerCardContent candidate={profile} expanded modal onCollapse={onClose} />
+              <WorkerCardContent
+                candidate={profile}
+                expanded
+                modal
+                onCollapse={onClose}
+                onSafety={onSafety ? () => onSafety(profile.id, profile.name) : undefined}
+              />
             )
           ) : (
             <View style={local.loading}>
