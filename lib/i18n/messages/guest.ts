@@ -2,7 +2,9 @@ import { defineMessages } from './define';
 
 export const guest = defineMessages(
   {
-    'welcome.pitch': 'Hiring without the ghosting.',
+    'welcome.pitch': 'Hiring, back to basics.',
+    'welcome.about':
+      'A bulletin board for the trades. No resume piles, no algorithms, no AI in the middle. Just real workers and real shops talking to each other, and everyone replies.',
     'welcome.try': 'Try it out',
     'welcome.create': 'Create account',
     'welcome.haveAccount': 'Already have an account?',
@@ -66,7 +68,9 @@ export const guest = defineMessages(
       'Apprentice electrician working toward my license. Eager to learn and show up on time.',
   },
   {
-    'welcome.pitch': 'Contratación sin ghosting.',
+    'welcome.pitch': 'Contratar, de vuelta a lo básico.',
+    'welcome.about':
+      'Un tablón de anuncios para los oficios. Sin montones de currículums, sin algoritmos, sin IA de por medio. Solo trabajadores y talleres de verdad hablando entre sí, y todos responden.',
     'welcome.try': 'Pruébala',
     'welcome.create': 'Crear cuenta',
     'welcome.haveAccount': '¿Ya tienes cuenta?',
