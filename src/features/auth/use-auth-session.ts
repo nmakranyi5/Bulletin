@@ -7,6 +7,19 @@ import { handleAuthUrl } from '../../../lib/auth-links';
 import { supabase } from '../../../lib/supabase';
 import { t } from '../../../lib/i18n';
 
+// Whether an access token still says "anonymous" (read from its payload; no verification needed,
+// the server checks it anyway).
+function tokenSaysGuest(token: string | undefined): boolean {
+  try {
+    const part = token?.split('.')[1];
+    if (!part) return false;
+    const json = atob(part.replace(/-/g, '+').replace(/_/g, '/'));
+    return JSON.parse(json).is_anonymous === true;
+  } catch {
+    return false;
+  }
+}
+
 // Session, email-link handling (confirm signup / reset password) and onboarding status.
 export function useAuthSession() {
   const [session, setSession] = useState<Session | null>(null);
@@ -70,6 +83,15 @@ export function useAuthSession() {
     let cancelled = false;
 
     const ensureProfile = async () => {
+      // A guest who just made an account is still carrying the guest access token (its
+      // "anonymous" claim only changes on refresh), and the database treats that token as
+      // read-only. Swap it for a fresh one before writing anything.
+      if (tokenSaysGuest(session.access_token)) {
+        const { data: refreshed } = await supabase.auth.refreshSession();
+        if (cancelled) return;
+        if (refreshed.session && tokenSaysGuest(refreshed.session.access_token)) return;
+      }
+
       const { data: existing, error: lookupError } = await supabase
         .from('profiles')
         .select('onboarded')
