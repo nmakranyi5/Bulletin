@@ -61,6 +61,8 @@ export const messages = defineMessages(
     'chat.editing': 'Editing message',
     'chat.archivedReadOnly': 'This chat is archived and read-only.',
     'chat.placeholder': 'Message...',
+    'chat.send': 'Send',
+    'chat.saveEdit': 'Save edit',
   },
   {
     'messages.subtitle': 'Conversaciones reales. Sin rodeos.',
@@ -123,5 +125,7 @@ export const messages = defineMessages(
     'chat.editing': 'Editando mensaje',
     'chat.archivedReadOnly': 'Este chat está archivado y es de solo lectura.',
     'chat.placeholder': 'Mensaje...',
+    'chat.send': 'Enviar',
+    'chat.saveEdit': 'Guardar cambio',
   }
 );
