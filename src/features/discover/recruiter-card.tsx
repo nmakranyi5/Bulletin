@@ -19,7 +19,7 @@ import { Tag } from '../../components/tag';
 import { useIsCompact } from '../../hooks/use-compact';
 import { useSharedStyles } from '../../styles/shared';
 import { ExpandableCard } from './expandable-card';
-import { useT } from '../../../lib/i18n';
+import { tv, useT } from '../../../lib/i18n';
 
 export function RecruiterCardContent({
   recruiter,
@@ -60,13 +60,18 @@ export function RecruiterCardContent({
 
   const info = (
     <>
-      <Text numberOfLines={modal || lean ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.7} style={[shared.name, modal && { fontSize: 26, lineHeight: 30 }]}>
-        {recruiter.company_name || recruiter.name}
+      <Text
+        numberOfLines={modal || lean ? 2 : 1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.7}
+        style={[shared.name, modal && { fontSize: 26, lineHeight: 30 }]}
+      >
+        {recruiter.name || recruiter.company_name}
       </Text>
       {recruiter.company_name ? (
-        <Text numberOfLines={1} style={local.contactLine}>
-          {recruiter.name}
-          {recruiter.recruiter_title ? ` · ${recruiter.recruiter_title}` : ''}
+        <Text numberOfLines={2} style={local.contactLine}>
+          {recruiter.recruiter_title ? `${tv(recruiter.recruiter_title)} ` : ''}@{' '}
+          <Text style={local.companyName}>{recruiter.company_name}</Text>
         </Text>
       ) : null}
 
@@ -89,7 +94,12 @@ export function RecruiterCardContent({
 
       <View style={local.positionRow}>
         <BriefcaseBusiness size={20} color={c.text} strokeWidth={2.2} />
-        <Text numberOfLines={modal || lean ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.7} style={[shared.position, modal && { fontSize: 22, lineHeight: 26 }]}>
+        <Text
+          numberOfLines={modal || lean ? 2 : 1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+          style={[shared.position, modal && { fontSize: 22, lineHeight: 26 }]}
+        >
           {primary?.title ?? 'Position'}
         </Text>
       </View>
@@ -114,9 +124,7 @@ export function RecruiterCardContent({
       : null,
     primary ? closesOn(primary) : null,
     ...schedules,
-    primary?.epa_608_required
-      ? t('discover.epaPlus', { type: primary.epa_608_required })
-      : null,
+    primary?.epa_608_required ? t('discover.epaPlus', { type: primary.epa_608_required }) : null,
     primary?.min_experience_years
       ? t('discover.yearsPlus', { years: primary.min_experience_years })
       : null,
@@ -132,7 +140,9 @@ export function RecruiterCardContent({
             <Tag key={tag} text={tag} />
           ))}
           {!lean && requirementTags.length > (compact ? 2 : 3) && (
-            <Tag text={t('discover.moreTags', { count: requirementTags.length - (compact ? 2 : 3) })} />
+            <Tag
+              text={t('discover.moreTags', { count: requirementTags.length - (compact ? 2 : 3) })}
+            />
           )}
         </View>
       )}
@@ -166,9 +176,7 @@ export function RecruiterCardContent({
         </Text>
       )}
 
-      {primary?.description ? (
-        <Text style={shared.note}>"{primary.description}"</Text>
-      ) : null}
+      {primary?.description ? <Text style={shared.note}>"{primary.description}"</Text> : null}
 
       {positions.length > 1 && (
         <>
@@ -243,8 +251,14 @@ function useLocalStyles() {
       StyleSheet.create({
         contactLine: {
           marginTop: 2,
-          fontSize: 13,
+          fontSize: 15,
+          lineHeight: 20,
           color: c.textSecondary,
+        },
+
+        companyName: {
+          fontWeight: '700',
+          color: c.text,
         },
 
         trustTag: {
