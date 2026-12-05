@@ -2435,12 +2435,20 @@ create trigger profiles_protect_hidden
 -- look through Discover like any signed-in user, but can't change anything: no profile, no
 -- interests, no messages, no uploads. Creating an account upgrades the same user in place.
 
+-- Asks the database, not the access token: a guest who has just made an account keeps a token that
+-- still says "anonymous" until it refreshes, and must not stay locked out until then.
 create or replace function public.is_guest()
 returns boolean
 language sql
 stable
+security definer
+set search_path = ''
 as $$
-  select coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false);
+  select coalesce(
+    (select u.is_anonymous from auth.users u where u.id = auth.uid()),
+    (auth.jwt() ->> 'is_anonymous')::boolean,
+    false
+  );
 $$;
 
 do $$
