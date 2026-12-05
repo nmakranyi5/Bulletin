@@ -5,6 +5,7 @@ import { closedate } from './closedate';
 import { common } from './common';
 import { discover } from './discover';
 import { interests } from './interests';
+import { feedback } from './feedback';
 import { fields } from './fields';
 import { guest } from './guest';
 import { hvac } from './hvac';
@@ -41,6 +42,7 @@ export const en = {
   ...ui.en,
   ...trades.en,
   ...safety.en,
+  ...feedback.en,
   ...verification.en,
 };
 export const es: Record<keyof typeof en, string> = {
@@ -64,5 +66,6 @@ export const es: Record<keyof typeof en, string> = {
   ...ui.es,
   ...trades.es,
   ...safety.es,
+  ...feedback.es,
   ...verification.es,
 };

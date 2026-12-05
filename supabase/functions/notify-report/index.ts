@@ -1,5 +1,6 @@
-// Emails you when someone sends a report. Deploy it as an Edge Function named `notify-report`,
-// then point a Database Webhook at it (see "Report email alerts" in the README).
+// Emails you when someone sends a report, or app feedback. Deploy it as an Edge Function named
+// `notify-report`, then point a Database Webhook at it for each table: `reports` and `feedback`,
+// Insert only (see "Report email alerts" in the README).
 //
 // Secrets to set (Edge Functions > Secrets, or `supabase secrets set`):
 //   RESEND_API_KEY   an API key from resend.com (free tier is plenty)
@@ -28,6 +29,21 @@ const REASONS: Record<string, string> = {
   discrimination: 'Discrimination',
   spam: 'Spam',
   other: 'Something else',
+};
+
+type FeedbackRow = {
+  kind?: string | null;
+  message?: string | null;
+  user_name?: string | null;
+  user_username?: string | null;
+  role?: string | null;
+  email?: string | null;
+};
+
+const FEEDBACK_KINDS: Record<string, string> = {
+  idea: 'Idea',
+  problem: 'Problem',
+  other: 'Feedback',
 };
 
 const escapeHtml = (s: string) =>
@@ -63,6 +79,36 @@ export function buildEmail(report: ReportRow, appUrl = 'https://bulletinjobs.co'
   return { subject, text, html };
 }
 
+export function buildFeedbackEmail(row: FeedbackRow) {
+  const kind = FEEDBACK_KINDS[row.kind ?? ''] ?? 'Feedback';
+  const name = oneLine(row.user_name || 'Someone');
+  const username = row.user_username ? ` (@${oneLine(row.user_username)})` : '';
+  const role = row.role ? oneLine(row.role) : null;
+  const message = (row.message ?? '').trim();
+  const email = row.email ? oneLine(row.email) : null;
+
+  const preview = oneLine(message).slice(0, 60);
+  const subject = `${kind}: ${preview}${message.length > preview.length ? '…' : ''}`;
+  const who = `${name}${username}${role ? `, ${role}` : ''}`;
+  const text = [
+    `${kind} from ${who}`,
+    '',
+    message,
+    '',
+    email
+      ? `They said you can reply to ${email} (just hit reply).`
+      : 'They did not leave an email.',
+  ].join('\n');
+  const html =
+    `<p><strong>${escapeHtml(kind)}</strong> from <strong>${escapeHtml(who)}</strong></p>` +
+    `<blockquote>${escapeHtml(message).replace(/\n/g, '<br>')}</blockquote>` +
+    (email
+      ? `<p>They said you can reply to ${escapeHtml(email)} (just hit reply).</p>`
+      : '<p><em>They did not leave an email.</em></p>');
+
+  return { subject, text, html, replyTo: email };
+}
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
@@ -76,8 +122,13 @@ export async function handle(req: Request, env: (k: string) => string | undefine
     return json({ error: 'Bad JSON' }, 400);
   }
 
-  // A Database Webhook sends { type: 'INSERT', table: 'reports', record: {...} }.
-  if (payload?.type !== 'INSERT' || payload?.table !== 'reports' || !payload?.record) {
+  // A Database Webhook sends { type: 'INSERT', table: 'reports' | 'feedback', record: {...} }.
+  const table = payload?.table;
+  if (
+    payload?.type !== 'INSERT' ||
+    (table !== 'reports' && table !== 'feedback') ||
+    !payload?.record
+  ) {
     return json({ ignored: true });
   }
 
@@ -92,11 +143,21 @@ export async function handle(req: Request, env: (k: string) => string | undefine
     return json({ error: 'Not configured' }, 500);
   }
 
-  const mail = buildEmail(payload.record, env('APP_URL') || undefined);
+  const mail =
+    table === 'feedback'
+      ? buildFeedbackEmail(payload.record)
+      : { ...buildEmail(payload.record, env('APP_URL') || undefined), replyTo: null };
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from, to, subject: mail.subject, text: mail.text, html: mail.html }),
+    body: JSON.stringify({
+      from,
+      to,
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
+      ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
+    }),
   });
 
   if (!res.ok) {

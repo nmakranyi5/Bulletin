@@ -10,6 +10,7 @@ import {
   Flag,
   ShieldBan,
   Mail,
+  MessageSquare,
   Pencil,
   Settings,
   ShieldCheck,
@@ -36,6 +37,7 @@ import { useRefreshControl } from '../../hooks/use-refresh-control';
 import { useSharedStyles } from '../../styles/shared';
 import { DeleteAccountModal } from './delete-account-modal';
 import { BlockedModal } from '../safety/blocked-modal';
+import { FeedbackModal } from '../feedback/feedback-modal';
 import { LANGUAGES, tv, useI18n, useT } from '../../../lib/i18n';
 
 export function ProfileScreen({
@@ -87,6 +89,7 @@ export function ProfileScreen({
   const [showSettings, setShowSettings] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [showBlocked, setShowBlocked] = useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
   const { mode, setMode } = useTheme();
   const { setting, setSetting: setLanguageSetting } = useI18n();
   const { mode: installMode, install } = usePwaInstall();
@@ -348,6 +351,15 @@ export function ProfileScreen({
 
             <Pressable
               style={local.replayRow}
+              onPress={() => setShowFeedback(true)}
+              accessibilityRole="button"
+            >
+              <MessageSquare size={18} color={c.textSecondary} strokeWidth={2.2} />
+              <Text style={local.replayText}>{t('feedback.row')}</Text>
+            </Pressable>
+
+            <Pressable
+              style={local.replayRow}
               onPress={() => setShowBlocked(true)}
               accessibilityRole="button"
             >
@@ -393,6 +405,8 @@ export function ProfileScreen({
           loadProfile();
         }}
       />
+
+      <FeedbackModal visible={showFeedback} onClose={() => setShowFeedback(false)} />
 
       <BlockedModal
         visible={showBlocked}

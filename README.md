@@ -152,7 +152,12 @@ stays in Profile > Review reports). It is a small Edge Function plus a Database 
    `bulletin. <alerts@bulletinjobs.co>`).
 4. **Database > Webhooks > Create a new hook**: table `reports`, event **Insert** only, type
    **Supabase Edge Functions**, function `notify-report`.
-5. Test it: send yourself a report from a second account, or run in the SQL editor
+5. Add a second hook the same way for **feedback** (Profile > Settings > Send feedback): table
+   `feedback`, **Insert** only, function `notify-report`. Replies go straight to the sender when
+   they ticked "you can email me back" (the email's Reply-To is theirs). Run
+   `supabase/migrations/20261209000000_feedback.sql` first. Read them any time with
+   `select created_at, kind, user_name, role, email, message from public.feedback order by created_at desc;`
+6. Test it: send yourself a report from a second account, or run in the SQL editor
    `insert into public.reports (reason, reported_name, reporter_name) values ('spam', 'Test', 'Me');`
    and delete the row afterwards.
 
