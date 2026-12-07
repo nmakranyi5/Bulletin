@@ -40,7 +40,7 @@ export const modals = defineMessages(
     'verifyEmail.row': 'Verify your email',
     'verifyEmail.cardTitle': 'Email address',
     'verifyEmail.askSeeker':
-      'Prove your email is real with a 6-digit code (instant, no review). Adds an "Email verified" badge and lets you have up to 10 interests at once.',
+      'No license or certification needed. Prove your email is real with a 6-digit code (instant, no review) to get an "Email verified" badge and up to 10 interests at once.',
     'verifyEmail.askRecruiter':
       'Prove your email is real with a 6-digit code (instant, no review). Adds an "Email verified" badge to your profile.',
     'verifyEmail.title': 'Verify your email',
@@ -118,7 +118,7 @@ export const modals = defineMessages(
     'verifyEmail.row': 'Verifica tu correo',
     'verifyEmail.cardTitle': 'Correo electrónico',
     'verifyEmail.askSeeker':
-      'Comprueba que tu correo es real con un código de 6 dígitos (al instante, sin revisión). Agrega una insignia "Correo verificado" y te deja tener hasta 10 intereses a la vez.',
+      'No necesitas licencia ni certificación. Comprueba que tu correo es real con un código de 6 dígitos (al instante, sin revisión) para obtener una insignia "Correo verificado" y hasta 10 intereses a la vez.',
     'verifyEmail.askRecruiter':
       'Comprueba que tu correo es real con un código de 6 dígitos (al instante, sin revisión). Agrega una insignia "Correo verificado" a tu perfil.',
     'verifyEmail.title': 'Verifica tu correo',
