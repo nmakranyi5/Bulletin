@@ -30,13 +30,17 @@ export function BlockedModal({
   const c = useTheme().colors;
   const local = useLocalStyles();
   const [people, setPeople] = useState<BlockedPerson[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
 
   const load = async () => {
-    setFailed(false);
+    setFailed(null);
     const list = await fetchBlockedPeople();
-    if (list === null) setFailed(true);
-    setPeople(list ?? []);
+    if (typeof list === 'string') {
+      setFailed(list);
+      setPeople([]);
+    } else {
+      setPeople(list);
+    }
   };
 
   useEffect(() => {
@@ -85,6 +89,7 @@ export function BlockedModal({
               <Text style={local.emptyText}>
                 {failed ? t('common.error') : t('safety.blockedEmpty')}
               </Text>
+              {failed ? <Text style={local.errorDetail}>{failed}</Text> : null}
             </View>
           ) : (
             <ScrollView showsVerticalScrollIndicator={false}>
@@ -150,6 +155,7 @@ function useLocalStyles() {
         },
         title: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4, color: c.text },
         empty: { paddingVertical: 28, alignItems: 'center' },
+        errorDetail: { marginTop: 8, fontSize: 12, color: c.muted, textAlign: 'center' },
         emptyText: { fontSize: 15, color: c.textSecondary, textAlign: 'center' },
         row: {
           flexDirection: 'row',

@@ -64,11 +64,12 @@ export type BlockedPerson = {
 };
 
 // People you blocked (not the ones who blocked you: that stays private).
-export async function fetchBlockedPeople(): Promise<BlockedPerson[] | null> {
+// Returns the list, or the error message when it can't be read.
+export async function fetchBlockedPeople(): Promise<BlockedPerson[] | string> {
   const { data, error } = await supabase
     .from('blocks')
     .select('created_at, person:profiles!blocked_id(id, name, username, avatar_url, company_name)')
     .order('created_at', { ascending: false });
-  if (error) return null;
+  if (error) return error.message;
   return (data ?? []).map((r: any) => r.person).filter(Boolean);
 }
