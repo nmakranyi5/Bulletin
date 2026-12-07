@@ -1,3 +1,4 @@
+import { isUsernameTaken } from '../../../lib/username';
 import { Session } from '@supabase/supabase-js';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
@@ -61,6 +62,10 @@ export function OnboardingScreen({
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [stepIndex, setStepIndex] = useState(0);
+  // The username that was just found to be taken (shown under the field), and the one this
+  // profile already had (so keeping your own name never counts as taken).
+  const [takenUsername, setTakenUsername] = useState<string | null>(null);
+  const [savedUsername, setSavedUsername] = useState('');
 
   // First-time setup shows one step at a time; editing shows every step together.
   const wizard = !onCancel;
@@ -89,10 +94,26 @@ export function OnboardingScreen({
       : [basicsStep, ...SEEKER_STEPS, repliesStep, aboutStep];
 
   // What stops you moving on from a step, or null when it is fine to continue.
-  const stepProblem = (key: string): { title: string; message: string } | null => {
+  // True when someone else already has this username (and remembers it for the message under the
+  // field). Checked here, on the step where it is typed, rather than at the very end.
+  const checkUsername = async (): Promise<boolean> => {
+    const value = username.trim();
+    if (!value || value === savedUsername) {
+      setTakenUsername(null);
+      return false;
+    }
+    const taken = await isUsernameTaken(value, session.user.id);
+    setTakenUsername(taken ? value : null);
+    return taken === true;
+  };
+
+  const usernameTakenProblem = { title: t('common.error'), message: t('onb.usernameTaken') };
+
+  const stepProblem = async (key: string): Promise<{ title: string; message: string } | null> => {
     if (key === 'basics' && (!name.trim() || !username.trim())) {
       return { title: t('common.missingInfo'), message: t('onb.nameUsernameRequired') };
     }
+    if (key === 'basics' && (await checkUsername())) return usernameTakenProblem;
     if (isRecruiter) return recruiterStepError(key as any, recruiter);
     return seekerStepError(key as any, seeker);
   };
@@ -108,6 +129,7 @@ export function OnboardingScreen({
       if (data) {
         setName(data.name ?? '');
         setUsername(data.username ?? '');
+        setSavedUsername((data.username ?? '').trim());
         setIsRecruiter(!!data.is_recruiter);
         setSeeker(data.onboarded ? seekerFromRow(data) : emptySeeker);
         setRecruiter(recruiterFromRow(data));
@@ -170,6 +192,14 @@ export function OnboardingScreen({
   const handleSubmit = async () => {
     if (!name.trim() || !username.trim()) {
       Alert.alert(t('common.missingInfo'), t('onb.nameUsernameRequired'));
+      return;
+    }
+
+    // Normally caught when leaving the name step; this is the safety net (and the check when
+    // editing a profile, where every step is on one screen).
+    if (await checkUsername()) {
+      Alert.alert(usernameTakenProblem.title, usernameTakenProblem.message);
+      if (wizard) setStepIndex(steps.findIndex((s) => s.key === 'basics'));
       return;
     }
 
@@ -259,9 +289,21 @@ export function OnboardingScreen({
             placeholder={t('onb.username')}
             placeholderTextColor={c.muted}
             value={username}
-            onChangeText={setUsername}
+            onChangeText={(v) => {
+              setUsername(v);
+              setTakenUsername(null);
+            }}
+            onBlur={() => {
+              if (username.trim()) checkUsername();
+            }}
             autoCapitalize="none"
+            autoCorrect={false}
           />
+          {takenUsername && takenUsername === username.trim() ? (
+            <Text style={local.usernameTaken} accessibilityLiveRegion="polite">
+              {t('onb.usernameTaken')}
+            </Text>
+          ) : null}
 
           {wizard && !isRecruiter && <Text style={shared.chipHint}>{t('sk.photoLater')}</Text>}
         </>
@@ -353,6 +395,8 @@ function useLocalStyles() {
   return useMemo(
     () =>
       StyleSheet.create({
+        usernameTaken: { marginTop: -4, fontSize: 13, fontWeight: '600', color: c.danger },
+
         avatarPicker: {
           alignItems: 'center',
           gap: 8,
