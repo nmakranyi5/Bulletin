@@ -44,6 +44,9 @@ jobs:
           npx expo export --platform web --output-dir dist
         env:
           REPO_NAME: ${{ github.event.repository.name }}
+          # Public key for the bot check (see "Bot protection (CAPTCHA)" in the README). Optional:
+          # leave the variable unset and the site simply has no bot check.
+          EXPO_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
 
       # GitHub Pages serves 404.html for unknown paths; the app handles routing itself.
       - name: Prepare for Pages

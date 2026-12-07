@@ -10,6 +10,9 @@
 // Via Editor, or `supabase functions deploy login-username`). It needs no secrets of its own:
 // SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 // Leave "Verify JWT" on (the app sends its normal anon key).
+//
+// With CAPTCHA switched on in Supabase (Authentication > Attack Protection) the app also sends a
+// bot-check token, which is passed on to the sign-in below.
 
 const CORS = {
   'access-control-allow-origin': '*',
@@ -87,6 +90,11 @@ export async function handle(
   }
   const username = cleanUsername(body?.username);
   const password = typeof body?.password === 'string' ? body.password : '';
+  // The bot-check token from the app (only present once CAPTCHA is switched on in Supabase).
+  const captchaToken =
+    typeof body?.captchaToken === 'string' && body.captchaToken.length <= 4096
+      ? body.captchaToken
+      : undefined;
   if (!username || !password || password.length > 200) return json({ error: 'invalid' }, 400);
 
   const id = await findUserId(base, serviceKey, username, doFetch);
@@ -109,10 +117,21 @@ export async function handle(
       'content-type': 'application/json',
       ...(forwarded ? { 'x-forwarded-for': forwarded } : {}),
     },
-    body: JSON.stringify({ email, password }),
+    // With CAPTCHA on, Supabase checks the token on this request just like on a normal sign-in.
+    body: JSON.stringify({
+      email,
+      password,
+      ...(captchaToken ? { gotrue_meta_security: { captcha_token: captchaToken } } : {}),
+    }),
   });
   if (signIn.status === 429) return json({ error: 'rate_limited' }, 429);
-  if (!signIn.ok) return json({ error: 'invalid' }, 400);
+  if (!signIn.ok) {
+    // Tell "the bot check failed" apart from "wrong password" so the app can say which.
+    const failure = (await signIn.json().catch(() => null)) as Record<string, unknown> | null;
+    const text = `${failure?.error_code ?? ''} ${failure?.msg ?? ''} ${failure?.message ?? ''}`;
+    if (/captcha/i.test(text)) return json({ error: 'captcha' }, 403);
+    return json({ error: 'invalid' }, 400);
+  }
 
   const session = (await signIn.json()) as Record<string, unknown>;
   return json({

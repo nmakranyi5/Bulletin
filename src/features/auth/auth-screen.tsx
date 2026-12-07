@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { authRedirectUrl } from '../../../lib/auth-links';
+import { getCaptchaToken, isCaptchaError } from '../../../lib/captcha';
 import { contactSupport, SUPPORT_EMAIL } from '../../../lib/support';
 import { useTheme } from '../../../lib/app-theme';
 import { looksLikeEmail, signInWithIdentifier } from '../../../lib/login';
@@ -74,13 +75,18 @@ export function AuthScreen({
               ? t('auth.loginRateLimit')
               : problem === 'unavailable'
                 ? t('auth.usernameUnavailable')
-                : problem.message
+                : problem === 'captcha'
+                  ? t('auth.captchaFailed')
+                  : problem.message
         );
       }
       return;
     }
 
     setLoading(true);
+
+    // Bot check (does nothing until CAPTCHA is switched on). Only sign-up needs one here.
+    const captchaToken = upgradeGuest ? undefined : await getCaptchaToken();
 
     const redirect = Platform.OS === 'web' ? { emailRedirectTo: authRedirectUrl() } : {};
 
@@ -96,6 +102,7 @@ export function AuthScreen({
               email: email.trim(),
               password,
               options: {
+                captchaToken,
                 data: { role },
                 // Web: the confirmation link comes back to the site you signed up on.
                 ...redirect,
@@ -106,7 +113,10 @@ export function AuthScreen({
     setLoading(false);
 
     if (error) {
-      Alert.alert(t('common.error'), error.message);
+      Alert.alert(
+        t('common.error'),
+        isCaptchaError(error.message) ? t('auth.captchaFailed') : error.message
+      );
       return;
     }
 

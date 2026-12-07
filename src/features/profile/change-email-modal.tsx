@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTheme } from '../../../lib/app-theme';
 import { authRedirectUrl } from '../../../lib/auth-links';
+import { getCaptchaToken, isCaptchaError } from '../../../lib/captcha';
 import {
   cleanEmail,
   emailChangeOutcome,
@@ -56,10 +57,16 @@ export function ChangeEmailModal({
     setError(null);
 
     // 1. Prove it's really them.
-    const check = await supabase.auth.signInWithPassword({ email: currentEmail, password });
+    const check = await supabase.auth.signInWithPassword({
+      email: currentEmail,
+      password,
+      options: { captchaToken: await getCaptchaToken() },
+    });
     if (check.error) {
       setSaving(false);
-      return setError(t('email.wrongPassword'));
+      return setError(
+        isCaptchaError(check.error.message) ? t('auth.captchaFailed') : t('email.wrongPassword')
+      );
     }
 
     // 2. Ask for the change.
