@@ -222,8 +222,11 @@ private `verification-docs` bucket, in the employer's folder; open them from Sto
 dashboard (or the file paths shown in the review queue). The terms/texts agreements are logged in
 `employer_consents` with the policy date.
 
-**Text codes need an SMS provider** (only if you want people to confirm a number, since it is
-optional). In Supabase: Authentication > Sign In / Providers > Phone, turn it on and connect Twilio
+**Mobile verification is switched off for now** (the field and the "Verify your phone" row are
+hidden). To turn it on, connect an SMS provider (below) and change `false` to `true` in
+`lib/features.ts`.
+
+**Text codes need an SMS provider**. In Supabase: Authentication > Sign In / Providers > Phone, turn it on and connect Twilio
 (or another provider). Without that, the "Text me a code" button shows an error, but employers can
 skip it and apply anyway. The same code flow is used for the "Verify
 phone" badge job seekers can get.

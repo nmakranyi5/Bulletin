@@ -29,6 +29,7 @@ import { VerificationBadges } from '../../components/verification-badges';
 import { VerifiedBadge } from '../../components/verified-badge';
 import { kindsFor } from '../../../lib/verification';
 import { Verification, fetchVerifications } from './verifications';
+import { PHONE_VERIFICATION } from '../../../lib/features';
 import { PhoneVerifyModal } from './phone-verify-modal';
 import { fetchRatings } from './ratings';
 import { contactSupport } from '../../../lib/support';
@@ -268,7 +269,7 @@ export function ProfileScreen({
           </Pressable>
         )}
 
-        {!loading && !profile?.phone_verified_at && (
+        {PHONE_VERIFICATION && !loading && !profile?.phone_verified_at && (
           <Pressable style={local.accountActionRow} onPress={() => setShowPhone(true)}>
             <ShieldCheck size={20} color={c.textSecondary} strokeWidth={2} />
             <Text style={local.accountActionText}>{t('profile.verifyPhone')}</Text>
