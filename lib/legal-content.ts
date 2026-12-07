@@ -7,7 +7,7 @@
 import type { Language } from './i18n/core';
 import { SUPPORT_EMAIL } from './support';
 
-export const LEGAL_UPDATED = '2026-12-05';
+export const LEGAL_UPDATED = '2026-12-10';
 
 export type LegalSection = {
   title: string;
@@ -27,7 +27,7 @@ const email = SUPPORT_EMAIL;
 
 const privacyEn: LegalDoc = {
   title: 'Privacy Policy',
-  updated: 'Last updated December 5, 2026',
+  updated: 'Last updated December 10, 2026',
   intro:
     'bulletin. helps people in the skilled trades (HVAC, plumbing and electrical) find work and helps employers find them, through real conversations. This policy explains what we collect, why, and what we do with it. The short version: we collect only what the app needs to work, we never sell your data, and you can delete your account and your data any time.',
   sections: [
@@ -47,6 +47,7 @@ const privacyEn: LegalDoc = {
         'Profile (employers): your name, username, optional photo, company name, your title, company size, type of work, year founded, service area, whether you are licensed and insured, a description, and the jobs you post (title, pay, location, schedule, requirements).',
         'Your activity: interests you send and receive, who you decline and why, your messages, and your reply-time record. Reply times are used to show whether people answer on time.',
         'Verification: if you choose to get verified, a photo or PDF of your certification, license or insurance, plus a license number and state for contractor licenses, and your phone number if you verify it. Files are visible only to our reviewers and are deleted once a decision is made. Other people see a badge, never your documents or numbers.',
+        'Employer application: to open an employer account you give your name, company name and mobile number (confirmed with a text code), the trades you hire for, your contractor license number (or, if you have none, a short description of your business), ZIP code, an optional website, and a photo or PDF of your certificate of insurance with its expiration date. We also keep a record of when you agreed to the Terms and Privacy Policy and to receive account texts. Our reviewers see this to decide whether to approve you. The certificate is kept in private storage that only you and our reviewers can open. Other people never see your number, documents or license details.',
         'Feedback: if you send feedback from the app, we keep your message, its type, your name and username, and your email address only if you tick the box allowing us to reply. If you delete your account, your feedback is deleted too.',
         'Reports and blocks: if you report someone, we keep the report (the reason, anything you add, the names of both people, the date and, if you report from a chat, that chat’s recent messages). A block is simply a list of the people you chose to block. We never tell the other person you blocked or reported them.',
         'Guests: if you try the app without an account, we create an anonymous guest session so you can browse. It has no name or email.',
@@ -144,7 +145,7 @@ const privacyEn: LegalDoc = {
 
 const privacyEs: LegalDoc = {
   title: 'Política de privacidad',
-  updated: 'Última actualización: 5 de diciembre de 2026',
+  updated: 'Última actualización: 10 de diciembre de 2026',
   intro:
     'bulletin. ayuda a las personas de los oficios (HVAC, plomería y electricidad) a encontrar trabajo, y ayuda a las empresas a encontrarlas, mediante conversaciones reales. Esta política explica qué datos recopilamos, por qué y qué hacemos con ellos. En resumen: solo recopilamos lo que la app necesita para funcionar, nunca vendemos tus datos y puedes eliminar tu cuenta y tus datos cuando quieras.',
   sections: [
@@ -164,6 +165,7 @@ const privacyEs: LegalDoc = {
         'Perfil (empresas): tu nombre, nombre de usuario, foto opcional, nombre de la empresa, tu puesto, tamaño de la empresa, tipo de trabajo, año de fundación, zona de servicio, si tienes licencia y seguro, una descripción y los empleos que publicas (título, pago, ubicación, horario, requisitos).',
         'Tu actividad: los intereses que envías y recibes, a quién rechazas y por qué, tus mensajes y tu historial de tiempos de respuesta. Los tiempos de respuesta se usan para mostrar si las personas contestan a tiempo.',
         'Verificación: si decides verificarte, una foto o PDF de tu certificación, licencia o seguro, además del número y estado de licencia para licencias de contratista, y tu número de teléfono si lo verificas. Los archivos solo los ven nuestros revisores y se eliminan cuando se toma una decisión. Los demás ven una insignia, nunca tus documentos ni números.',
+        'Solicitud de empleador: para abrir una cuenta de empleador das tu nombre, el nombre de tu empresa y tu número de celular (confirmado con un código de texto), los oficios para los que contratas, el número de tu licencia de contratista (o, si no tienes, una breve descripción de tu negocio), código postal, un sitio web opcional, y una foto o PDF de tu certificado de seguro con su fecha de vencimiento. También guardamos un registro de cuándo aceptaste los Términos y la Política de privacidad y recibir mensajes de texto de la cuenta. Nuestros revisores lo ven para decidir si te aprueban. El certificado se guarda en un almacenamiento privado que solo tú y nuestros revisores pueden abrir. Las demás personas nunca ven tu número, documentos ni datos de licencia.',
         'Comentarios: si envías comentarios desde la app, guardamos tu mensaje, su tipo, tu nombre y nombre de usuario, y tu correo solo si marcas la casilla que nos permite responderte. Si eliminas tu cuenta, tus comentarios también se eliminan.',
         'Reportes y bloqueos: si reportas a alguien, guardamos el reporte (el motivo, lo que agregues, los nombres de ambas personas, la fecha y, si lo haces desde un chat, los mensajes recientes de ese chat). Un bloqueo es solo una lista de las personas que decidiste bloquear. Nunca le avisamos a la otra persona que la bloqueaste o reportaste.',
         'Invitados: si pruebas la app sin cuenta, creamos una sesión anónima de invitado para que puedas explorar. No tiene nombre ni correo.',
@@ -261,7 +263,7 @@ const privacyEs: LegalDoc = {
 
 const termsEn: LegalDoc = {
   title: 'Terms of Service',
-  updated: 'Last updated December 5, 2026',
+  updated: 'Last updated December 10, 2026',
   intro:
     'These terms are the agreement between you and bulletin. when you use the app and website. By creating an account or using bulletin., you agree to them and to our Privacy Policy. If you do not agree, please do not use the service.',
   sections: [
@@ -278,6 +280,14 @@ const termsEn: LegalDoc = {
         'You must give accurate information and keep it up to date.',
         'You may have one account. Keep your password private. You are responsible for what happens under your account.',
         'Employers must be authorized to hire for the business they represent.',
+      ],
+    },
+    {
+      title: 'Employer accounts',
+      body: [
+        'New employer accounts are reviewed before they can post jobs, send interests or message people. Until you are approved you can look around but not take part. We aim to review within one business day, but we do not promise a time.',
+        'We may approve, ask for more information, or decline an application, and we may take down an employer’s jobs or limit an account later if the information turns out to be wrong or the rules are broken. Keep your license and insurance current: we may ask you to send a new certificate when it expires.',
+        'By creating an employer account you agree to receive account texts from us, such as your verification code. Message and data rates may apply.',
       ],
     },
     {
@@ -360,7 +370,7 @@ const termsEn: LegalDoc = {
 
 const termsEs: LegalDoc = {
   title: 'Términos de servicio',
-  updated: 'Última actualización: 5 de diciembre de 2026',
+  updated: 'Última actualización: 10 de diciembre de 2026',
   intro:
     'Estos términos son el acuerdo entre tú y bulletin. cuando usas la app y el sitio web. Al crear una cuenta o usar bulletin., aceptas estos términos y nuestra Política de privacidad. Si no estás de acuerdo, por favor no uses el servicio.',
   sections: [
@@ -377,6 +387,14 @@ const termsEs: LegalDoc = {
         'Debes dar información veraz y mantenerla actualizada.',
         'Puedes tener una sola cuenta. Mantén tu contraseña en privado. Eres responsable de lo que ocurra con tu cuenta.',
         'Las empresas deben estar autorizadas para contratar en nombre del negocio que representan.',
+      ],
+    },
+    {
+      title: 'Cuentas de empleador',
+      body: [
+        'Las cuentas de empleador nuevas se revisan antes de poder publicar empleos, enviar intereses o escribir a otras personas. Mientras no te aprueben puedes explorar, pero no participar. Buscamos revisar en un día hábil, pero no prometemos un plazo.',
+        'Podemos aprobar, pedir más información o rechazar una solicitud, y más adelante podemos retirar los empleos de un empleador o limitar una cuenta si la información resulta ser falsa o se incumplen las reglas. Mantén tu licencia y tu seguro vigentes: podemos pedirte un certificado nuevo cuando venza.',
+        'Al crear una cuenta de empleador aceptas recibir mensajes de texto de la cuenta, como tu código de verificación. Pueden aplicar tarifas de mensajes y datos.',
       ],
     },
     {

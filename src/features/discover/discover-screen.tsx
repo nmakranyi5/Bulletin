@@ -56,7 +56,7 @@ export function DiscoverScreen({
   loading: boolean;
   // Guest mode: no interest counter, a "preview" subtitle, and an empty state that asks for an
   // account instead of offering a refresh.
-  guest?: { onCreateAccount: () => void; onReplayTutorial: () => void };
+  guest?: { onCreateAccount: () => void; onReplayTutorial: () => void; approval?: boolean };
   // Floats over the bottom of the cards (the guest tutorial's speech bubble), so the cards
   // keep their full size.
   overlay?: ReactNode;
@@ -113,7 +113,7 @@ export function DiscoverScreen({
             )}
           </View>
 
-          {guest ? (
+          {guest?.approval ? null : guest ? (
             <Pressable
               style={local.interestCounter}
               onPress={guest.onReplayTutorial}
@@ -176,7 +176,9 @@ export function DiscoverScreen({
                       ]}
                     >
                       {guest && card.locked ? (
-                        <LockedCard onUnlock={guest.onCreateAccount}>{content(card)}</LockedCard>
+                        <LockedCard onUnlock={guest.onCreateAccount} approval={guest.approval}>
+                          {content(card)}
+                        </LockedCard>
                       ) : (
                         content(card)
                       )}
@@ -203,7 +205,9 @@ export function DiscoverScreen({
                       </Animated.View>
 
                       {guest && card.locked ? (
-                        <LockedCard onUnlock={guest.onCreateAccount}>{content(card)}</LockedCard>
+                        <LockedCard onUnlock={guest.onCreateAccount} approval={guest.approval}>
+                          {content(card)}
+                        </LockedCard>
                       ) : (
                         content(card, true)
                       )}
@@ -226,9 +230,11 @@ export function DiscoverScreen({
               {!loading && (
                 <Text style={shared.emptySubtitle}>
                   {guest
-                    ? isRecruiter
-                      ? t('guest.emptyRecruiter')
-                      : t('guest.emptySeeker')
+                    ? guest.approval
+                      ? t('emp.empty')
+                      : isRecruiter
+                        ? t('guest.emptyRecruiter')
+                        : t('guest.emptySeeker')
                     : isRecruiter
                       ? t('discover.noCandidates')
                       : t('discover.noPositions')}
@@ -240,11 +246,15 @@ export function DiscoverScreen({
                 onPress={guest && !loading ? guest.onCreateAccount : onRefresh}
               >
                 <Text style={shared.refreshText}>
-                  {guest && !loading ? t('guest.createFree') : t('common.refresh')}
+                  {guest && !loading
+                    ? guest.approval
+                      ? t('emp.wall.button')
+                      : t('guest.createFree')
+                    : t('common.refresh')}
                 </Text>
               </Pressable>
 
-              {guest && !loading && (
+              {guest && !guest.approval && !loading && (
                 <Pressable
                   style={{ marginTop: 14 }}
                   onPress={guest.onReplayTutorial}

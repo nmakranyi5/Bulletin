@@ -157,7 +157,10 @@ stays in Profile > Review reports). It is a small Edge Function plus a Database 
    they ticked "you can email me back" (the email's Reply-To is theirs). Run
    `supabase/migrations/20261209000000_feedback.sql` first. Read them any time with
    `select created_at, kind, user_name, role, email, message from public.feedback order by created_at desc;`
-6. Test it: send yourself a report from a second account, or run in the SQL editor
+6. Add a third hook for **employer applications**: table `employer_applications`, events **Insert
+   and Update**, function `notify-report` (see "Employer approval" below). It emails you when an
+   employer sends in an application and emails the employer when you decide it.
+7. Test it: send yourself a report from a second account, or run in the SQL editor
    `insert into public.reports (reason, reported_name, reporter_name) values ('spam', 'Test', 'Me');`
    and delete the row afterwards.
 
@@ -165,3 +168,60 @@ Marking a report handled does not send anything (only inserts do). If an email n
 under Edge Functions > notify-report > Logs: a missing secret or an unverified sender domain shows
 up there. The logic is covered by a small test you can run with
 `node --experimental-strip-types` against the function file.
+
+
+## Employer approval
+
+New employer accounts apply, then wait for you. Run
+`supabase/migrations/20261210000000_employer_approval.sql` (it is also in `all-migrations.sql`).
+Employers that already exist are approved by the migration (it only does that the first time it
+runs), so nobody who is using the app now is locked out.
+
+**What an employer goes through** (all saved after every screen, so they can leave and come back):
+
+1. *Create your account*: name, company, mobile number confirmed with a text code, the Terms and
+   Privacy Policy box (starts unticked) and a line agreeing to account texts. The email and
+   password they chose on the sign-up screen stay their log-in; the text code confirms the number.
+2. *Business & license*: HVAC / plumbing / electrical (one or more), CSLB license number, zip code,
+   optional website. "I don't have a license" swaps the number for a short description and sends
+   the application to manual review.
+3. *Insurance*: photo or PDF of the certificate (several files allowed) and its expiration date.
+   "Add it later" sends the application without it; approval waits until it is in.
+4. *Pending*: a checklist of what is done and missing, "We review within one business day", the
+   status, and a "Look around" button (the blurred guest deck). If you ask for more information or
+   decline, they see your note there and can update and resubmit.
+
+**What not-approved employers can't do:** post jobs, send interests, accept interests or message
+anyone. This is enforced in the database (triggers on `positions`, `interests` and `messages`),
+not just hidden in the app. If you move an approved employer back to another status their open
+jobs are closed.
+
+**How you approve** (Supabase dashboard > SQL editor):
+
+```sql
+-- Who is waiting, what they sent, and what is missing:
+select * from employer_review_queue;
+
+-- Ask for more, or decline: write the note first, then change the status.
+update employer_applications set review_note = 'Please send a clearer photo of the certificate.'
+ where user_id = '...';
+update profiles set employer_status = 'needs_info' where id = '...';   -- or 'rejected'
+
+-- Approve:
+update profiles set employer_status = 'approved' where id = '...';
+```
+
+(You can also change `employer_status` in Table Editor > profiles.) Approving is refused while
+the insurance certificate is missing or expired; if you want to approve anyway, set
+`insurance_waived = true` on that row of `employer_applications` first. Insurance files are in the
+private `verification-docs` bucket, in the employer's folder; open them from Storage in the
+dashboard (or the file paths shown in the review queue). The terms/texts agreements are logged in
+`employer_consents` with the policy date.
+
+**Text codes need an SMS provider.** In Supabase: Authentication > Sign In / Providers > Phone,
+turn it on and connect Twilio (or another provider). Without that, the "Text me a code" button
+shows an error and employers can't get past step 1. The same code flow is used for the "Verify
+phone" badge job seekers can get.
+
+**Seeded or test employers:** employers you insert yourself in SQL start as `pending` and can't post
+through the app. Set `employer_status = 'approved'` for them.

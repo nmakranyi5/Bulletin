@@ -13,6 +13,7 @@ import { reasonsFor } from '../../lib/decline-reasons';
 import { supabase } from '../../lib/supabase';
 import { LoadingScreen } from '../components/loading-screen';
 import { TabBar, TabKey } from '../components/tab-bar';
+import { EmployerFlow } from '../features/employer/employer-flow';
 import { GuestFlow } from '../features/guest/guest-flow';
 import { ResetPasswordScreen } from '../features/auth/reset-password-screen';
 import { useAuthSession } from '../features/auth/use-auth-session';
@@ -56,8 +57,17 @@ export default function Index() {
   const shared = useSharedStyles();
   const t = useT();
   const local = useLocalStyles();
-  const { session, authLoading, recovering, setRecovering, onboarded, setOnboarded, retry } =
-    useAuthSession();
+  const {
+    session,
+    authLoading,
+    recovering,
+    setRecovering,
+    onboarded,
+    setOnboarded,
+    employerStatus,
+    setEmployerStatus,
+    retry,
+  } = useAuthSession();
 
   // A guest has an anonymous session (so they can look through the real deck) but is not
   // signed in: they stay in the welcome / guest flow until they make or log into an account.
@@ -73,6 +83,11 @@ export default function Index() {
 
   if (recovering) {
     return <ResetPasswordScreen onDone={() => setRecovering(false)} />;
+  }
+
+  // An employer applies, then waits to be approved: until then this is all they see.
+  if (employerStatus && employerStatus !== 'approved') {
+    return <EmployerFlow key={session.user.id} session={session} onStatus={setEmployerStatus} />;
   }
 
   if (!onboarded) {

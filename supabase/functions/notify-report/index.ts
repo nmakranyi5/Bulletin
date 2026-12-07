@@ -1,6 +1,8 @@
-// Emails you when someone sends a report, or app feedback. Deploy it as an Edge Function named
-// `notify-report`, then point a Database Webhook at it for each table: `reports` and `feedback`,
-// Insert only (see "Report email alerts" in the README).
+// Emails you when someone sends a report, app feedback, or an employer application, and emails
+// an employer when you decide their application. Deploy it as an Edge Function named
+// `notify-report`, then point a Database Webhook at it for each table: `reports` and `feedback`
+// (Insert only) and `employer_applications` (Insert and Update). See "Report email alerts" and
+// "Employer approval" in the README.
 //
 // Secrets to set (Edge Functions > Secrets, or `supabase secrets set`):
 //   RESEND_API_KEY   an API key from resend.com (free tier is plenty)
@@ -44,6 +46,32 @@ const FEEDBACK_KINDS: Record<string, string> = {
   idea: 'Idea',
   problem: 'Problem',
   other: 'Feedback',
+};
+
+type ApplicationRow = {
+  contact_name?: string | null;
+  company_name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  trades?: string[] | null;
+  license_number?: string | null;
+  license_state?: string | null;
+  no_license?: boolean | null;
+  no_license_note?: string | null;
+  zip?: string | null;
+  website?: string | null;
+  insurance_paths?: string[] | null;
+  insurance_expires?: string | null;
+  submitted_at?: string | null;
+  decision?: string | null;
+  decided_at?: string | null;
+  review_note?: string | null;
+};
+
+const TRADE_NAMES: Record<string, string> = {
+  hvac: 'HVAC',
+  plumber: 'Plumbing',
+  electrician: 'Electrical',
 };
 
 const escapeHtml = (s: string) =>
@@ -109,6 +137,80 @@ export function buildFeedbackEmail(row: FeedbackRow) {
   return { subject, text, html, replyTo: email };
 }
 
+// To you: someone applied (or sent their application back after a note).
+export function buildApplicationEmail(row: ApplicationRow, appUrl = 'https://bulletinjobs.co') {
+  const company = oneLine(row.company_name || 'An employer');
+  const who = oneLine(row.contact_name || 'Someone');
+  const trades = (row.trades ?? []).map((t) => TRADE_NAMES[t] ?? t).join(', ') || 'none picked';
+  const license = row.no_license
+    ? `NO LICENSE. They wrote: ${oneLine(row.no_license_note || '(nothing)')}`
+    : `${oneLine(row.license_state || 'CA')} ${oneLine(row.license_number || '(none)')}`;
+  const insurance =
+    (row.insurance_paths ?? []).length > 0
+      ? `certificate sent, expires ${row.insurance_expires ?? 'unknown'}`
+      : 'NOT SENT YET (approval waits for it)';
+  const lines = [
+    ['Name', who],
+    ['Company', company],
+    ['Email', oneLine(row.email || '—')],
+    ['Mobile', oneLine(row.phone || '—')],
+    ['Trades', trades],
+    ['License', license],
+    ['Zip', oneLine(row.zip || '—')],
+    ['Website', oneLine(row.website || '—')],
+    ['Insurance', insurance],
+  ];
+  const subject = `Employer application: ${company}`;
+  const text = [
+    `${who} applied for an employer account.`,
+    '',
+    ...lines.map(([k, v]) => `${k}: ${v}`),
+    '',
+    'Review it in Supabase: SQL editor > select * from employer_review_queue;',
+    'Approve by setting profiles.employer_status (write any note on employer_applications.review_note first).',
+    appUrl,
+  ].join('\n');
+  const html =
+    `<p><strong>${escapeHtml(who)}</strong> applied for an employer account.</p><ul>` +
+    lines.map(([k, v]) => `<li>${escapeHtml(k)}: <strong>${escapeHtml(v)}</strong></li>`).join('') +
+    `</ul><p>Review it in Supabase: SQL editor &gt; <code>select * from employer_review_queue;</code><br>` +
+    `Approve by setting <code>profiles.employer_status</code> (write any note on <code>employer_applications.review_note</code> first).</p>`;
+  return { subject, text, html, replyTo: row.email ? oneLine(row.email) : null };
+}
+
+// To the employer: what you decided.
+export function buildDecisionEmail(row: ApplicationRow, appUrl = 'https://bulletinjobs.co') {
+  const name = oneLine(row.contact_name || 'there');
+  const note = (row.review_note ?? '').trim();
+  let subject: string;
+  let body: string;
+  if (row.decision === 'approved') {
+    subject = 'You are approved on bulletin.';
+    body =
+      'Good news: your employer account is approved. You can now post jobs and message people.';
+  } else if (row.decision === 'needs_info') {
+    subject = 'We need a little more for your bulletin. application';
+    body = 'We need a little more before we can approve your employer account.';
+  } else {
+    subject = 'About your bulletin. application';
+    body = 'We were not able to approve your employer account.';
+  }
+  const open =
+    row.decision === 'approved'
+      ? `Open bulletin. to get started: ${appUrl}`
+      : `Open bulletin. to see what to change and send it back: ${appUrl}`;
+  const text = [`Hi ${name},`, '', body, note ? `\nNote from our team: ${note}` : '', '', open]
+    .filter((l, i) => l !== '' || i > 0)
+    .join('\n');
+  const html =
+    `<p>Hi ${escapeHtml(name)},</p><p>${escapeHtml(body)}</p>` +
+    (note
+      ? `<p>Note from our team:</p><blockquote>${escapeHtml(note).replace(/\n/g, '<br>')}</blockquote>`
+      : '') +
+    `<p>${escapeHtml(open.split(': ')[0])}: <a href="${escapeHtml(appUrl)}">${escapeHtml(appUrl)}</a></p>`;
+  return { subject, text, html };
+}
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
@@ -122,15 +224,25 @@ export async function handle(req: Request, env: (k: string) => string | undefine
     return json({ error: 'Bad JSON' }, 400);
   }
 
-  // A Database Webhook sends { type: 'INSERT', table: 'reports' | 'feedback', record: {...} }.
+  // A Database Webhook sends { type: 'INSERT' | 'UPDATE', table, record: {...}, old_record }.
   const table = payload?.table;
-  if (
-    payload?.type !== 'INSERT' ||
-    (table !== 'reports' && table !== 'feedback') ||
-    !payload?.record
+  const record = payload?.record;
+  let kind: 'report' | 'feedback' | 'application' | 'decision' | null = null;
+  if (record && payload?.type === 'INSERT' && table === 'reports') kind = 'report';
+  else if (record && payload?.type === 'INSERT' && table === 'feedback') kind = 'feedback';
+  else if (
+    record &&
+    table === 'employer_applications' &&
+    (payload?.type === 'INSERT' || payload?.type === 'UPDATE')
   ) {
-    return json({ ignored: true });
+    const old = payload?.old_record ?? null;
+    // Sent in (or sent back): the submit time changed. Decided: the decision time changed.
+    if (record.submitted_at && record.submitted_at !== old?.submitted_at) kind = 'application';
+    else if (record.decision && record.decided_at && record.decided_at !== old?.decided_at) {
+      kind = 'decision';
+    }
   }
+  if (!kind) return json({ ignored: true });
 
   const key = env('RESEND_API_KEY');
   const to = (env('REPORT_ALERT_TO') ?? '')
@@ -143,16 +255,23 @@ export async function handle(req: Request, env: (k: string) => string | undefine
     return json({ error: 'Not configured' }, 500);
   }
 
-  const mail =
-    table === 'feedback'
-      ? buildFeedbackEmail(payload.record)
-      : { ...buildEmail(payload.record, env('APP_URL') || undefined), replyTo: null };
+  const appUrl = env('APP_URL') || undefined;
+  // Decisions go to the employer (you can be replied to); everything else comes to you.
+  let recipients = to;
+  let mail: { subject: string; text: string; html: string; replyTo: string | null };
+  if (kind === 'feedback') mail = buildFeedbackEmail(record);
+  else if (kind === 'application') mail = buildApplicationEmail(record, appUrl);
+  else if (kind === 'decision') {
+    if (!record.email) return json({ ignored: true, reason: 'no email on the application' });
+    recipients = [String(record.email)];
+    mail = { ...buildDecisionEmail(record, appUrl), replyTo: to[0] };
+  } else mail = { ...buildEmail(record, appUrl), replyTo: null };
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
     body: JSON.stringify({
       from,
-      to,
+      to: recipients,
       subject: mail.subject,
       text: mail.text,
       html: mail.html,

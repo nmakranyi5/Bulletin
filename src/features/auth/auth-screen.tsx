@@ -169,6 +169,10 @@ export function AuthScreen({
             </View>
           )}
 
+          {mode === 'signUp' && role === 'recruiter' && (
+            <Text style={[shared.chipHint, local.employerNote]}>{t('auth.employerNote')}</Text>
+          )}
+
           <TextInput
             style={shared.authInput}
             placeholder={t('auth.email')}
@@ -282,6 +286,10 @@ function useLocalStyles() {
         languageTextActive: {
           color: c.text,
           textDecorationLine: 'underline',
+        },
+
+        employerNote: {
+          marginTop: 10,
         },
 
         authModeToggle: {

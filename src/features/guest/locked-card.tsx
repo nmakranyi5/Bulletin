@@ -8,7 +8,16 @@ import { useT } from '../../../lib/i18n';
 // A real profile as a guest sees it: the card is there, but blurred, and a lock asks for a free
 // account to see it. (The text underneath is already stripped down by `lockProfile`, so the blur
 // is not the only thing keeping it private.)
-export function LockedCard({ children, onUnlock }: { children: ReactNode; onUnlock: () => void }) {
+export function LockedCard({
+  children,
+  onUnlock,
+  approval = false,
+}: {
+  children: ReactNode;
+  onUnlock: () => void;
+  // An employer waiting for approval (not a guest): the lock says "when you're approved".
+  approval?: boolean;
+}) {
   const c = useTheme().colors;
   const t = useT();
   const local = useMemo(
@@ -81,10 +90,12 @@ export function LockedCard({ children, onUnlock }: { children: ReactNode; onUnlo
         <View style={local.badge}>
           <Lock size={22} color={c.onAccent} strokeWidth={2.4} />
         </View>
-        <Text style={local.title}>{t('guest.lockedTitle')}</Text>
-        <Text style={local.body}>{t('guest.lockedBody')}</Text>
+        <Text style={local.title}>{approval ? t('emp.locked.title') : t('guest.lockedTitle')}</Text>
+        <Text style={local.body}>{approval ? t('emp.locked.body') : t('guest.lockedBody')}</Text>
         <Pressable style={local.button} onPress={onUnlock} accessibilityRole="button">
-          <Text style={local.buttonText}>{t('guest.createFree')}</Text>
+          <Text style={local.buttonText}>
+            {approval ? t('emp.wall.button') : t('guest.createFree')}
+          </Text>
         </Pressable>
       </View>
     </View>
