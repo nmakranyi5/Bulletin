@@ -25,6 +25,10 @@ export const app = defineMessages(
     'install.iosTitle': 'Install bulletin.',
     'install.iosSteps':
       'In Safari, tap the Share button, then "Add to Home Screen". bulletin. will open full screen, like an app.',
+    'status.offline': "You're offline. Some things won't load or send until you're back.",
+    'status.updateAvailable': 'A new version of bulletin. is ready.',
+    'status.refresh': 'Refresh',
+    'status.later': 'Later',
     'install.nudgeTitle': 'Add bulletin. to your home screen',
     'install.nudgeBody':
       'For a seamless experience, install it like an app. It opens full screen, one tap away, with no app store needed.',
@@ -57,6 +61,10 @@ export const app = defineMessages(
     'install.iosTitle': 'Instalar bulletin.',
     'install.iosSteps':
       'En Safari, toca el botón Compartir y luego "Agregar a pantalla de inicio". bulletin. se abrirá a pantalla completa, como una app.',
+    'status.offline': 'Sin conexión. Algunas cosas no cargarán ni se enviarán hasta que vuelvas.',
+    'status.updateAvailable': 'Hay una nueva versión de bulletin. lista.',
+    'status.refresh': 'Actualizar',
+    'status.later': 'Más tarde',
     'install.nudgeTitle': 'Agrega bulletin. a tu pantalla de inicio',
     'install.nudgeBody':
       'Para una experiencia fluida, instálala como una app. Se abre a pantalla completa, a un toque, sin necesidad de una tienda de apps.',

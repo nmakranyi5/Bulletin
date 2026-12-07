@@ -10,6 +10,7 @@ import { initMonitoring, withMonitoring } from '../../lib/monitoring';
 import { startPwa } from '../../lib/pwa';
 import { installWebAlert, WebAlertHost } from '../../lib/web-alert';
 import { captchaEnabled } from '../../lib/captcha';
+import { StatusBanners } from '../components/status-banners';
 import { CaptchaHost } from '../components/captcha-host';
 
 // Reports crashes to Sentry (only when a key is set; see lib/monitoring.ts).
@@ -51,6 +52,7 @@ function ThemedStack() {
         <Stack.Screen name="terms" />
       </Stack>
       <WebAlertHost />
+      <StatusBanners />
       {captchaEnabled && <CaptchaHost />}
     </>
   );
