@@ -298,6 +298,10 @@ function MainApp({ session }: { session: Session }) {
         session={session}
         isRecruiter={!!myProfile?.is_recruiter}
         onBack={() => setVerifying(false)}
+        onEmailVerified={() => {
+          fetchMyProfile();
+          setEmailVerifiedTick((n) => n + 1);
+        }}
       />
     );
   }
@@ -452,7 +456,6 @@ function MainApp({ session }: { session: Session }) {
             onReviewVerifications={() => setReviewing(true)}
             onReviewReports={() => setReviewingReports(true)}
             onBlockedChanged={() => discover.fetchDiscoverCards()}
-            onVerifyEmail={() => setVerifyingEmail(true)}
             emailVerifiedTick={emailVerifiedTick}
             onReplayTutorial={() => {
               matches.setSelectedMatch(null);

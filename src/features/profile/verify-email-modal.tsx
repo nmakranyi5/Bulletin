@@ -188,12 +188,14 @@ export function VerifyEmailModal({
               <Text style={local.body}>{t('verifyEmail.intro', { email })}</Text>
               <View style={local.perks}>
                 <Text style={local.perk}>{`•  ${t('verifyEmail.perkBadge')}`}</Text>
-                <Text style={local.perk}>
-                  {`•  ${t('verifyEmail.perkInterests', {
-                    max: MAX_INTERESTS_FULL,
-                    low: MAX_INTERESTS_UNVERIFIED,
-                  })}`}
-                </Text>
+                {unlocksInterests ? (
+                  <Text style={local.perk}>
+                    {`•  ${t('verifyEmail.perkInterests', {
+                      max: MAX_INTERESTS_FULL,
+                      low: MAX_INTERESTS_UNVERIFIED,
+                    })}`}
+                  </Text>
+                ) : null}
               </View>
               <Text style={local.hint}>{t('verifyEmail.private')}</Text>
               {error ? (

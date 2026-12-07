@@ -15,6 +15,7 @@ export type MyProfile = {
   trade_start_year: number | null;
   email_verified_at?: string | null;
   phone_verified_at?: string | null;
+  has_credential?: boolean;
 };
 
 export function useMyProfile(session: Session | null, onboarded: boolean | null) {
@@ -40,8 +41,21 @@ export function useMyProfile(session: Session | null, onboarded: boolean | null)
       return;
     }
 
+    // An approved credential also lifts the interest limit. (Failing to read it just means the
+    // lower limit shows until the next refresh; the database decides either way.)
+    let hasCredential = false;
+    if (data && !(data as any).is_recruiter) {
+      const { data: rows } = await supabase
+        .from('user_verifications')
+        .select('kind, expires_at')
+        .eq('user_id', session.user.id);
+      hasCredential = (rows ?? []).some(
+        (r: any) => !r.expires_at || new Date(r.expires_at).getTime() > Date.now()
+      );
+    }
+
     // No row yet (brand-new account): nothing to show, and not worth an error.
-    if (data) setMyProfile(data as unknown as MyProfile);
+    if (data) setMyProfile({ ...(data as unknown as MyProfile), has_credential: hasCredential });
   };
 
   useEffect(() => {

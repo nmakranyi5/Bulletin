@@ -38,6 +38,11 @@ export const modals = defineMessages(
       'We sent a link to {email}. Tap it to finish the change. Until then you keep signing in with {old}.',
     'email.done': 'Done',
     'verifyEmail.row': 'Verify your email',
+    'verifyEmail.cardTitle': 'Email address',
+    'verifyEmail.askSeeker':
+      'Prove your email is real with a 6-digit code (instant, no review). Adds an "Email verified" badge and lets you have up to 10 interests at once.',
+    'verifyEmail.askRecruiter':
+      'Prove your email is real with a 6-digit code (instant, no review). Adds an "Email verified" badge to your profile.',
     'verifyEmail.title': 'Verify your email',
     'verifyEmail.intro': "We'll email a 6-digit code to {email}. It takes a few seconds.",
     'verifyEmail.perkBadge': 'An "Email verified" badge on your profile',
@@ -111,6 +116,11 @@ export const modals = defineMessages(
       'Enviamos un enlace a {email}. Tócalo para terminar el cambio. Hasta entonces sigues iniciando sesión con {old}.',
     'email.done': 'Listo',
     'verifyEmail.row': 'Verifica tu correo',
+    'verifyEmail.cardTitle': 'Correo electrónico',
+    'verifyEmail.askSeeker':
+      'Comprueba que tu correo es real con un código de 6 dígitos (al instante, sin revisión). Agrega una insignia "Correo verificado" y te deja tener hasta 10 intereses a la vez.',
+    'verifyEmail.askRecruiter':
+      'Comprueba que tu correo es real con un código de 6 dígitos (al instante, sin revisión). Agrega una insignia "Correo verificado" a tu perfil.',
     'verifyEmail.title': 'Verifica tu correo',
     'verifyEmail.intro': 'Te enviaremos un código de 6 dígitos a {email}. Tarda unos segundos.',
     'verifyEmail.perkBadge': 'Una insignia "Correo verificado" en tu perfil',

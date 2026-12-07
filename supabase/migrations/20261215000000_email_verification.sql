@@ -3,8 +3,8 @@
 --   * they ask for a 6-digit code (request_email_code), it is emailed to them,
 --   * they type it in (confirm_email_code), and their profile gets email_verified_at.
 -- What it earns: an "Email verified" badge on their card, and the full 10 interests at once.
--- Job seekers who have verified neither their email nor their phone can have 3 interests waiting
--- at a time. That keeps throw-away bot accounts from spamming employers. Employers are approved
+-- Job seekers who have verified none of email, phone or a credential (EPA 608 / license, approved
+-- by a reviewer) can have 3 interests waiting at a time. That keeps throw-away bot accounts from spamming employers. Employers are approved
 -- by hand (see employer approval), so they are not capped.
 --
 -- Sending the email: add a Database Webhook (Database > Webhooks) on table email_codes, event
@@ -190,7 +190,7 @@ create trigger on_auth_user_email_changed
   execute function public.reset_email_verified();
 
 -- 6. The interest limit: 10 waiting at once, or 3 for job seekers who haven't verified an email
--- or a phone. (Same function as before, with the cap added.)
+-- or a phone, or had a credential approved. (Same function as before, with the cap added.)
 create or replace function public.check_new_interest()
 returns trigger
 language plpgsql
@@ -225,6 +225,11 @@ begin
        and not coalesce(p.is_recruiter, false)
        and p.email_verified_at is null
        and p.phone_verified_at is null
+       -- A credential someone reviewed by hand (EPA 608, license, insurance) counts too.
+       and not exists (
+         select 1 from public.user_verifications v
+          where v.user_id = p.id and (v.expires_at is null or v.expires_at > now())
+       )
   ) then
     cap := 3;
   end if;

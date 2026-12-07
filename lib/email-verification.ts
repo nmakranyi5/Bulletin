@@ -4,7 +4,7 @@ import { supabase } from './supabase';
 // What it earns: an "Email verified" badge and the full 10 interests at once.
 
 export const MAX_INTERESTS_FULL = 10;
-// Job seekers who have verified neither their email nor their phone. Keeps throw-away bot
+// Job seekers who have verified none of email, phone or a credential. Keeps throw-away bot
 // accounts from spamming employers. (The database enforces the same number.)
 export const MAX_INTERESTS_UNVERIFIED = 3;
 export const EMAIL_CODE_LENGTH = 6;
@@ -13,12 +13,15 @@ type Verification = {
   is_recruiter?: boolean | null;
   email_verified_at?: string | null;
   phone_verified_at?: string | null;
+  // Has a credential (EPA 608, license...) that a reviewer approved and that hasn't expired.
+  has_credential?: boolean | null;
 } | null;
 
 // How many interests this person may have waiting at once.
 export function interestCap(me: Verification): number {
   if (!me) return MAX_INTERESTS_FULL;
-  if (me.is_recruiter || me.email_verified_at || me.phone_verified_at) return MAX_INTERESTS_FULL;
+  if (me.is_recruiter || me.email_verified_at || me.phone_verified_at || me.has_credential)
+    return MAX_INTERESTS_FULL;
   return MAX_INTERESTS_UNVERIFIED;
 }
 

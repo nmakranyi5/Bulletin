@@ -6,7 +6,6 @@ import {
   ChevronRight,
   CircleHelp,
   AtSign,
-  MailCheck,
   Download,
   FileText,
   Flag,
@@ -53,7 +52,6 @@ export function ProfileScreen({
   onReviewVerifications,
   onReviewReports,
   onBlockedChanged,
-  onVerifyEmail,
   emailVerifiedTick,
 }: {
   session: Session;
@@ -65,8 +63,6 @@ export function ProfileScreen({
   onReviewReports: () => void;
   // After someone is unblocked, so Discover can show them again.
   onBlockedChanged?: () => void;
-  // Opens the (optional) email verification, which lives in the app shell so Discover can open it too.
-  onVerifyEmail?: () => void;
   // Bumps when the email was just verified, so the badge shows without leaving the tab.
   emailVerifiedTick?: number;
 }) {
@@ -172,6 +168,8 @@ export function ProfileScreen({
   const fullyVerified =
     !!profile &&
     verifications !== null &&
+    // Email is part of getting verified too (undefined = the database doesn't have it yet).
+    profile.email_verified_at !== null &&
     kindsFor(profile.is_recruiter, profile.professions).every((k) =>
       verifications.some((v) => v.kind === k)
     );
@@ -287,14 +285,6 @@ export function ProfileScreen({
                 <Text style={local.reviewCountText}>{openReports}</Text>
               </View>
             )}
-            <ChevronRight size={18} color={c.muted} strokeWidth={2} />
-          </Pressable>
-        )}
-
-        {onVerifyEmail && !loading && !profile?.email_verified_at && !!session.user.email && (
-          <Pressable style={local.accountActionRow} onPress={onVerifyEmail}>
-            <MailCheck size={20} color={c.textSecondary} strokeWidth={2} />
-            <Text style={local.accountActionText}>{t('verifyEmail.row')}</Text>
             <ChevronRight size={18} color={c.muted} strokeWidth={2} />
           </Pressable>
         )}

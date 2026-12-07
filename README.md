@@ -254,15 +254,16 @@ Authentication > Sign In / Providers > Email:
 ## Email verification (optional)
 
 Anyone can sign up with any address (email confirmation stays **off** so sign-up is quick), so
-people can prove theirs afterwards: Profile > **Verify your email** emails a 6-digit code to the
+people can prove theirs afterwards: Profile > **Get verified** > **Email address** emails a 6-digit code to the
 address on the account (good for 15 minutes, 5 wrong tries, one new code a minute, five a day).
 What it earns:
 
 - an **Email verified** badge on their card and profile (the address itself is never shown);
-- the full **10 interests** at once. Job seekers who have verified neither their email nor their
-  phone can have **3** waiting at a time, which keeps throw-away bot accounts from spamming
-  employers. Employers are hand-approved, so they are never capped. Verifying a phone (once the
-  `PHONE_VERIFICATION` flag is on) lifts the cap too. Existing job seekers are capped like anyone
+- the full **10 interests** at once. Job seekers who have verified none of email, phone or a
+  credential can have **3** waiting at a time, which keeps throw-away bot accounts from spamming
+  employers. Employers are hand-approved, so they are never capped. An approved credential (EPA
+  608, license, insurance) lifts the cap too, and so does verifying a phone (once the
+  `PHONE_VERIFICATION` flag is on). Existing job seekers are capped like anyone
   else, but only for new interests: ones already sent stay.
 
 Changing your email address clears the badge until the new one is verified.
