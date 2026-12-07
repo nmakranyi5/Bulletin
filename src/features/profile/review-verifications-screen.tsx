@@ -19,6 +19,7 @@ import { ReasonModal } from '../../components/reason-modal';
 import { ResumeViewerModal } from '../../components/resume-viewer-modal';
 import { useRefreshControl } from '../../hooks/use-refresh-control';
 import { useSharedStyles } from '../../styles/shared';
+import { EmployerReviewCard, useEmployerReviews } from './employer-reviews';
 import { useT } from '../../../lib/i18n';
 
 type Pending = {
@@ -54,6 +55,7 @@ export function ReviewVerificationsScreen({ onBack }: { onBack: () => void }) {
   const [rejecting, setRejecting] = useState<Pending | null>(null);
   const [viewing, setViewing] = useState<{ url: string; title: string } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const employers = useEmployerReviews();
 
   const load = async () => {
     const { data, error } = await supabase.rpc('list_pending_verifications');
@@ -81,7 +83,9 @@ export function ReviewVerificationsScreen({ onBack }: { onBack: () => void }) {
     load();
   }, []);
 
-  const refreshControl = useRefreshControl(load);
+  const refreshControl = useRefreshControl(async () => {
+    await Promise.all([load(), employers.reload()]);
+  });
 
   const finish = async (req: Pending) => {
     // Evidence is only kept while a request is waiting.
@@ -151,7 +155,7 @@ export function ReviewVerificationsScreen({ onBack }: { onBack: () => void }) {
         <View style={shared.emptyState}>
           <Text style={shared.emptySubtitle}>{t('common.loading')}</Text>
         </View>
-      ) : items.length === 0 ? (
+      ) : items.length === 0 && employers.items.length === 0 ? (
         <RefreshableEmpty refreshControl={refreshControl}>
           <View style={shared.emptyState}>
             <ShieldCheck size={48} color={c.muted} strokeWidth={1.5} />
@@ -165,6 +169,21 @@ export function ReviewVerificationsScreen({ onBack }: { onBack: () => void }) {
           keyExtractor={(r) => r.id}
           refreshControl={refreshControl}
           contentContainerStyle={local.list}
+          ListHeaderComponent={
+            employers.items.length > 0 ? (
+              <View style={local.employers}>
+                {employers.items.map((row) => (
+                  <EmployerReviewCard
+                    key={row.user_id}
+                    row={row}
+                    urls={employers.urls}
+                    onView={(url, title) => setViewing({ url, title })}
+                    onDecided={employers.reload}
+                  />
+                ))}
+              </View>
+            ) : null
+          }
           renderItem={({ item: r }) => {
             const info = KIND_INFO[r.kind];
             return (
@@ -298,6 +317,11 @@ function useLocalStyles() {
           padding: 16,
           gap: 14,
           paddingBottom: 40,
+        },
+
+        employers: {
+          gap: 14,
+          marginBottom: 14,
         },
 
         card: {

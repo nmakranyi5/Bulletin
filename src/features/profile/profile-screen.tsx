@@ -79,7 +79,9 @@ export function ProfileScreen({
     is_reviewer: boolean;
     professions?: string[] | null;
   } | null>(null);
-  const [pendingReviews, setPendingReviews] = useState(0);
+  const [pendingVerifications, setPendingReviews] = useState(0);
+  const [pendingEmployers, setPendingEmployers] = useState(0);
+  const pendingReviews = pendingVerifications + pendingEmployers;
   const [openReports, setOpenReports] = useState(0);
   // You've sent a verification request that's still being reviewed.
   const [myRequestInReview, setMyRequestInReview] = useState(false);
@@ -138,6 +140,10 @@ export function ProfileScreen({
       supabase
         .rpc('list_pending_verifications')
         .then(({ data: rows }) => setPendingReviews((rows ?? []).length));
+      // Employer applications waiting for a decision count too.
+      supabase
+        .rpc('list_employer_applications')
+        .then(({ data: rows }) => setPendingEmployers((rows ?? []).length));
     }
     setLoading(false);
   };
