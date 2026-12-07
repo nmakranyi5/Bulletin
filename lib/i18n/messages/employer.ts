@@ -58,6 +58,9 @@ export const employer = defineMessages(
     'emp.errInsPast': 'That certificate has expired. Send a current one.',
     'emp.errFile': 'Could not upload that file.',
     'emp.couldNotSave': 'Could not save',
+    'emp.loadError.title': "Couldn't load your application",
+    'emp.loadError.body':
+      'This usually means a database update has not been run yet. Try again, or contact support.',
     'emp.pending.title': 'Application received',
     'emp.pending.sub': 'We review within one business day.',
     'emp.needsInfo.title': 'We need a little more',
@@ -159,6 +162,9 @@ export const employer = defineMessages(
     'emp.errInsPast': 'Ese certificado ya venció. Envía uno vigente.',
     'emp.errFile': 'No se pudo subir ese archivo.',
     'emp.couldNotSave': 'No se pudo guardar',
+    'emp.loadError.title': 'No se pudo cargar tu solicitud',
+    'emp.loadError.body':
+      'Normalmente significa que falta ejecutar una actualización de la base de datos. Inténtalo de nuevo o contacta a soporte.',
     'emp.pending.title': 'Solicitud recibida',
     'emp.pending.sub': 'Revisamos en un día hábil.',
     'emp.needsInfo.title': 'Necesitamos un poco más',

@@ -26,7 +26,8 @@ export function useEmployerApplication(
   const [app, setApp] = useState<EmployerApplication | null>(null);
   const [profile, setProfile] = useState<EmployerProfile | null>(null);
   const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(false);
+  // Why the application couldn't be loaded (shown instead of an endless spinner).
+  const [error, setError] = useState<string | null>(null);
   const onStatusRef = useRef(onStatus);
   onStatusRef.current = onStatus;
 
@@ -39,11 +40,16 @@ export function useEmployerApplication(
         .eq('id', userId)
         .maybeSingle(),
     ]);
-    if (a.error || p.error) {
-      setFailed(true);
+    const problem = a.error ?? p.error;
+    if (problem) {
+      setError(problem.message || problem.code || 'Unknown error');
       return;
     }
-    setFailed(false);
+    if (!p.data) {
+      setError('Your profile has not been created yet.');
+      return;
+    }
+    setError(null);
     setApp((a.data as EmployerApplication | null) ?? null);
     if (p.data) {
       const status = isEmployerStatus(p.data.employer_status) ? p.data.employer_status : 'pending';
@@ -86,5 +92,5 @@ export function useEmployerApplication(
     return true;
   };
 
-  return { app, profile, loaded, failed, reload: load, save, submit };
+  return { app, profile, loaded, error, reload: load, save, submit };
 }
