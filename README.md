@@ -174,7 +174,9 @@ up there. The logic is covered by a small test you can run with
 
 New employer accounts apply, then wait for you. Run
 `supabase/migrations/20261210000000_employer_approval.sql` and then
-`20261211000000_employer_phone_optional.sql` (both are also in `all-migrations.sql`).
+`20261211000000_employer_phone_optional.sql` and `20261212000000_employer_grants.sql` (all are also in
+`all-migrations.sql`). If an employer gets "Couldn't load your application", a migration has not been run
+(the grey line under the message says which table or permission is missing).
 Employers that already exist are approved by the migration (it only does that the first time it
 runs), so nobody who is using the app now is locked out.
 

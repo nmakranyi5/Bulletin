@@ -6,6 +6,7 @@ import { supabase } from '../../../lib/supabase';
 import { LoadingScreen } from '../../components/loading-screen';
 import { GuestApp } from '../guest/guest-app';
 import { ApplicationForm } from './application-form';
+import { LoadError } from './load-error';
 import { PendingScreen } from './pending-screen';
 import { useEmployerApplication } from './use-employer-application';
 
@@ -19,14 +20,21 @@ export function EmployerFlow({
   session: Session;
   onStatus: (status: EmployerStatus) => void;
 }) {
-  const { app, profile, loaded, reload, save, submit } = useEmployerApplication(session, onStatus);
+  const { app, profile, loaded, error, reload, save, submit } = useEmployerApplication(
+    session,
+    onStatus
+  );
   const [view, setView] = useState<'main' | 'edit' | 'look'>('main');
   // Where the first-time screens start: the first one that isn't finished (kept, so the screen
   // doesn't jump around as each one is saved).
   const startAt = useRef<'account' | 'business' | 'insurance' | null>(null);
 
   if (!loaded || !profile) {
-    return <LoadingScreen onRetry={reload} />;
+    return error ? (
+      <LoadError message={error} onRetry={reload} />
+    ) : (
+      <LoadingScreen onRetry={reload} />
+    );
   }
 
   const signOut = () => supabase.auth.signOut();
