@@ -22,6 +22,10 @@ export const verification = defineMessages(
       "Your files are only seen by reviewers, and they're deleted once a decision is made. Other people see the badge, never your documents or numbers.",
     'ver.inReviewBanner': "Your request is in review. We'll show a badge when it's approved.",
     'ver.verified': 'Verified',
+    'ver.approvedBody':
+      'A reviewer approved it. The badge now shows on your profile and your card.',
+    'ver.approvedBodyMore':
+      'A reviewer approved it. The badge now shows on your profile and your card, and you can have up to {max} interests at once.',
     'ver.verifiedUntil': 'Verified until {date}',
     'ver.inReview': 'In review',
     'ver.sentInReview':
@@ -84,6 +88,10 @@ export const verification = defineMessages(
     'ver.inReviewBanner':
       'Tu solicitud está en revisión. Mostraremos una insignia cuando se apruebe.',
     'ver.verified': 'Verificado',
+    'ver.approvedBody':
+      'Un revisor lo aprobó. La insignia ya aparece en tu perfil y en tu tarjeta.',
+    'ver.approvedBodyMore':
+      'Un revisor lo aprobó. La insignia ya aparece en tu perfil y en tu tarjeta, y puedes tener hasta {max} intereses a la vez.',
     'ver.verifiedUntil': 'Verificado hasta {date}',
     'ver.inReview': 'En revisión',
     'ver.sentInReview':

@@ -3,7 +3,7 @@ import { defineMessages } from './define';
 export const modals = defineMessages(
   {
     'phone.invalid': 'Enter a valid phone number, e.g. (512) 555-0123.',
-    'phone.verifiedTitle': 'Phone verified',
+    'phone.verifiedTitle': 'Congratulations! Your phone is verified',
     'phone.verifiedBody': 'Your profile now shows a "Phone verified" badge.',
     'phone.title': 'Verify your phone',
     'phone.intro':
@@ -58,7 +58,8 @@ export const modals = defineMessages(
     'verifyEmail.wrong': "That code isn't right. Try again.",
     'verifyEmail.locked': 'Too many wrong tries. Ask for a new code.',
     'verifyEmail.expired': 'That code has expired. Ask for a new one.',
-    'verifyEmail.doneTitle': 'Email verified',
+    'verifyEmail.congrats': 'Congratulations!',
+    'verifyEmail.doneTitle': 'Your email is verified',
     'verifyEmail.doneBody': 'Your profile now shows an "Email verified" badge.',
     'verifyEmail.doneBodyMore':
       'Your profile now shows an "Email verified" badge, and you can have up to {max} interests at once.',
@@ -81,7 +82,7 @@ export const modals = defineMessages(
   },
   {
     'phone.invalid': 'Escribe un número de teléfono válido, p. ej. (512) 555-0123.',
-    'phone.verifiedTitle': 'Teléfono verificado',
+    'phone.verifiedTitle': '¡Felicidades! Tu teléfono está verificado',
     'phone.verifiedBody': 'Tu perfil ahora muestra la insignia "Teléfono verificado".',
     'phone.title': 'Verifica tu teléfono',
     'phone.intro':
@@ -137,7 +138,8 @@ export const modals = defineMessages(
     'verifyEmail.wrong': 'Ese código no es correcto. Inténtalo de nuevo.',
     'verifyEmail.locked': 'Demasiados intentos fallidos. Pide un código nuevo.',
     'verifyEmail.expired': 'Ese código venció. Pide uno nuevo.',
-    'verifyEmail.doneTitle': 'Correo verificado',
+    'verifyEmail.congrats': '¡Felicidades!',
+    'verifyEmail.doneTitle': 'Tu correo está verificado',
     'verifyEmail.doneBody': 'Tu perfil ahora muestra una insignia "Correo verificado".',
     'verifyEmail.doneBodyMore':
       'Tu perfil ahora muestra una insignia "Correo verificado" y puedes tener hasta {max} intereses a la vez.',
