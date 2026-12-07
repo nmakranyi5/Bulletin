@@ -33,6 +33,7 @@ export function GuestApp({
   onCreateAccount,
   onLogIn,
   approval = false,
+  onBack,
 }: {
   role: GuestRole;
   // The guest's anonymous session (null if it couldn't be started: then only the practice
@@ -43,6 +44,8 @@ export function GuestApp({
   // An employer waiting to be approved is looking around: same blurred deck, no tutorial, and
   // "create an account" becomes "see my application".
   approval?: boolean;
+  // Back to the welcome screen (guests only).
+  onBack?: () => void;
 }) {
   const t = useT();
   const c = useTheme().colors;
@@ -220,10 +223,16 @@ export function GuestApp({
     <GestureHandlerRootView style={[local.root, desktop && local.rootRow]}>
       {desktop && tabs('side')}
       <SafeAreaView style={[local.container, desktop && local.containerDesktop]} edges={['top']}>
-        {approval && (
-          <Pressable style={local.approvalBar} onPress={onCreateAccount} accessibilityRole="button">
+        {(approval || onBack) && (
+          <Pressable
+            style={local.approvalBar}
+            onPress={approval ? onCreateAccount : onBack}
+            accessibilityRole="button"
+          >
             <ArrowLeft size={18} color={c.text} strokeWidth={2.4} />
-            <Text style={local.approvalText}>{t('emp.wall.button')}</Text>
+            <Text style={local.approvalText}>
+              {approval ? t('emp.wall.button') : t('guest.home')}
+            </Text>
           </Pressable>
         )}
         <DiscoverScreen
