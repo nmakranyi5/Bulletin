@@ -7,6 +7,13 @@ export const discover = defineMessages(
     'discover.findJob': 'Find your next opportunity.',
     'discover.pass': 'PASS',
     'discover.interested': 'INTERESTED',
+    'discover.infoLabel': 'Interests left: {left}. Tap to learn more.',
+    'discover.infoTitle': 'What are interests?',
+    'discover.infoClose': 'Got it',
+    'discover.infoBody':
+      "Swiping right (or tapping Interested) lets someone know you'd like to connect. If they accept, you match and can message each other.",
+    'discover.infoSlots':
+      'You can have {max} waiting at once, and you have {left} left. A slot comes back when they reply or when you take your interest back from the Interests tab.',
     'discover.passButton': 'Pass',
     'discover.likeButton': 'Interested',
     'discover.caughtUp': "You're all caught up.",
@@ -50,6 +57,13 @@ export const discover = defineMessages(
     'discover.findJob': 'Encuentra tu próxima oportunidad.',
     'discover.pass': 'DESCARTAR',
     'discover.interested': 'ME INTERESA',
+    'discover.infoLabel': 'Intereses disponibles: {left}. Toca para saber más.',
+    'discover.infoTitle': '¿Qué son los intereses?',
+    'discover.infoClose': 'Entendido',
+    'discover.infoBody':
+      'Deslizar a la derecha (o tocar Me interesa) le avisa a la otra persona que quieres conectar. Si acepta, hacen match y pueden escribirse.',
+    'discover.infoSlots':
+      'Puedes tener {max} en espera a la vez y te quedan {left}. Recuperas un lugar cuando responden o cuando retiras tu interés desde la pestaña Intereses.',
     'discover.passButton': 'Descartar',
     'discover.likeButton': 'Me interesa',
     'discover.caughtUp': 'Ya estás al día.',
