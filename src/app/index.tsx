@@ -8,6 +8,10 @@ import { useIsDesktop } from '../hooks/use-desktop';
 import { useTheme } from '../../lib/app-theme';
 import { tourSteps } from '../../lib/tutorial';
 import { canUnlockMore, interestCap, MAX_INTERESTS_FULL } from '../../lib/email-verification';
+import {
+  CredentialCongratsModal,
+  useCredentialCongrats,
+} from '../features/profile/credential-congrats';
 import { VerifyEmailModal } from '../features/profile/verify-email-modal';
 import { closeReasonsFor } from '../../lib/close-reasons';
 import { reasonsFor } from '../../lib/decline-reasons';
@@ -191,6 +195,25 @@ function MainApp({ session }: { session: Session }) {
       : undefined
   );
 
+  // Congratulates you (once) when a reviewer approves one of your credentials.
+  const credentialCongrats = useCredentialCongrats({
+    userId: session.user.id,
+    onApproved: () => fetchMyProfile(),
+  });
+  const credentialModal = (
+    <CredentialCongratsModal
+      fresh={credentialCongrats.fresh}
+      // (Email and phone only: finding the credential itself must not change the wording.)
+      unlocksInterests={
+        !!myProfile &&
+        !myProfile.is_recruiter &&
+        !myProfile.email_verified_at &&
+        !myProfile.phone_verified_at
+      }
+      onClose={credentialCongrats.dismiss}
+    />
+  );
+
   // Tells you (once) when someone declines an interest you sent, and why.
   useDeclineNotices({
     sentInterests: interests.sentInterests,
@@ -287,9 +310,13 @@ function MainApp({ session }: { session: Session }) {
           unreadMessagesCount={matches.unreadTotal}
         />
         <View style={[local.container, local.containerDesktop]}>{node}</View>
+        {credentialModal}
       </View>
     ) : (
-      <View style={local.root}>{node}</View>
+      <View style={local.root}>
+        {node}
+        {credentialModal}
+      </View>
     );
 
   if (verifying) {
@@ -473,6 +500,8 @@ function MainApp({ session }: { session: Session }) {
           unreadMessagesCount={matches.unreadTotal}
         />
       )}
+
+      {credentialModal}
 
       <VerifyEmailModal
         visible={verifyingEmail}
