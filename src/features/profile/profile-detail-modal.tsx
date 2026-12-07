@@ -5,6 +5,7 @@ import { supabase } from '../../../lib/supabase';
 import { TRADE_PROFILE_COLUMNS } from '../../../lib/trades';
 import { RecruiterCardContent } from '../discover/recruiter-card';
 import { WorkerCardContent } from '../discover/worker-card';
+import { fetchEmailVerified } from '../../../lib/email-verification';
 import { fetchRatings } from './ratings';
 import { fetchVerifications } from './verifications';
 import { useSharedStyles } from '../../styles/shared';
@@ -56,24 +57,28 @@ export function ProfileDetailModal({
     if (!userId) return;
 
     let alive = true;
-    Promise.all([fetchRatings([userId]), fetchVerifications([userId]), loadProfile(userId)]).then(
-      ([ratings, verifications, { data, error }]) => {
-        if (!alive) return;
-        if (error || !data) {
-          setFailed(true);
-          return;
-        }
-        const positions = ((data as any).positions ?? [])
-          .filter((p: any) => p.active || p.id === positionId)
-          .sort((a: any, b: any) => (a.id === positionId ? -1 : b.id === positionId ? 1 : 0));
-        setProfile({
-          ...data,
-          positions,
-          rating: ratings[userId],
-          verifications: verifications[userId],
-        });
+    Promise.all([
+      fetchRatings([userId]),
+      fetchVerifications([userId]),
+      loadProfile(userId),
+      fetchEmailVerified([userId]),
+    ]).then(([ratings, verifications, { data, error }, emailVerified]) => {
+      if (!alive) return;
+      if (error || !data) {
+        setFailed(true);
+        return;
       }
-    );
+      const positions = ((data as any).positions ?? [])
+        .filter((p: any) => p.active || p.id === positionId)
+        .sort((a: any, b: any) => (a.id === positionId ? -1 : b.id === positionId ? 1 : 0));
+      setProfile({
+        ...data,
+        positions,
+        rating: ratings[userId],
+        verifications: verifications[userId],
+        email_verified_at: emailVerified[userId] ?? null,
+      });
+    });
 
     return () => {
       alive = false;

@@ -250,3 +250,37 @@ Authentication > Sign In / Providers > Email:
   it is tapped. With "Secure email change" on it also asks the old inbox to confirm. The app tells
   the person to check their inbox, and the links come back to the site (add the site URL under
   Authentication > URL Configuration > Redirect URLs).
+
+## Email verification (optional)
+
+Anyone can sign up with any address (email confirmation stays **off** so sign-up is quick), so
+people can prove theirs afterwards: Profile > **Verify your email** emails a 6-digit code to the
+address on the account (good for 15 minutes, 5 wrong tries, one new code a minute, five a day).
+What it earns:
+
+- an **Email verified** badge on their card and profile (the address itself is never shown);
+- the full **10 interests** at once. Job seekers who have verified neither their email nor their
+  phone can have **3** waiting at a time, which keeps throw-away bot accounts from spamming
+  employers. Employers are hand-approved, so they are never capped. Verifying a phone (once the
+  `PHONE_VERIFICATION` flag is on) lifts the cap too. Existing job seekers are capped like anyone
+  else, but only for new interests: ones already sent stay.
+
+Changing your email address clears the badge until the new one is verified.
+
+Setup (the code is sent by the same Edge Function as the report alerts, so do "Report email
+alerts" above first):
+
+1. Run `supabase/migrations/20261215000000_email_verification.sql` in the SQL editor.
+2. Edge Functions > `notify-report`: paste the updated `supabase/functions/notify-report/index.ts`
+   again (it now knows how to send codes).
+3. Edge Functions > Secrets: add `WEBHOOK_SECRET`, a long random string. The kinds of email that go
+   to an address chosen by a row (verification codes, employer decisions) now require it, so a
+   stranger who finds the function URL can't use it to send mail.
+4. Database > Webhooks > Create a new hook: table `email_codes`, event **Insert** only, type
+   **Supabase Edge Functions**, function `notify-report`, and add an HTTP header
+   `x-webhook-secret` with the same value as the secret.
+5. Open your existing **employer_applications** webhook and add the same `x-webhook-secret` header,
+   or employers will stop getting their approval/decline emails.
+
+Nobody can read the codes from the app (the table has no grants); to look one up while testing:
+`select email, code, expires_at from public.email_codes;`.

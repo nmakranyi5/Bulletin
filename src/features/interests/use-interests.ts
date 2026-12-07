@@ -13,7 +13,9 @@ export function useInterests(
   enabled: boolean,
   callbacks: { onAccepted: () => void; onWithdrawn: () => void },
   // Decides which reasons are offered when declining.
-  isRecruiter: boolean
+  isRecruiter: boolean,
+  // How many can wait at once (3 until an email or phone is verified, otherwise 10).
+  interestCap: number = MAX_INTERESTS
 ) {
   const [sentInterests, setSentInterests] = useState<InterestRow[]>([]);
   const [receivedInterests, setReceivedInterests] = useState<InterestRow[]>([]);
@@ -29,7 +31,7 @@ export function useInterests(
     (i) => i.status !== 'accepted' && i.status !== 'closed' && i.status !== 'position_closed'
   );
   const activeSentCount = sentInterests.filter((i) => i.status === 'pending').length;
-  const interestsRemaining = Math.max(0, MAX_INTERESTS - activeSentCount);
+  const interestsRemaining = Math.max(0, interestCap - activeSentCount);
   const unseenReceivedCount = receivedInterests.length;
 
   // `silent` is for background refreshes: don't pop an error alert every minute offline.
@@ -217,6 +219,7 @@ export function useInterests(
     visibleSentInterests,
     receivedInterests,
     interestsRemaining,
+    interestCap,
     unseenReceivedCount,
     fetchInterests,
     sendInterest,

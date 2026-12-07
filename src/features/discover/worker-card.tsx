@@ -66,7 +66,12 @@ export function WorkerCardContent({
         </View>
       )}
       <RatingBadge rating={candidate.rating} />
-      {!lean && <VerifiedBadge verifiedAt={candidate.phone_verified_at} />}
+      {!lean && (
+        <VerifiedBadge
+          verifiedAt={candidate.phone_verified_at}
+          emailVerifiedAt={candidate.email_verified_at}
+        />
+      )}
       {!lean && <VerificationBadges items={candidate.verifications} />}
     </>
   );

@@ -10,7 +10,6 @@ import { RefreshableEmpty } from '../../components/refreshable-empty';
 import { TimerChip } from '../../components/timer-chip';
 import { useNow } from '../../hooks/use-now';
 import { useRefreshControl } from '../../hooks/use-refresh-control';
-import { MAX_INTERESTS } from '../../constants/app';
 import { useSharedStyles } from '../../styles/shared';
 import { InterestRow } from '../../types';
 import { useT } from '../../../lib/i18n';
@@ -22,6 +21,7 @@ export function InterestsScreen({
   onWithdraw,
   onRemoveDeclined,
   interestsRemaining,
+  interestsMax,
   subTab,
   onSubTabChange,
   onRefresh,
@@ -34,6 +34,8 @@ export function InterestsScreen({
   // Clears a declined interest from the list.
   onRemoveDeclined: (interest: InterestRow) => void;
   interestsRemaining: number;
+  // How many can wait at once (3 until an email or phone is verified, otherwise 10).
+  interestsMax: number;
   // Which list is showing. Owned by the parent so it survives switching tabs.
   subTab: 'sent' | 'received';
   onSubTabChange: (tab: 'sent' | 'received') => void;
@@ -52,7 +54,7 @@ export function InterestsScreen({
       <View style={shared.screenHeader}>
         <Text style={shared.screenTitle}>bulletin.</Text>
         <Text style={shared.subtitle}>
-          {t('interests.subtitle', { left: interestsRemaining, max: MAX_INTERESTS })}
+          {t('interests.subtitle', { left: interestsRemaining, max: interestsMax })}
         </Text>
       </View>
 
@@ -61,9 +63,7 @@ export function InterestsScreen({
           style={[shared.subTabItem, subTab === 'received' && shared.subTabItemActive]}
           onPress={() => onSubTabChange('received')}
         >
-          <Text
-            style={[shared.subTabText, subTab === 'received' && shared.subTabTextActive]}
-          >
+          <Text style={[shared.subTabText, subTab === 'received' && shared.subTabTextActive]}>
             {t('interests.received', { count: receivedInterests.length })}
           </Text>
         </Pressable>
@@ -72,9 +72,7 @@ export function InterestsScreen({
           style={[shared.subTabItem, subTab === 'sent' && shared.subTabItemActive]}
           onPress={() => onSubTabChange('sent')}
         >
-          <Text
-            style={[shared.subTabText, subTab === 'sent' && shared.subTabTextActive]}
-          >
+          <Text style={[shared.subTabText, subTab === 'sent' && shared.subTabTextActive]}>
             {t('interests.sent', { count: sentInterests.length })}
           </Text>
         </Pressable>
@@ -82,15 +80,13 @@ export function InterestsScreen({
 
       {subTab === 'received' ? (
         receivedInterests.length === 0 ? (
-<RefreshableEmpty refreshControl={refreshControl}>
-          <View style={shared.emptyState}>
-            <Handshake size={48} color={c.muted} strokeWidth={1.5} />
-            <Text style={shared.emptyTitle}>{t('interests.emptyTitle')}</Text>
-            <Text style={shared.emptySubtitle}>
-              {t('interests.emptyReceived')}
-            </Text>
-          </View>
-</RefreshableEmpty>
+          <RefreshableEmpty refreshControl={refreshControl}>
+            <View style={shared.emptyState}>
+              <Handshake size={48} color={c.muted} strokeWidth={1.5} />
+              <Text style={shared.emptyTitle}>{t('interests.emptyTitle')}</Text>
+              <Text style={shared.emptySubtitle}>{t('interests.emptyReceived')}</Text>
+            </View>
+          </RefreshableEmpty>
         ) : (
           <FlatList
             data={receivedInterests}
@@ -106,7 +102,9 @@ export function InterestsScreen({
                   </Text>
                   <Text numberOfLines={1} style={shared.interestRowMeta}>
                     @{item.from_profile?.username ?? t('interests.unknownUser')}
-                    {item.position?.title ? ` · ${item.position.title}` : ` · ${t('interests.general')}`}
+                    {item.position?.title
+                      ? ` · ${item.position.title}`
+                      : ` · ${t('interests.general')}`}
                   </Text>
                   {(() => {
                     const notes = [
@@ -137,15 +135,13 @@ export function InterestsScreen({
           />
         )
       ) : sentInterests.length === 0 ? (
-<RefreshableEmpty refreshControl={refreshControl}>
-        <View style={shared.emptyState}>
-          <Handshake size={48} color={c.muted} strokeWidth={1.5} />
-          <Text style={shared.emptyTitle}>{t('interests.emptyTitle')}</Text>
-          <Text style={shared.emptySubtitle}>
-            {t('interests.emptySent')}
-          </Text>
-        </View>
-</RefreshableEmpty>
+        <RefreshableEmpty refreshControl={refreshControl}>
+          <View style={shared.emptyState}>
+            <Handshake size={48} color={c.muted} strokeWidth={1.5} />
+            <Text style={shared.emptyTitle}>{t('interests.emptyTitle')}</Text>
+            <Text style={shared.emptySubtitle}>{t('interests.emptySent')}</Text>
+          </View>
+        </RefreshableEmpty>
       ) : (
         <FlatList
           data={sentInterests}
@@ -163,9 +159,11 @@ export function InterestsScreen({
                   {item.status === 'pending'
                     ? t('interests.pending')
                     : item.status === 'accepted'
-                    ? t('interests.matched')
-                    : t('interests.declined')}
-                  {item.position?.title ? ` · ${item.position.title}` : ` · ${t('interests.general')}`}
+                      ? t('interests.matched')
+                      : t('interests.declined')}
+                  {item.position?.title
+                    ? ` · ${item.position.title}`
+                    : ` · ${t('interests.general')}`}
                 </Text>
                 {item.status === 'rejected' && (
                   <View style={local.declineBox}>

@@ -37,6 +37,31 @@ export const modals = defineMessages(
     'email.checkBody':
       'We sent a link to {email}. Tap it to finish the change. Until then you keep signing in with {old}.',
     'email.done': 'Done',
+    'verifyEmail.row': 'Verify your email',
+    'verifyEmail.title': 'Verify your email',
+    'verifyEmail.intro': "We'll email a 6-digit code to {email}. It takes a few seconds.",
+    'verifyEmail.perkBadge': 'An "Email verified" badge on your profile',
+    'verifyEmail.perkInterests':
+      "Up to {max} interests at once (job seekers who haven't verified can have {low})",
+    'verifyEmail.private': 'Your email address is never shown to anyone.',
+    'verifyEmail.sending': 'Sending...',
+    'verifyEmail.notNow': 'Not now',
+    'verifyEmail.codeTitle': 'Enter your code',
+    'verifyEmail.codeBody': 'We sent a {length}-digit code to {email}. It works for 15 minutes.',
+    'verifyEmail.codeLabel': 'Verification code',
+    'verifyEmail.spam': "Can't find it? Check your spam folder.",
+    'verifyEmail.wrong': "That code isn't right. Try again.",
+    'verifyEmail.locked': 'Too many wrong tries. Ask for a new code.',
+    'verifyEmail.expired': 'That code has expired. Ask for a new one.',
+    'verifyEmail.doneTitle': 'Email verified',
+    'verifyEmail.doneBody': 'Your profile now shows an "Email verified" badge.',
+    'verifyEmail.doneBodyMore':
+      'Your profile now shows an "Email verified" badge, and you can have up to {max} interests at once.',
+    'verifyEmail.outBody':
+      "You're out of interests. Verify your email to send up to {max} at once, or wait for replies.",
+    'verifyEmail.verify': 'Verify email',
+    'verifyEmail.infoMore':
+      'Verify your email to raise the limit to {max}. It takes a minute and also adds a badge to your profile.',
     'delete.title': 'Delete your account?',
     'delete.bodyRecruiter':
       "This permanently deletes your profile, your job postings, your interests, and all of your conversations. People you matched with will lose those chats too. This can't be undone.",
@@ -85,6 +110,32 @@ export const modals = defineMessages(
     'email.checkBody':
       'Enviamos un enlace a {email}. Tócalo para terminar el cambio. Hasta entonces sigues iniciando sesión con {old}.',
     'email.done': 'Listo',
+    'verifyEmail.row': 'Verifica tu correo',
+    'verifyEmail.title': 'Verifica tu correo',
+    'verifyEmail.intro': 'Te enviaremos un código de 6 dígitos a {email}. Tarda unos segundos.',
+    'verifyEmail.perkBadge': 'Una insignia "Correo verificado" en tu perfil',
+    'verifyEmail.perkInterests':
+      'Hasta {max} intereses a la vez (quienes buscan trabajo y no han verificado pueden tener {low})',
+    'verifyEmail.private': 'Tu correo nunca se muestra a nadie.',
+    'verifyEmail.sending': 'Enviando...',
+    'verifyEmail.notNow': 'Ahora no',
+    'verifyEmail.codeTitle': 'Escribe tu código',
+    'verifyEmail.codeBody':
+      'Enviamos un código de {length} dígitos a {email}. Funciona durante 15 minutos.',
+    'verifyEmail.codeLabel': 'Código de verificación',
+    'verifyEmail.spam': '¿No lo encuentras? Revisa tu carpeta de spam.',
+    'verifyEmail.wrong': 'Ese código no es correcto. Inténtalo de nuevo.',
+    'verifyEmail.locked': 'Demasiados intentos fallidos. Pide un código nuevo.',
+    'verifyEmail.expired': 'Ese código venció. Pide uno nuevo.',
+    'verifyEmail.doneTitle': 'Correo verificado',
+    'verifyEmail.doneBody': 'Tu perfil ahora muestra una insignia "Correo verificado".',
+    'verifyEmail.doneBodyMore':
+      'Tu perfil ahora muestra una insignia "Correo verificado" y puedes tener hasta {max} intereses a la vez.',
+    'verifyEmail.outBody':
+      'Te quedaste sin intereses. Verifica tu correo para enviar hasta {max} a la vez, o espera respuestas.',
+    'verifyEmail.verify': 'Verificar correo',
+    'verifyEmail.infoMore':
+      'Verifica tu correo para subir el límite a {max}. Toma un minuto y además agrega una insignia a tu perfil.',
     'delete.title': '¿Eliminar tu cuenta?',
     'delete.bodyRecruiter':
       'Esto elimina de forma permanente tu perfil, tus ofertas de trabajo, tus intereses y todas tus conversaciones. Las personas con las que hiciste match también perderán esos chats. Esto no se puede deshacer.',

@@ -6,6 +6,7 @@ import {
   ChevronRight,
   CircleHelp,
   AtSign,
+  MailCheck,
   Download,
   FileText,
   Flag,
@@ -52,6 +53,8 @@ export function ProfileScreen({
   onReviewVerifications,
   onReviewReports,
   onBlockedChanged,
+  onVerifyEmail,
+  emailVerifiedTick,
 }: {
   session: Session;
   onEditProfile: () => void;
@@ -62,6 +65,10 @@ export function ProfileScreen({
   onReviewReports: () => void;
   // After someone is unblocked, so Discover can show them again.
   onBlockedChanged?: () => void;
+  // Opens the (optional) email verification, which lives in the app shell so Discover can open it too.
+  onVerifyEmail?: () => void;
+  // Bumps when the email was just verified, so the badge shows without leaving the tab.
+  emailVerifiedTick?: number;
 }) {
   const c = useTheme().colors;
   const router = useRouter();
@@ -78,6 +85,7 @@ export function ProfileScreen({
     trade_role: string | null;
     epa_608_types: string[] | null;
     phone_verified_at: string | null;
+    email_verified_at?: string | null;
     is_reviewer: boolean;
     professions?: string[] | null;
   } | null>(null);
@@ -101,18 +109,20 @@ export function ProfileScreen({
   const { mode: installMode, install } = usePwaInstall();
 
   const loadProfile = async () => {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select(
-        'name, username, avatar_url, is_recruiter, company_name, recruiter_title, trade_role, epa_608_types, phone_verified_at, is_reviewer'
-      )
-      .eq('id', session.user.id)
-      .maybeSingle();
+    const base =
+      'name, username, avatar_url, is_recruiter, company_name, recruiter_title, trade_role, epa_608_types, phone_verified_at, is_reviewer';
+    const ask = (columns: string) =>
+      supabase.from('profiles').select(columns).eq('id', session.user.id).maybeSingle() as any;
+    // email_verified_at comes from a newer migration; carry on without it if it isn't there yet.
+    let { data, error } = await ask(`${base}, email_verified_at`);
+    if (error && /email_verified_at/.test(error.message)) {
+      ({ data, error } = await ask(base));
+    }
 
     if (error) {
       Alert.alert(t('common.error'), error.message);
     } else if (data) {
-      setProfile(data);
+      setProfile(data as any);
       // Which trades they work in (decides which badges they can earn). Asked separately so an
       // older database without trades doesn't break the profile.
       supabase
@@ -153,7 +163,7 @@ export function ProfileScreen({
 
   useEffect(() => {
     loadProfile();
-  }, []);
+  }, [emailVerifiedTick]);
 
   const refreshControl = useRefreshControl(loadProfile);
 
@@ -224,7 +234,10 @@ export function ProfileScreen({
             </Text>
             {roleLine ? <Text style={local.profileRoleLine}>{roleLine}</Text> : null}
             <RatingBadge rating={rating} />
-            <VerifiedBadge verifiedAt={profile?.phone_verified_at} />
+            <VerifiedBadge
+              verifiedAt={profile?.phone_verified_at}
+              emailVerifiedAt={profile?.email_verified_at}
+            />
             <VerificationBadges items={verifications} />
           </>
         )}
@@ -274,6 +287,14 @@ export function ProfileScreen({
                 <Text style={local.reviewCountText}>{openReports}</Text>
               </View>
             )}
+            <ChevronRight size={18} color={c.muted} strokeWidth={2} />
+          </Pressable>
+        )}
+
+        {onVerifyEmail && !loading && !profile?.email_verified_at && !!session.user.email && (
+          <Pressable style={local.accountActionRow} onPress={onVerifyEmail}>
+            <MailCheck size={20} color={c.textSecondary} strokeWidth={2} />
+            <Text style={local.accountActionText}>{t('verifyEmail.row')}</Text>
             <ChevronRight size={18} color={c.muted} strokeWidth={2} />
           </Pressable>
         )}

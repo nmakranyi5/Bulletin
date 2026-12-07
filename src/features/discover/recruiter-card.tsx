@@ -87,7 +87,12 @@ export function RecruiterCardContent({
         </View>
       )}
       <RatingBadge rating={recruiter.rating} />
-      {!lean && <VerifiedBadge verifiedAt={recruiter.phone_verified_at} />}
+      {!lean && (
+        <VerifiedBadge
+          verifiedAt={recruiter.phone_verified_at}
+          emailVerifiedAt={recruiter.email_verified_at}
+        />
+      )}
       {!lean && <VerificationBadges items={recruiter.verifications} />}
     </>
   );
