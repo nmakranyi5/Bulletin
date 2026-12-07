@@ -49,6 +49,7 @@ import { VerificationScreen } from '../features/profile/verification-screen';
 import { ProfileScreen } from '../features/profile/profile-screen';
 import { usePositionReminders } from '../features/profile/use-position-reminders';
 import { useMyProfile } from '../features/profile/use-my-profile';
+import { InstallNudgeModal, useInstallNudge } from '../features/install/install-nudge';
 import { TutorialOverlay } from '../features/tutorial/tutorial-overlay';
 import { markTutorialOffer, useTutorial } from '../features/tutorial/use-tutorial';
 import { useResponseTimers } from '../features/timers/use-response-timers';
@@ -220,6 +221,20 @@ function MainApp({ session }: { session: Session }) {
     userId: session.user.id,
     isRecruiter: !!myProfile?.is_recruiter,
     blocked: tutorial.stage !== 'idle' || verifying || managingPositions,
+  });
+
+  // Web only: once the tour and any welcome popup are out of the way, suggests adding the app
+  // to the home screen (once per account on this device).
+  const installNudge = useInstallNudge({
+    userId: session.user.id,
+    blocked:
+      !tutorial.ready ||
+      tutorial.stage !== 'idle' ||
+      employerWelcome.visible ||
+      !!credentialCongrats.fresh ||
+      verifying ||
+      managingPositions ||
+      !!profileView,
   });
 
   // Tells you (once) when someone declines an interest you sent, and why.
@@ -519,6 +534,13 @@ function MainApp({ session }: { session: Session }) {
       />
 
       {credentialModal}
+
+      <InstallNudgeModal
+        visible={installNudge.visible}
+        mode={installNudge.mode}
+        onAdd={installNudge.add}
+        onClose={installNudge.dismiss}
+      />
 
       <VerifyEmailModal
         visible={verifyingEmail}

@@ -25,6 +25,13 @@ export const app = defineMessages(
     'install.iosTitle': 'Install bulletin.',
     'install.iosSteps':
       'In Safari, tap the Share button, then "Add to Home Screen". bulletin. will open full screen, like an app.',
+    'install.nudgeTitle': 'Add bulletin. to your home screen',
+    'install.nudgeBody':
+      'For a seamless experience, install it like an app. It opens full screen, one tap away, with no app store needed.',
+    'install.nudgeAdd': 'Add to home screen',
+    'install.nudgeGotIt': 'Got it',
+    'install.nudgeLater': 'Not now',
+    'install.nudgeHint': 'You can also do this any time from Profile > Settings.',
   },
   {
     'tutorial.offerTitle': '¿Quieres un recorrido rápido?',
@@ -50,5 +57,12 @@ export const app = defineMessages(
     'install.iosTitle': 'Instalar bulletin.',
     'install.iosSteps':
       'En Safari, toca el botón Compartir y luego "Agregar a pantalla de inicio". bulletin. se abrirá a pantalla completa, como una app.',
+    'install.nudgeTitle': 'Agrega bulletin. a tu pantalla de inicio',
+    'install.nudgeBody':
+      'Para una experiencia fluida, instálala como una app. Se abre a pantalla completa, a un toque, sin necesidad de una tienda de apps.',
+    'install.nudgeAdd': 'Agregar a la pantalla de inicio',
+    'install.nudgeGotIt': 'Entendido',
+    'install.nudgeLater': 'Ahora no',
+    'install.nudgeHint': 'También puedes hacerlo cuando quieras desde Perfil > Ajustes.',
   }
 );
