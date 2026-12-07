@@ -10,6 +10,7 @@ import {
   requestEmailCode,
 } from '../../../lib/email-verification';
 import { useT } from '../../../lib/i18n';
+import { CongratsBadge } from '../../components/congrats-badge';
 import { useSharedStyles } from '../../styles/shared';
 
 const RESEND_SECONDS = 60;
@@ -109,8 +110,10 @@ export function VerifyEmailModal({
         <View style={local.card}>
           {step === 'done' ? (
             <>
-              <Text style={local.title}>{t('verifyEmail.doneTitle')}</Text>
-              <Text style={local.body}>
+              <CongratsBadge />
+              <Text style={[local.title, local.centered]}>{t('verifyEmail.congrats')}</Text>
+              <Text style={[local.congratsSub, local.centered]}>{t('verifyEmail.doneTitle')}</Text>
+              <Text style={[local.body, local.centered]}>
                 {unlocksInterests
                   ? t('verifyEmail.doneBodyMore', { max: MAX_INTERESTS_FULL })
                   : t('verifyEmail.doneBody')}
@@ -250,6 +253,8 @@ function useLocalStyles() {
           padding: 22,
         },
         title: { fontSize: 20, fontWeight: '800', color: c.text },
+        centered: { textAlign: 'center' },
+        congratsSub: { marginTop: 4, fontSize: 16, fontWeight: '700', color: c.green },
         body: { marginTop: 10, fontSize: 14, lineHeight: 20, color: c.textSecondary },
         perks: { marginTop: 12, gap: 6 },
         perk: { fontSize: 14, lineHeight: 20, color: c.text },
