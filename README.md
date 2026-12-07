@@ -174,8 +174,8 @@ up there. The logic is covered by a small test you can run with
 
 New employer accounts apply, then wait for you. Run
 `supabase/migrations/20261210000000_employer_approval.sql` and then
-`20261211000000_employer_phone_optional.sql` and `20261212000000_employer_grants.sql` (all are also in
-`all-migrations.sql`). If an employer gets "Couldn't load your application", a migration has not been run
+`20261211000000_employer_phone_optional.sql`, `20261212000000_employer_grants.sql` and
+`20261213000000_review_employers.sql` (all are also in `all-migrations.sql`). If an employer gets "Couldn't load your application", a migration has not been run
 (the grey line under the message says which table or permission is missing).
 Employers that already exist are approved by the migration (it only does that the first time it
 runs), so nobody who is using the app now is locked out.
@@ -194,6 +194,11 @@ runs), so nobody who is using the app now is locked out.
 4. *Pending*: a checklist of what is done and missing, "We review within one business day", the
    status, and a "Look around" button (the blurred guest deck). If you ask for more information or
    decline, they see your note there and can update and resubmit.
+
+**Reviewing in the app:** a reviewer account (`update public.profiles set is_reviewer = true where
+username = 'admin';`) sees submitted applications under Profile > Review verifications (the badge
+counts them). Approve stays disabled until a current insurance certificate is in; Needs info and
+Decline need a note, which the employer sees. Changing `employer_status` in the dashboard still works.
 
 **What not-approved employers can't do:** post jobs, send interests, accept interests or message
 anyone. This is enforced in the database (triggers on `positions`, `interests` and `messages`),
