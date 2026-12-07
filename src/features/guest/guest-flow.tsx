@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Session } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 
+import { getCaptchaToken } from '../../../lib/captcha';
 import { supabase } from '../../../lib/supabase';
 import { AuthScreen } from '../auth/auth-screen';
 import { GuestApp } from './guest-app';
@@ -47,7 +48,11 @@ export function GuestFlow({
     // A guest is an anonymous account: it lets them look through the real deck. If that is
     // turned off (or fails), the practice profiles still work.
     if (!session) {
-      supabase.auth.signInAnonymously({ options: { data: { role: picked } } }).catch(() => {});
+      getCaptchaToken()
+        .then((captchaToken) =>
+          supabase.auth.signInAnonymously({ options: { data: { role: picked }, captchaToken } })
+        )
+        .catch(() => {});
     }
   };
 

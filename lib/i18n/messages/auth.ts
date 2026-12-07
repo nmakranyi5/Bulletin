@@ -13,6 +13,8 @@ export const auth = defineMessages(
     'auth.enterBothLogin': 'Please enter your email or username and your password.',
     'auth.badLogin': "That email or username and password don't match.",
     'auth.loginRateLimit': 'Too many tries. Wait a few minutes and try again.',
+    'auth.captchaFailed':
+      "We couldn't confirm you're not a bot. Check your connection and try again.",
     'auth.usernameUnavailable':
       "Signing in with a username isn't available right now. Use your email address instead.",
     'auth.password': 'Password',
@@ -58,6 +60,8 @@ export const auth = defineMessages(
     'auth.enterBothLogin': 'Escribe tu correo o nombre de usuario y tu contraseña.',
     'auth.badLogin': 'El correo o usuario y la contraseña no coinciden.',
     'auth.loginRateLimit': 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
+    'auth.captchaFailed':
+      'No pudimos confirmar que no eres un robot. Revisa tu conexión e inténtalo de nuevo.',
     'auth.usernameUnavailable':
       'Iniciar sesión con nombre de usuario no está disponible ahora. Usa tu correo electrónico.',
     'auth.password': 'Contraseña',

@@ -1,3 +1,4 @@
+import { getCaptchaToken, isCaptchaError } from './captcha';
 import { supabase } from './supabase';
 
 // Sign in with an email or a username. Emails go straight to Supabase; usernames go through the
@@ -8,7 +9,12 @@ export function looksLikeEmail(input: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(input.trim());
 }
 
-export type SignInProblem = 'invalid' | 'rateLimit' | 'unavailable' | { message: string };
+export type SignInProblem =
+  | 'invalid'
+  | 'rateLimit'
+  | 'unavailable'
+  | 'captcha'
+  | { message: string };
 
 // Returns null when signed in, otherwise what went wrong.
 export async function signInWithIdentifier(
@@ -17,18 +23,28 @@ export async function signInWithIdentifier(
 ): Promise<SignInProblem | null> {
   const value = identifier.trim();
 
+  // Bot check (does nothing until CAPTCHA is switched on). Fetched right before the request:
+  // a token only works once.
+  const captchaToken = await getCaptchaToken();
+
   if (looksLikeEmail(value)) {
-    const { error } = await supabase.auth.signInWithPassword({ email: value, password });
-    return error ? { message: error.message } : null;
+    const { error } = await supabase.auth.signInWithPassword({
+      email: value,
+      password,
+      options: { captchaToken },
+    });
+    if (!error) return null;
+    return isCaptchaError(error.message) ? 'captcha' : { message: error.message };
   }
 
   const { data, error } = await supabase.functions.invoke('login-username', {
-    body: { username: value, password },
+    body: { username: value, password, captchaToken },
   });
 
   if (error) {
     const status = (error as any)?.context?.status;
     if (status === 400) return 'invalid';
+    if (status === 403) return 'captcha';
     if (status === 429) return 'rateLimit';
     // Not deployed yet (404), network trouble, anything unexpected.
     return 'unavailable';

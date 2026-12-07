@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../../lib/app-theme';
 import { authRedirectUrl } from '../../../lib/auth-links';
+import { getCaptchaToken, isCaptchaError } from '../../../lib/captcha';
 import { supabase } from '../../../lib/supabase';
 import { useSharedStyles } from '../../styles/shared';
 import { useT } from '../../../lib/i18n';
@@ -40,13 +41,18 @@ export function ForgotPasswordScreen({
     }
 
     setLoading(true);
+    const captchaToken = await getCaptchaToken();
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: authRedirectUrl(),
+      captchaToken,
     });
     setLoading(false);
 
     if (error) {
-      Alert.alert(t('common.error'), error.message);
+      Alert.alert(
+        t('common.error'),
+        isCaptchaError(error.message) ? t('auth.captchaFailed') : error.message
+      );
       return;
     }
 

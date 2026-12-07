@@ -307,3 +307,37 @@ in with a username isn't available right now. Use your email address instead." a
 keeps working. The function passes the visitor's address on to Supabase so its sign-in rate limits
 (Authentication > Rate Limits) still apply per person; if many people ever hit "Too many tries"
 together, raise that limit there.
+
+## Bot protection (CAPTCHA)
+
+Sign-up, sign-in, password reset and the "browse as a guest" entry are protected by a
+[Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/) check (free). It is almost
+always invisible: it only shows a tick box when it can't tell a person from a script. A check
+happens right before each of those requests (a token works once), and the Supabase server rejects
+requests that arrive without a valid one, so scripts can't just skip the page.
+
+The code ships switched **off** (no site key means no check), so nothing changes until you do the
+steps below. **Do them in this order**: turning it on in Supabase before the site has the key
+would lock everyone out of sign-in.
+
+1. **Create the widget.** Cloudflare dashboard > Turnstile > Add widget. Hostnames: `bulletinjobs.co`
+   (add `localhost` if you want to test locally). Mode: **Managed**. Copy the **Site Key** and the
+   **Secret Key**.
+2. **Give the site the key.** GitHub repo > Settings > Secrets and variables > Actions > **Variables**
+   tab > New repository variable `TURNSTILE_SITE_KEY` = the site key (it is public, so a variable is
+   fine; the secret key never goes here). Then run the "Deploy web app to GitHub Pages" workflow
+   (Actions tab > Run workflow) so the live site is built with it.
+3. **Redeploy the `login-username` function** (paste the new
+   `supabase/functions/login-username/index.ts`) so usernames can sign in once the check is on.
+4. **Turn it on in Supabase.** Authentication > Attack Protection > *Enable CAPTCHA protection*,
+   provider **Turnstile**, paste the **Secret Key**, save.
+5. Check it: sign out, then sign in, sign up and reset a password on the live site.
+
+Notes:
+- Phones: the app shows the same check in a small hidden web view. It uses the site's address
+  (`EXPO_PUBLIC_SITE_URL`, default `https://bulletinjobs.co`), which must be on the widget's
+  hostname list.
+- If the check can't load (offline, a blocker extension) people see "We couldn't confirm you're not
+  a bot" and can retry.
+- To turn it off: untick it in Supabase first, then (optionally) remove the variable.
+- Changing an email asks for the password again and goes through the same check.

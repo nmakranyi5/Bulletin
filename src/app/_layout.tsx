@@ -8,6 +8,8 @@ import { ThemeProvider, useTheme } from '../../lib/app-theme';
 import { I18nProvider } from '../../lib/i18n';
 import { startPwa } from '../../lib/pwa';
 import { installWebAlert, WebAlertHost } from '../../lib/web-alert';
+import { captchaEnabled } from '../../lib/captcha';
+import { CaptchaHost } from '../components/captcha-host';
 
 // On the web, make Alert.alert show real dialogs (it's a no-op there otherwise).
 installWebAlert();
@@ -46,6 +48,7 @@ function ThemedStack() {
         <Stack.Screen name="terms" />
       </Stack>
       <WebAlertHost />
+      {captchaEnabled && <CaptchaHost />}
     </>
   );
 }
