@@ -41,12 +41,39 @@ jobs:
             export EXPO_BASE_URL="/$REPO_NAME"
           fi
           echo "Building with base path: '$EXPO_BASE_URL'"
-          npx expo export --platform web --output-dir dist
+          # With a Sentry token set, also produce source maps so errors from the live site show
+          # real file and line names. They are uploaded to Sentry and removed below.
+          if [ -n "$SENTRY_AUTH_TOKEN" ]; then
+            npx expo export --platform web --output-dir dist --source-maps
+          else
+            npx expo export --platform web --output-dir dist
+          fi
         env:
           REPO_NAME: ${{ github.event.repository.name }}
           # Public key for the bot check (see "Bot protection (CAPTCHA)" in the README). Optional:
           # leave the variable unset and the site simply has no bot check.
           EXPO_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          # Error monitoring (see "Error monitoring" in the README). The DSN only tells the app
+          # where to send errors, so it is not a secret.
+          EXPO_PUBLIC_SENTRY_DSN: https://0ec13c2fec311e07864fc9bbf2cb81eb@o4512562677809152.ingest.us.sentry.io/4512562714640384
+          EXPO_PUBLIC_RELEASE: ${{ github.sha }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+
+      # Gives Sentry the source maps (only when the SENTRY_AUTH_TOKEN secret exists). A problem
+      # here never blocks the deploy.
+      - name: Upload source maps to Sentry
+        if: ${{ env.SENTRY_AUTH_TOKEN != '' }}
+        continue-on-error: true
+        run: npx @sentry/expo-upload-sourcemaps dist
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: bulletin-gb
+          SENTRY_PROJECT: bulletin
+          SENTRY_URL: https://sentry.io/
+
+      # Source maps are for Sentry only; don't publish the source code on the site.
+      - name: Remove source maps from the site
+        run: find dist -name '*.map' -delete
 
       # GitHub Pages serves 404.html for unknown paths; the app handles routing itself.
       - name: Prepare for Pages

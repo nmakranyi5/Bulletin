@@ -341,3 +341,24 @@ Notes:
   a bot" and can retry.
 - To turn it off: untick it in Supabase first, then (optionally) remove the variable.
 - Changing an email asks for the password again and goes through the same check.
+
+## Error monitoring (Sentry)
+
+Crashes and unexpected errors from the live site are reported to Sentry (organization
+`bulletin-gb`, project `bulletin`), with the screen path, browser and the steps before the error.
+No personal details are attached, session replay is off (the app has private chats and ID
+documents), and web addresses in the trail are cut down to the path (`lib/monitoring.ts`).
+
+- **Already on for the live site.** The deploy workflow sets `EXPO_PUBLIC_SENTRY_DSN` (the DSN only
+  says where to send errors; it isn't a secret) and the release (the commit). Local runs and tests
+  send nothing because they have no DSN.
+- **Readable error traces (one step for you).** The live site's code is minified, so traces look
+  like `c(entry)` until Sentry has the source maps. Create an auth token: Sentry > Settings >
+  Developer Settings > Organization Tokens (or Custom Integrations) > create one with release/
+  source map upload access. Then GitHub repo > Settings > Secrets and variables > Actions >
+  **Secrets** > New repository secret `SENTRY_AUTH_TOKEN`. The next deploy builds source maps,
+  uploads them to Sentry and deletes them from the site. A failed upload never blocks a deploy.
+- **Alerts.** In Sentry: Alerts > Create Alert > Issues, so a new error emails you.
+- **Quota.** The free plan has a monthly event limit. Tracing is sampled at 10% in production.
+- The privacy policy lists Sentry (and the Turnstile bot check) as service providers; have it
+  reviewed along with the rest of the legal text.

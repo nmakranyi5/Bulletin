@@ -6,11 +6,14 @@ import { Platform } from 'react-native';
 
 import { ThemeProvider, useTheme } from '../../lib/app-theme';
 import { I18nProvider } from '../../lib/i18n';
+import { initMonitoring, withMonitoring } from '../../lib/monitoring';
 import { startPwa } from '../../lib/pwa';
 import { installWebAlert, WebAlertHost } from '../../lib/web-alert';
 import { captchaEnabled } from '../../lib/captcha';
 import { CaptchaHost } from '../components/captcha-host';
 
+// Reports crashes to Sentry (only when a key is set; see lib/monitoring.ts).
+initMonitoring();
 // On the web, make Alert.alert show real dialogs (it's a no-op there otherwise).
 installWebAlert();
 // On the web: lets the app be installed to the home screen / desktop.
@@ -53,7 +56,7 @@ function ThemedStack() {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   return (
     <ThemeProvider>
       <I18nProvider>
@@ -62,3 +65,5 @@ export default function RootLayout() {
     </ThemeProvider>
   );
 }
+
+export default withMonitoring(RootLayout);
