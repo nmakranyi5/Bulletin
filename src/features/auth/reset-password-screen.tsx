@@ -6,11 +6,11 @@ import {
   ScrollView,
   Pressable,
   Text,
-  TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../../lib/app-theme';
 import { supabase } from '../../../lib/supabase';
+import { PasswordInput } from '../../components/password-input';
 import { useSharedStyles } from '../../styles/shared';
 import { useT } from '../../../lib/i18n';
 
@@ -56,33 +56,33 @@ export function ResetPasswordScreen({ onDone }: { onDone: () => void }) {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-        <Text style={shared.logo}>bulletin.</Text>
-        <Text style={shared.subtitle}>{t('auth.chooseNew')}</Text>
+          <Text style={shared.logo}>bulletin.</Text>
+          <Text style={shared.subtitle}>{t('auth.chooseNew')}</Text>
 
-        <TextInput
-          style={shared.authInput}
-          placeholder={t('auth.newPassword')}
-          placeholderTextColor={c.muted}
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-        />
-        <TextInput
-          style={shared.authInput}
-          placeholder={t('auth.confirmPassword')}
-          placeholderTextColor={c.muted}
-          value={confirm}
-          onChangeText={setConfirm}
-          secureTextEntry
-        />
+          <PasswordInput
+            placeholder={t('auth.newPassword')}
+            value={password}
+            onChangeText={setPassword}
+            textContentType="newPassword"
+            autoComplete="new-password"
+          />
+          <PasswordInput
+            placeholder={t('auth.confirmPassword')}
+            value={confirm}
+            onChangeText={setConfirm}
+            textContentType="newPassword"
+            autoComplete="new-password"
+          />
 
-        <Pressable
-          style={[shared.authButton, loading && shared.authButtonDisabled]}
-          onPress={handleSave}
-          disabled={loading}
-        >
-          <Text style={shared.authButtonText}>{loading ? t('common.pleaseWait') : t('auth.savePassword')}</Text>
-        </Pressable>
+          <Pressable
+            style={[shared.authButton, loading && shared.authButtonDisabled]}
+            onPress={handleSave}
+            disabled={loading}
+          >
+            <Text style={shared.authButtonText}>
+              {loading ? t('common.pleaseWait') : t('auth.savePassword')}
+            </Text>
+          </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

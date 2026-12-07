@@ -11,6 +11,7 @@ import {
 } from '../../../lib/email-change';
 import { useT } from '../../../lib/i18n';
 import { supabase } from '../../../lib/supabase';
+import { PasswordInput } from '../../components/password-input';
 import { useSharedStyles } from '../../styles/shared';
 
 // Profile > Settings > Change email address. Asks for the password first (so a borrowed phone
@@ -128,17 +129,14 @@ export function ChangeEmailModal({
               />
 
               <Text style={[shared.sectionLabel, { marginTop: 14 }]}>{t('email.password')}</Text>
-              <TextInput
-                style={[shared.authInput, local.input]}
+              <PasswordInput
+                style={local.input}
                 value={password}
                 onChangeText={(v) => {
                   setPassword(v);
                   setError(null);
                 }}
                 placeholder={t('email.password')}
-                placeholderTextColor={c.muted}
-                secureTextEntry
-                autoCapitalize="none"
                 textContentType="password"
                 editable={!saving}
                 onSubmitEditing={submit}
