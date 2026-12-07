@@ -12,10 +12,7 @@ export default function Root({ children }: PropsWithChildren) {
       <head>
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-        <meta
-          name="viewport"
-          content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"
-        />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <link rel="manifest" href={`${base}/manifest.webmanifest`} />
         <link rel="apple-touch-icon" href={`${base}/icons/apple-touch-icon.png`} />
         <meta name="application-name" content="bulletin." />
@@ -30,7 +27,9 @@ export default function Root({ children }: PropsWithChildren) {
         <style
           dangerouslySetInnerHTML={{
             __html:
-              '@media (pointer: coarse) { input, textarea, select { font-size: 16px !important; } }',
+              '@media (pointer: coarse) { input, textarea, select { font-size: 16px !important; } }' +
+              ' html, body { background-color: #F5F5F7; }' +
+              ' @media (prefers-color-scheme: dark) { html, body { background-color: #09090B; } }',
           }}
         />
       </head>
