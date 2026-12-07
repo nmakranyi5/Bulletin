@@ -25,6 +25,14 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="color-scheme" content="light dark" />
         <ScrollViewStyleReset />
+        {/* iPhone Safari zooms the whole page in when you tap a text field smaller than 16px, and
+            stays zoomed afterwards. Keep fields at 16px on touch screens so it never zooms. */}
+        <style
+          dangerouslySetInnerHTML={{
+            __html:
+              '@media (pointer: coarse) { input, textarea, select { font-size: 16px !important; } }',
+          }}
+        />
       </head>
       <body>{children}</body>
     </html>
