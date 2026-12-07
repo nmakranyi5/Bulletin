@@ -1,13 +1,14 @@
 import { Session } from '@supabase/supabase-js';
 import { ReactNode, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useIsDesktop } from '../hooks/use-desktop';
 
 import { useTheme } from '../../lib/app-theme';
 import { tourSteps } from '../../lib/tutorial';
-import { MAX_INTERESTS } from '../constants/app';
+import { canUnlockMore, interestCap, MAX_INTERESTS_FULL } from '../../lib/email-verification';
+import { VerifyEmailModal } from '../features/profile/verify-email-modal';
 import { closeReasonsFor } from '../../lib/close-reasons';
 import { reasonsFor } from '../../lib/decline-reasons';
 import { supabase } from '../../lib/supabase';
@@ -141,6 +142,9 @@ function MainApp({ session }: { session: Session }) {
   } | null>(null);
 
   const { myProfile, fetchMyProfile } = useMyProfile(session, true);
+  // Optional email verification: opened from Profile, or from Discover when out of interests.
+  const [verifyingEmail, setVerifyingEmail] = useState(false);
+  const [emailVerifiedTick, setEmailVerifiedTick] = useState(0);
   const [professionFilter, setProfessionFilter] = useState<string | null>(null);
 
   // The hooks below depend on each other's refetchers; the callbacks are only
@@ -152,7 +156,8 @@ function MainApp({ session }: { session: Session }) {
       onAccepted: () => matches.fetchMatches(),
       onWithdrawn: () => discover.fetchDiscoverCards(),
     },
-    !!myProfile?.is_recruiter
+    !!myProfile?.is_recruiter,
+    interestCap(myProfile)
   );
   const matches = useMatches(
     session,
@@ -171,7 +176,19 @@ function MainApp({ session }: { session: Session }) {
     discover.topCard?.id,
     interests.interestsRemaining,
     discover.removeTopCard,
-    discover.expandTopCard
+    discover.expandTopCard,
+    // Out of interests while the limit is the low one: offer the way to raise it.
+    canUnlockMore(myProfile)
+      ? () =>
+          Alert.alert(
+            t('discover.outTitle'),
+            t('verifyEmail.outBody', { max: MAX_INTERESTS_FULL }),
+            [
+              { text: t('common.cancel'), style: 'cancel' },
+              { text: t('verifyEmail.verify'), onPress: () => setVerifyingEmail(true) },
+            ]
+          )
+      : undefined
   );
 
   // Tells you (once) when someone declines an interest you sent, and why.
@@ -238,7 +255,7 @@ function MainApp({ session }: { session: Session }) {
     },
   });
 
-  const tutorSteps = tourSteps(!!myProfile?.is_recruiter, MAX_INTERESTS);
+  const tutorSteps = tourSteps(!!myProfile?.is_recruiter, interestCap(myProfile));
 
   if (editingProfile) {
     return (
@@ -281,6 +298,10 @@ function MainApp({ session }: { session: Session }) {
         session={session}
         isRecruiter={!!myProfile?.is_recruiter}
         onBack={() => setVerifying(false)}
+        onEmailVerified={() => {
+          fetchMyProfile();
+          setEmailVerifiedTick((n) => n + 1);
+        }}
       />
     );
   }
@@ -339,6 +360,7 @@ function MainApp({ session }: { session: Session }) {
             interestsRemaining={interests.interestsRemaining}
             isRecruiter={!!myProfile?.is_recruiter}
             me={myProfile}
+            onVerifyEmail={() => setVerifyingEmail(true)}
             loading={discover.discoverLoading}
             professionFilter={professionFilter}
             onProfessionFilter={setProfessionFilter}
@@ -370,6 +392,7 @@ function MainApp({ session }: { session: Session }) {
             onRemoveDeclined={interests.removeDeclinedInterest}
             onRefresh={() => Promise.all([interests.fetchInterests(), matches.fetchMatches()])}
             interestsRemaining={interests.interestsRemaining}
+            interestsMax={interests.interestCap}
           />
         )}
         {activeTab === 'messages' &&
@@ -433,6 +456,7 @@ function MainApp({ session }: { session: Session }) {
             onReviewVerifications={() => setReviewing(true)}
             onReviewReports={() => setReviewingReports(true)}
             onBlockedChanged={() => discover.fetchDiscoverCards()}
+            emailVerifiedTick={emailVerifiedTick}
             onReplayTutorial={() => {
               matches.setSelectedMatch(null);
               setActiveTab('discover');
@@ -449,6 +473,17 @@ function MainApp({ session }: { session: Session }) {
           unreadMessagesCount={matches.unreadTotal}
         />
       )}
+
+      <VerifyEmailModal
+        visible={verifyingEmail}
+        email={session.user.email ?? ''}
+        unlocksInterests={canUnlockMore(myProfile)}
+        onClose={() => setVerifyingEmail(false)}
+        onVerified={() => {
+          fetchMyProfile();
+          setEmailVerifiedTick((n) => n + 1);
+        }}
+      />
 
       <TutorialOverlay
         stage={tutorial.stage}

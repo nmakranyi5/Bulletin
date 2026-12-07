@@ -19,6 +19,7 @@ import { supabase } from '../../../lib/supabase';
 import { useRefreshControl } from '../../hooks/use-refresh-control';
 import { useSharedStyles } from '../../styles/shared';
 import { uploadFileToBucket } from './upload';
+import { VerifyEmailModal } from './verify-email-modal';
 import { localeTag, useT } from '../../../lib/i18n';
 
 type RequestRow = {
@@ -36,10 +37,13 @@ export function VerificationScreen({
   session,
   isRecruiter,
   onBack,
+  onEmailVerified,
 }: {
   session: Session;
   isRecruiter: boolean;
   onBack: () => void;
+  // After the email was just verified (so the app can refresh its copy of the profile).
+  onEmailVerified?: () => void;
 }) {
   const c = useTheme().colors;
   const shared = useSharedStyles();
@@ -55,8 +59,20 @@ export function VerificationScreen({
   const [licenseState, setLicenseState] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [professions, setProfessions] = useState<string[] | null>(null);
+  // Email is checked by a code, not a reviewer. undefined = not known / the database doesn't have
+  // it yet (then the card is hidden), null = not verified, a date = verified.
+  const [emailVerifiedAt, setEmailVerifiedAt] = useState<string | null | undefined>(undefined);
+  const [showEmail, setShowEmail] = useState(false);
 
   const load = async () => {
+    supabase
+      .from('profiles')
+      .select('email_verified_at')
+      .eq('id', session.user.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!error && data) setEmailVerifiedAt((data as any).email_verified_at ?? null);
+      });
     supabase
       .from('profiles')
       .select('professions')
@@ -187,6 +203,27 @@ export function VerificationScreen({
           <View style={local.banner}>
             <Clock size={16} color={c.amber} strokeWidth={2.4} />
             <Text style={local.bannerText}>{t('ver.inReviewBanner')}</Text>
+          </View>
+        )}
+
+        {!loading && emailVerifiedAt !== undefined && !!session.user.email && (
+          <View style={local.card}>
+            <Text style={local.cardTitle}>{t('verifyEmail.cardTitle')}</Text>
+            {emailVerifiedAt ? (
+              <View style={local.statusRow}>
+                <BadgeCheck size={16} color={c.green} strokeWidth={2.4} />
+                <Text style={[local.status, { color: c.green }]}>{t('ver.verified')}</Text>
+              </View>
+            ) : (
+              <>
+                <Text style={local.ask}>
+                  {isRecruiter ? t('verifyEmail.askRecruiter') : t('verifyEmail.askSeeker')}
+                </Text>
+                <Pressable style={local.button} onPress={() => setShowEmail(true)}>
+                  <Text style={local.buttonText}>{t('ver.start')}</Text>
+                </Pressable>
+              </>
+            )}
           </View>
         )}
 
@@ -329,6 +366,20 @@ export function VerificationScreen({
           })
         )}
       </ScrollView>
+
+      <VerifyEmailModal
+        visible={showEmail}
+        email={session.user.email ?? ''}
+        unlocksInterests={
+          !isRecruiter &&
+          !badges.some((b) => !b.expires_at || new Date(b.expires_at).getTime() > Date.now())
+        }
+        onClose={() => setShowEmail(false)}
+        onVerified={() => {
+          setEmailVerifiedAt(new Date().toISOString());
+          onEmailVerified?.();
+        }}
+      />
     </SafeAreaView>
   );
 }

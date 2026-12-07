@@ -4,7 +4,8 @@ import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'r
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { useTheme } from '../../../lib/app-theme';
-import { CARD_MAX_WIDTH, MAX_INTERESTS } from '../../constants/app';
+import { CARD_MAX_WIDTH } from '../../constants/app';
+import { canUnlockMore, interestCap } from '../../../lib/email-verification';
 import { RefreshableEmpty } from '../../components/refreshable-empty';
 import { CardHeightProvider, useIsCompact } from '../../hooks/use-compact';
 import { useRefreshControl } from '../../hooks/use-refresh-control';
@@ -36,6 +37,7 @@ export function DiscoverScreen({
   professionFilter,
   onProfessionFilter,
   onSafety,
+  onVerifyEmail,
 }: {
   cards: any[];
   topCard: any | undefined;
@@ -65,6 +67,8 @@ export function DiscoverScreen({
   onProfessionFilter?: (value: string | null) => void;
   // Report or block the person on a card (not offered to guests).
   onSafety?: (card: any) => void;
+  // Opens email verification (shown in the interests info when it would raise the limit).
+  onVerifyEmail?: () => void;
 }) {
   const c = useTheme().colors;
   const shared = useSharedStyles();
@@ -154,8 +158,25 @@ export function DiscoverScreen({
                 <Text style={local.infoTitle}>{t('discover.infoTitle')}</Text>
                 <Text style={local.infoBody}>{t('discover.infoBody')}</Text>
                 <Text style={local.infoBody}>
-                  {t('discover.infoSlots', { left: interestsRemaining, max: MAX_INTERESTS })}
+                  {t('discover.infoSlots', { left: interestsRemaining, max: interestCap(me) })}
                 </Text>
+                {onVerifyEmail && canUnlockMore(me) ? (
+                  <Text style={local.infoBody}>
+                    {t('verifyEmail.infoMore', { max: interestCap({ email_verified_at: 'x' }) })}
+                  </Text>
+                ) : null}
+                {onVerifyEmail && canUnlockMore(me) ? (
+                  <Pressable
+                    style={local.infoButton}
+                    onPress={() => {
+                      setInfoOpen(false);
+                      onVerifyEmail();
+                    }}
+                    accessibilityRole="button"
+                  >
+                    <Text style={local.infoButtonText}>{t('verifyEmail.verify')}</Text>
+                  </Pressable>
+                ) : null}
                 <Pressable
                   style={local.infoButton}
                   onPress={() => setInfoOpen(false)}

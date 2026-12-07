@@ -1,14 +1,18 @@
 // Emails you when someone sends a report, app feedback, or an employer application, and emails
 // an employer when you decide their application. Deploy it as an Edge Function named
 // `notify-report`, then point a Database Webhook at it for each table: `reports` and `feedback`
-// (Insert only) and `employer_applications` (Insert and Update). See "Report email alerts" and
-// "Employer approval" in the README.
+// (Insert only), `employer_applications` (Insert and Update) and `email_codes` (Insert only).
+// See "Report email alerts", "Employer approval" and "Email verification" in the README.
 //
 // Secrets to set (Edge Functions > Secrets, or `supabase secrets set`):
 //   RESEND_API_KEY   an API key from resend.com (free tier is plenty)
 //   REPORT_ALERT_TO  who gets the alert, e.g. support@bulletinjobs.co (comma-separate several)
 //   REPORT_FROM      the sender, on a domain verified in Resend, e.g. "bulletin. <alerts@bulletinjobs.co>"
 //   APP_URL          optional, defaults to https://bulletinjobs.co
+//   WEBHOOK_SECRET   a long random string. Add the same value as an HTTP header named
+//                    x-webhook-secret on each Database Webhook. Required for the two kinds that
+//                    email someone other than you (employer decisions and verification codes),
+//                    so nobody else can make this function send mail from your domain.
 //
 // The email carries the reason, the people involved and the note, never the chat itself: open
 // Profile > Review reports in the app to read that.
@@ -211,6 +215,24 @@ export function buildDecisionEmail(row: ApplicationRow, appUrl = 'https://bullet
   return { subject, text, html };
 }
 
+// To the person verifying their address: the code to type into the app.
+export function buildCodeEmail(row: { code?: string | null }, appUrl = 'https://bulletinjobs.co') {
+  const code = String(row.code ?? '').replace(/\D/g, '').slice(0, 6);
+  const subject = `${code} is your bulletin. code`;
+  const text = [
+    `Your bulletin. verification code is ${code}.`,
+    '',
+    'Type it into the app within 15 minutes. If you did not ask for this, you can ignore this email.',
+    '',
+    appUrl,
+  ].join('\n');
+  const html =
+    `<p>Your bulletin. verification code is:</p>` +
+    `<p style="font-size:28px;font-weight:700;letter-spacing:4px">${escapeHtml(code)}</p>` +
+    `<p>Type it into the app within 15 minutes. If you did not ask for this, you can ignore this email.</p>`;
+  return { subject, text, html };
+}
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
@@ -227,9 +249,10 @@ export async function handle(req: Request, env: (k: string) => string | undefine
   // A Database Webhook sends { type: 'INSERT' | 'UPDATE', table, record: {...}, old_record }.
   const table = payload?.table;
   const record = payload?.record;
-  let kind: 'report' | 'feedback' | 'application' | 'decision' | null = null;
+  let kind: 'report' | 'feedback' | 'application' | 'decision' | 'code' | null = null;
   if (record && payload?.type === 'INSERT' && table === 'reports') kind = 'report';
   else if (record && payload?.type === 'INSERT' && table === 'feedback') kind = 'feedback';
+  else if (record && payload?.type === 'INSERT' && table === 'email_codes') kind = 'code';
   else if (
     record &&
     table === 'employer_applications' &&
@@ -244,13 +267,24 @@ export async function handle(req: Request, env: (k: string) => string | undefine
   }
   if (!kind) return json({ ignored: true });
 
+  // These two email whoever the row names, so only our own webhook (which knows the secret) may
+  // ask for them.
+  if (kind === 'decision' || kind === 'code') {
+    const secret = env('WEBHOOK_SECRET');
+    if (!secret) {
+      console.error('notify-report: set WEBHOOK_SECRET (and the x-webhook-secret header) first');
+      return json({ error: 'Not configured' }, 500);
+    }
+    if (req.headers.get('x-webhook-secret') !== secret) return json({ error: 'Not allowed' }, 401);
+  }
+
   const key = env('RESEND_API_KEY');
   const to = (env('REPORT_ALERT_TO') ?? '')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
   const from = env('REPORT_FROM');
-  if (!key || to.length === 0 || !from) {
+  if (!key || !from || (kind !== 'code' && to.length === 0)) {
     console.error('notify-report: RESEND_API_KEY, REPORT_ALERT_TO and REPORT_FROM must be set');
     return json({ error: 'Not configured' }, 500);
   }
@@ -265,6 +299,10 @@ export async function handle(req: Request, env: (k: string) => string | undefine
     if (!record.email) return json({ ignored: true, reason: 'no email on the application' });
     recipients = [String(record.email)];
     mail = { ...buildDecisionEmail(record, appUrl), replyTo: to[0] };
+  } else if (kind === 'code') {
+    if (!record.email) return json({ ignored: true, reason: 'no email on the code' });
+    recipients = [String(record.email)];
+    mail = { ...buildCodeEmail(record, appUrl), replyTo: null };
   } else mail = { ...buildEmail(record, appUrl), replyTo: null };
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',

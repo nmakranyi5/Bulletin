@@ -1,3 +1,4 @@
+import { fetchEmailVerified } from '../../../lib/email-verification';
 import { Session } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { Alert, LayoutAnimation } from 'react-native';
@@ -84,11 +85,17 @@ export function useDiscover(
   // Attaches each person's response rating so the card can show it.
   const withRatings = async (cards: any[]) => {
     const ids = cards.map((c) => c.id);
-    const [ratings, verifications] = await Promise.all([
+    const [ratings, verifications, emailVerified] = await Promise.all([
       fetchRatings(ids),
       fetchVerifications(ids),
+      fetchEmailVerified(ids),
     ]);
-    return cards.map((c) => ({ ...c, rating: ratings[c.id], verifications: verifications[c.id] }));
+    return cards.map((c) => ({
+      ...c,
+      rating: ratings[c.id],
+      verifications: verifications[c.id],
+      email_verified_at: emailVerified[c.id] ?? null,
+    }));
   };
 
   const fetchDiscoverCards = async () => {
