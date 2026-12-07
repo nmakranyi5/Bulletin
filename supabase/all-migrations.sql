@@ -3756,3 +3756,14 @@ revoke all on function public.list_employer_applications() from public, anon;
 revoke all on function public.decide_employer_application(uuid, text, text) from public, anon;
 grant execute on function public.list_employer_applications() to authenticated;
 grant execute on function public.decide_employer_application(uuid, text, text) to authenticated;
+
+-- ===== 20261214000000_safety_grants.sql =====
+-- Newer Supabase projects don't give the app access to new tables automatically. Be explicit
+-- (row level security still limits who sees which rows):
+--   * blocks: you can read the people you blocked (Settings > Blocked people). Changes go through
+--     block_user() / unblock_user().
+--   * reports: reviewers read and update them (the policies check is_reviewer()).
+grant select on public.blocks to authenticated;
+grant select, update on public.reports to authenticated;
+revoke all on public.blocks from anon;
+revoke all on public.reports from anon;
