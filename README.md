@@ -238,3 +238,15 @@ phone" badge job seekers can get.
 
 **Seeded or test employers:** employers you insert yourself in SQL start as `pending` and can't post
 through the app. Set `employer_status = 'approved'` for them.
+
+## Changing your email
+
+Profile > Settings > **Change email address** asks for the account password (so a borrowed phone
+can't swap the email), then asks Supabase for the change. What happens next depends on
+Authentication > Sign In / Providers > Email:
+
+- **Confirm email off** (how this project runs): the new address works straight away.
+- **Confirm email on**: Supabase sends a link to the new address and the old one keeps working until
+  it is tapped. With "Secure email change" on it also asks the old inbox to confirm. The app tells
+  the person to check their inbox, and the links come back to the site (add the site URL under
+  Authentication > URL Configuration > Redirect URLs).
