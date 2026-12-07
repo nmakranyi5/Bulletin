@@ -13,11 +13,14 @@ export function GuestWall({
   onCreate,
   onLogIn,
   onClose,
+  approval = false,
 }: {
   reason: WallReason | null;
   onCreate: () => void;
   onLogIn: () => void;
   onClose: () => void;
+  // An employer waiting for approval rather than a guest.
+  approval?: boolean;
 }) {
   const t = useT();
   const shared = useSharedStyles();
@@ -27,19 +30,25 @@ export function GuestWall({
     <Modal visible={!!reason} transparent animationType="fade" onRequestClose={onClose}>
       <View style={local.overlay}>
         <View style={local.card}>
-          <Text style={local.title}>{t(`wall.${reason ?? 'like'}`)}</Text>
-          <Text style={local.body}>{t('wall.body')}</Text>
+          <Text style={local.title}>
+            {approval ? t('emp.wall.title') : t(`wall.${reason ?? 'like'}`)}
+          </Text>
+          <Text style={local.body}>{approval ? t('emp.wall.body') : t('wall.body')}</Text>
 
           <Pressable style={shared.authButton} onPress={onCreate} accessibilityRole="button">
-            <Text style={shared.authButtonText}>{t('guest.createFree')}</Text>
+            <Text style={shared.authButtonText}>
+              {approval ? t('emp.wall.button') : t('guest.createFree')}
+            </Text>
           </Pressable>
 
-          <Pressable style={local.link} onPress={onLogIn} accessibilityRole="button">
-            <Text style={local.linkText}>{t('wall.login')}</Text>
-          </Pressable>
+          {!approval && (
+            <Pressable style={local.link} onPress={onLogIn} accessibilityRole="button">
+              <Text style={local.linkText}>{t('wall.login')}</Text>
+            </Pressable>
+          )}
 
           <Pressable style={local.laterLink} onPress={onClose} accessibilityRole="button">
-            <Text style={local.laterText}>{t('wall.later')}</Text>
+            <Text style={local.laterText}>{approval ? t('emp.wall.later') : t('wall.later')}</Text>
           </Pressable>
         </View>
       </View>

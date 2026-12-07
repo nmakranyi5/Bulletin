@@ -1,7 +1,8 @@
 import { Session } from '@supabase/supabase-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useMemo, useState } from 'react';
-import { LayoutAnimation, Modal, StyleSheet, View } from 'react-native';
+import { ArrowLeft } from 'lucide-react-native';
+import { LayoutAnimation, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -31,6 +32,8 @@ export function GuestApp({
   session,
   onCreateAccount,
   onLogIn,
+  approval = false,
+  onBack,
 }: {
   role: GuestRole;
   // The guest's anonymous session (null if it couldn't be started: then only the practice
@@ -38,8 +41,14 @@ export function GuestApp({
   session: Session | null;
   onCreateAccount: () => void;
   onLogIn: () => void;
+  // An employer waiting to be approved is looking around: same blurred deck, no tutorial, and
+  // "create an account" becomes "see my application".
+  approval?: boolean;
+  // Back to the welcome screen (guests only).
+  onBack?: () => void;
 }) {
   const t = useT();
+  const c = useTheme().colors;
   const local = useLocalStyles();
   const desktop = useIsDesktop();
   const viewerIsRecruiter = role === 'recruiter';
@@ -59,7 +68,7 @@ export function GuestApp({
       .catch(() => null)
       .then((value) => {
         if (!alive) return;
-        const done = value === 'done';
+        const done = approval || value === 'done';
         setTutorialOn(!done);
         setDemoLeft(done ? [] : demoDeck(role));
       });
@@ -214,6 +223,18 @@ export function GuestApp({
     <GestureHandlerRootView style={[local.root, desktop && local.rootRow]}>
       {desktop && tabs('side')}
       <SafeAreaView style={[local.container, desktop && local.containerDesktop]} edges={['top']}>
+        {(approval || onBack) && (
+          <Pressable
+            style={local.approvalBar}
+            onPress={approval ? onCreateAccount : onBack}
+            accessibilityRole="button"
+          >
+            <ArrowLeft size={18} color={c.text} strokeWidth={2.4} />
+            <Text style={local.approvalText}>
+              {approval ? t('emp.wall.button') : t('guest.home')}
+            </Text>
+          </Pressable>
+        )}
         <DiscoverScreen
           cards={cards}
           topCard={topCard}
@@ -230,7 +251,7 @@ export function GuestApp({
           isRecruiter={viewerIsRecruiter}
           me={guestProfile ?? { epa_608_types: ['I', 'II', 'III'], trade_start_year: 2015 }}
           loading={demoLeft === null || (!topCard && deckLoading)}
-          guest={{ onCreateAccount, onReplayTutorial: replay }}
+          guest={{ onCreateAccount, onReplayTutorial: replay, approval }}
           overlay={inlineHint}
         />
       </SafeAreaView>
@@ -255,6 +276,7 @@ export function GuestApp({
           onLogIn();
         }}
         onClose={() => setWall(null)}
+        approval={approval}
       />
     </GestureHandlerRootView>
   );
@@ -272,6 +294,14 @@ function useLocalStyles() {
         containerDesktop: { maxWidth: 900, marginHorizontal: 'auto' },
         popupOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center' },
         popup: { width: '100%', maxWidth: 480, alignSelf: 'center' },
+        approvalBar: {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 8,
+          paddingHorizontal: 20,
+          paddingVertical: 12,
+        },
+        approvalText: { fontSize: 15, fontWeight: '700', color: c.text },
       }),
     [c]
   );

@@ -49,6 +49,7 @@ export const guest = defineMessages(
     'guest.emptySeeker': 'Create a free account to see more jobs and connect with employers.',
     'guest.emptyRecruiter': 'Create a free account to see more tradespeople and connect with them.',
     'guest.createFree': 'Create free account',
+    'guest.home': 'Back to home',
     'guest.lockedTitle': 'Create a free account to unlock',
     'guest.lockedBody': 'Full profiles are only shown to members.',
     'wall.unlock': 'Create a free account to unlock full profiles.',
@@ -122,6 +123,7 @@ export const guest = defineMessages(
     'guest.emptyRecruiter':
       'Crea una cuenta gratis para ver más trabajadores de oficios y conectar con ellos.',
     'guest.createFree': 'Crear cuenta gratis',
+    'guest.home': 'Volver al inicio',
     'guest.lockedTitle': 'Crea una cuenta gratis para desbloquear',
     'guest.lockedBody': 'Los perfiles completos solo se muestran a los miembros.',
     'wall.unlock': 'Crea una cuenta gratis para desbloquear los perfiles completos.',

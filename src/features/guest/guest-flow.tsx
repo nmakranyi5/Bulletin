@@ -62,6 +62,7 @@ export function GuestFlow({
         session={session}
         onCreateAccount={() => openAuth('signup', 'guest')}
         onLogIn={() => openAuth('login', 'guest')}
+        onBack={() => setScreen('welcome')}
       />
     );
   }

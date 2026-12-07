@@ -6,6 +6,7 @@ import { Alert } from 'react-native';
 import { handleAuthUrl } from '../../../lib/auth-links';
 import { supabase } from '../../../lib/supabase';
 import { t } from '../../../lib/i18n';
+import { EmployerStatus, isEmployerStatus } from '../../../lib/employer';
 
 // Whether an access token still says "anonymous" (read from its payload; no verification needed,
 // the server checks it anyway).
@@ -31,6 +32,12 @@ export function useAuthSession() {
     userId: string;
     value: boolean;
   } | null>(null);
+  // For employer accounts: where their approval stands (null for everyone else). Keyed by user
+  // for the same reason as above.
+  const [employerState, setEmployerState] = useState<{
+    userId: string;
+    status: EmployerStatus | null;
+  } | null>(null);
   // Bumped to run the profile check again (the loading screen's "Try again").
   const [attempt, setAttempt] = useState(0);
   const userId = session?.user.id ?? null;
@@ -39,6 +46,14 @@ export function useAuthSession() {
     onboardedState && onboardedState.userId === userId ? onboardedState.value : null;
   const setOnboarded = (value: boolean) => {
     if (userId) setOnboardedState({ userId, value });
+  };
+  const employerStatus =
+    employerState && employerState.userId === userId ? employerState.status : null;
+  const setEmployerStatus = (status: EmployerStatus) => {
+    if (!userId) return;
+    setEmployerState((prev) =>
+      prev && prev.userId === userId && prev.status === status ? prev : { userId, status }
+    );
   };
 
   useEffect(() => {
@@ -92,11 +107,20 @@ export function useAuthSession() {
         if (refreshed.session && tokenSaysGuest(refreshed.session.access_token)) return;
       }
 
-      const { data: existing, error: lookupError } = await supabase
+      let { data: existing, error: lookupError } = (await supabase
         .from('profiles')
-        .select('onboarded')
+        .select('onboarded, is_recruiter, employer_status')
         .eq('id', uid)
-        .maybeSingle();
+        .maybeSingle()) as { data: any; error: { code?: string } | null };
+      // Before the approval migration has been run there is no employer_status: everyone is
+      // treated as approved.
+      if (lookupError?.code === '42703') {
+        ({ data: existing, error: lookupError } = (await supabase
+          .from('profiles')
+          .select('onboarded, is_recruiter')
+          .eq('id', uid)
+          .maybeSingle()) as { data: any; error: { code?: string } | null });
+      }
       if (cancelled) return;
       // Couldn't reach the server: don't guess (a missing row would look like a new account).
       // The loading screen offers to try again.
@@ -113,8 +137,20 @@ export function useAuthSession() {
           Alert.alert(t('auth.profileSetup'), error.message);
         }
         setOnboardedState({ userId: uid, value: false });
+        setEmployerState({
+          userId: uid,
+          status: session.user.user_metadata?.role === 'recruiter' ? 'pending' : null,
+        });
       } else {
         setOnboardedState({ userId: uid, value: existing.onboarded ?? false });
+        setEmployerState({
+          userId: uid,
+          status: !existing.is_recruiter
+            ? null
+            : isEmployerStatus(existing.employer_status)
+              ? existing.employer_status
+              : 'approved',
+        });
       }
     };
 
@@ -127,5 +163,15 @@ export function useAuthSession() {
 
   const retry = () => setAttempt((n) => n + 1);
 
-  return { session, authLoading, recovering, setRecovering, onboarded, setOnboarded, retry };
+  return {
+    session,
+    authLoading,
+    recovering,
+    setRecovering,
+    onboarded,
+    setOnboarded,
+    employerStatus,
+    setEmployerStatus,
+    retry,
+  };
 }

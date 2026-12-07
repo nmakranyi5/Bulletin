@@ -4,6 +4,7 @@ import { chatlib } from './chatlib';
 import { closedate } from './closedate';
 import { common } from './common';
 import { discover } from './discover';
+import { employer } from './employer';
 import { interests } from './interests';
 import { feedback } from './feedback';
 import { fields } from './fields';
@@ -43,6 +44,7 @@ export const en = {
   ...trades.en,
   ...safety.en,
   ...feedback.en,
+  ...employer.en,
   ...verification.en,
 };
 export const es: Record<keyof typeof en, string> = {
@@ -67,5 +69,6 @@ export const es: Record<keyof typeof en, string> = {
   ...trades.es,
   ...safety.es,
   ...feedback.es,
+  ...employer.es,
   ...verification.es,
 };
