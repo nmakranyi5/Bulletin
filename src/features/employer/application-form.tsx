@@ -18,6 +18,7 @@ import {
   parseExpiry,
 } from '../../../lib/employer';
 import { useT } from '../../../lib/i18n';
+import { PHONE_VERIFICATION } from '../../../lib/features';
 import { LEGAL_UPDATED } from '../../../lib/legal-content';
 import { supabase } from '../../../lib/supabase';
 import { PROFESSIONS, Profession, professionLabel } from '../../../lib/trades';
@@ -277,20 +278,22 @@ export function ApplicationForm({
             maxLength={120}
           />
 
-          <EmployerPhone
-            verifiedPhone={verifiedPhone}
-            initialPhone={app?.phone ?? ''}
-            beforeSend={(e164) =>
-              // Saves the number, who they are, and that they agreed to account texts.
-              save('account', {
-                phone: e164,
-                name: name.trim(),
-                company_name: company.trim(),
-                ...(!app?.sms_consent_at && { sms_consent: true, terms_version: LEGAL_UPDATED }),
-              })
-            }
-            onVerified={reload}
-          />
+          {PHONE_VERIFICATION && (
+            <EmployerPhone
+              verifiedPhone={verifiedPhone}
+              initialPhone={app?.phone ?? ''}
+              beforeSend={(e164) =>
+                // Saves the number, who they are, and that they agreed to account texts.
+                save('account', {
+                  phone: e164,
+                  name: name.trim(),
+                  company_name: company.trim(),
+                  ...(!app?.sms_consent_at && { sms_consent: true, terms_version: LEGAL_UPDATED }),
+                })
+              }
+              onVerified={reload}
+            />
+          )}
 
           <Pressable
             style={local.agreeRow}
