@@ -1,5 +1,5 @@
 import { Session } from '@supabase/supabase-js';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { checklist, EmployerStatus, firstOpenStep } from '../../../lib/employer';
 import { supabase } from '../../../lib/supabase';
@@ -7,6 +7,7 @@ import { LoadingScreen } from '../../components/loading-screen';
 import { GuestApp } from '../guest/guest-app';
 import { ApplicationForm } from './application-form';
 import { LoadError } from './load-error';
+import { markWaitingForApproval } from './employer-welcome';
 import { PendingScreen } from './pending-screen';
 import { useEmployerApplication } from './use-employer-application';
 
@@ -24,6 +25,10 @@ export function EmployerFlow({
     session,
     onStatus
   );
+  // Remember on this device that they were waiting, so the welcome shows once they're approved.
+  useEffect(() => {
+    markWaitingForApproval(session.user.id);
+  }, [session.user.id]);
   const [view, setView] = useState<'main' | 'edit' | 'look'>('main');
   // Where the first-time screens start: the first one that isn't finished (kept, so the screen
   // doesn't jump around as each one is saved).

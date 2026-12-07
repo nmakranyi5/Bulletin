@@ -12,6 +12,7 @@ import {
   CredentialCongratsModal,
   useCredentialCongrats,
 } from '../features/profile/credential-congrats';
+import { EmployerWelcomeModal, useEmployerWelcome } from '../features/employer/employer-welcome';
 import { VerifyEmailModal } from '../features/profile/verify-email-modal';
 import { closeReasonsFor } from '../../lib/close-reasons';
 import { reasonsFor } from '../../lib/decline-reasons';
@@ -213,6 +214,13 @@ function MainApp({ session }: { session: Session }) {
       onClose={credentialCongrats.dismiss}
     />
   );
+
+  // A newly approved employer is told they can post jobs, with a quick walk-through.
+  const employerWelcome = useEmployerWelcome({
+    userId: session.user.id,
+    isRecruiter: !!myProfile?.is_recruiter,
+    blocked: tutorial.stage !== 'idle' || verifying || managingPositions,
+  });
 
   // Tells you (once) when someone declines an interest you sent, and why.
   useDeclineNotices({
@@ -500,6 +508,15 @@ function MainApp({ session }: { session: Session }) {
           unreadMessagesCount={matches.unreadTotal}
         />
       )}
+
+      <EmployerWelcomeModal
+        visible={employerWelcome.visible}
+        onClose={employerWelcome.dismiss}
+        onPostJob={() => {
+          matches.setSelectedMatch(null);
+          setManagingPositions(true);
+        }}
+      />
 
       {credentialModal}
 

@@ -1,7 +1,8 @@
 // Emails you when someone sends a report, app feedback, or an employer application, and emails
 // an employer when you decide their application. Deploy it as an Edge Function named
 // `notify-report`, then point a Database Webhook at it for each table: `reports` and `feedback`
-// (Insert only), `employer_applications` (Insert and Update) and `email_codes` (Insert only).
+// (Insert only), `employer_applications` (Insert and Update), `email_codes` (Insert only) and
+// `verification_requests` (Insert only: someone sent a license/certification to be checked).
 // See "Report email alerts", "Employer approval" and "Email verification" in the README.
 //
 // Secrets to set (Edge Functions > Secrets, or `supabase secrets set`):
@@ -70,6 +71,31 @@ type ApplicationRow = {
   decision?: string | null;
   decided_at?: string | null;
   review_note?: string | null;
+};
+
+type VerificationRow = {
+  user_id?: string | null;
+  kind?: string | null;
+  license_number?: string | null;
+  license_state?: string | null;
+  evidence_paths?: string[] | null;
+  note?: string | null;
+};
+
+// Who sent it (the request row only has an id). Filled in from their profile when we can.
+type Submitter = {
+  name?: string | null;
+  username?: string | null;
+  is_recruiter?: boolean | null;
+  company_name?: string | null;
+} | null;
+
+const VERIFICATION_KINDS: Record<string, string> = {
+  epa_608: 'EPA 608 certification',
+  electrician_license: 'Electrician license',
+  plumbing_license: 'Plumbing license',
+  contractor_license: 'Contractor license',
+  insurance: 'Insurance certificate',
 };
 
 const TRADE_NAMES: Record<string, string> = {
@@ -215,9 +241,50 @@ export function buildDecisionEmail(row: ApplicationRow, appUrl = 'https://bullet
   return { subject, text, html };
 }
 
+// To you: someone sent a certification, license or insurance certificate to be checked.
+export function buildVerificationEmail(
+  row: VerificationRow,
+  who: Submitter,
+  appUrl = 'https://bulletinjobs.co'
+) {
+  const what = VERIFICATION_KINDS[row.kind ?? ''] ?? 'A verification';
+  const name = oneLine(who?.company_name || who?.name || 'Someone');
+  const username = who?.username ? ` (@${oneLine(who.username)})` : '';
+  const role = who ? (who.is_recruiter ? 'employer' : 'job seeker') : null;
+  const files = (row.evidence_paths ?? []).length;
+  const details: [string, string][] = [];
+  if (row.license_number) {
+    details.push([
+      'License',
+      `${oneLine(row.license_state || '')} ${oneLine(row.license_number)}`.trim(),
+    ]);
+  }
+  details.push(['Files attached', files ? String(files) : 'none']);
+  const note = (row.note ?? '').trim();
+  if (note) details.push(['Their note', oneLine(note)]);
+
+  const subject = `Verification to review: ${what} (${name})`;
+  const text = [
+    `${name}${username}${role ? `, ${role},` : ''} sent in ${what.toLowerCase()} to be checked.`,
+    '',
+    ...details.map(([k, v]) => `${k}: ${v}`),
+    '',
+    `Review it in the app: Profile > Review verifications (${appUrl}).`,
+  ].join('\n');
+  const html =
+    `<p><strong>${escapeHtml(name)}${escapeHtml(username)}</strong>${role ? `, ${role},` : ''} sent in <strong>${escapeHtml(what.toLowerCase())}</strong> to be checked.</p><ul>` +
+    details
+      .map(([k, v]) => `<li>${escapeHtml(k)}: <strong>${escapeHtml(v)}</strong></li>`)
+      .join('') +
+    `</ul><p>Review it in the app: Profile &gt; Review verifications (<a href="${escapeHtml(appUrl)}">${escapeHtml(appUrl)}</a>).</p>`;
+  return { subject, text, html };
+}
+
 // To the person verifying their address: the code to type into the app.
 export function buildCodeEmail(row: { code?: string | null }, appUrl = 'https://bulletinjobs.co') {
-  const code = String(row.code ?? '').replace(/\D/g, '').slice(0, 6);
+  const code = String(row.code ?? '')
+    .replace(/\D/g, '')
+    .slice(0, 6);
   const subject = `${code} is your bulletin. code`;
   const text = [
     `Your bulletin. verification code is ${code}.`,
@@ -236,6 +303,28 @@ export function buildCodeEmail(row: { code?: string | null }, appUrl = 'https://
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
+// Looks the sender up (Supabase gives every Edge Function these two values). If anything goes
+// wrong the email is still sent, just without their name.
+async function lookupSubmitter(
+  userId: unknown,
+  env: (k: string) => string | undefined
+): Promise<Submitter> {
+  const base = env('SUPABASE_URL');
+  const key = env('SUPABASE_SERVICE_ROLE_KEY');
+  if (!base || !key || typeof userId !== 'string' || !/^[0-9a-f-]{36}$/i.test(userId)) return null;
+  try {
+    const res = await fetch(
+      `${base}/rest/v1/profiles?select=name,username,is_recruiter,company_name&id=eq.${userId}&limit=1`,
+      { headers: { apikey: key, authorization: `Bearer ${key}` } }
+    );
+    if (!res.ok) return null;
+    const rows = (await res.json()) as Submitter[];
+    return rows[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function handle(req: Request, env: (k: string) => string | undefined) {
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
 
@@ -249,11 +338,14 @@ export async function handle(req: Request, env: (k: string) => string | undefine
   // A Database Webhook sends { type: 'INSERT' | 'UPDATE', table, record: {...}, old_record }.
   const table = payload?.table;
   const record = payload?.record;
-  let kind: 'report' | 'feedback' | 'application' | 'decision' | 'code' | null = null;
+  let kind: 'report' | 'feedback' | 'application' | 'decision' | 'code' | 'verification' | null =
+    null;
   if (record && payload?.type === 'INSERT' && table === 'reports') kind = 'report';
   else if (record && payload?.type === 'INSERT' && table === 'feedback') kind = 'feedback';
   else if (record && payload?.type === 'INSERT' && table === 'email_codes') kind = 'code';
-  else if (
+  else if (record && payload?.type === 'INSERT' && table === 'verification_requests') {
+    kind = 'verification';
+  } else if (
     record &&
     table === 'employer_applications' &&
     (payload?.type === 'INSERT' || payload?.type === 'UPDATE')
@@ -303,6 +395,11 @@ export async function handle(req: Request, env: (k: string) => string | undefine
     if (!record.email) return json({ ignored: true, reason: 'no email on the code' });
     recipients = [String(record.email)];
     mail = { ...buildCodeEmail(record, appUrl), replyTo: null };
+  } else if (kind === 'verification') {
+    mail = {
+      ...buildVerificationEmail(record, await lookupSubmitter(record.user_id, env), appUrl),
+      replyTo: null,
+    };
   } else mail = { ...buildEmail(record, appUrl), replyTo: null };
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
