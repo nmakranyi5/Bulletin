@@ -19,6 +19,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Job-wide so the "upload source maps" step's `if` can see it (a step can't read its own env).
+    env:
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -57,7 +60,6 @@ jobs:
           # where to send errors, so it is not a secret.
           EXPO_PUBLIC_SENTRY_DSN: https://0ec13c2fec311e07864fc9bbf2cb81eb@o4512562677809152.ingest.us.sentry.io/4512562714640384
           EXPO_PUBLIC_RELEASE: ${{ github.sha }}
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
       # Gives Sentry the source maps (only when the SENTRY_AUTH_TOKEN secret exists). A problem
       # here never blocks the deploy.
@@ -66,7 +68,6 @@ jobs:
         continue-on-error: true
         run: npx @sentry/expo-upload-sourcemaps dist
         env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: bulletin-gb
           SENTRY_PROJECT: bulletin
           SENTRY_URL: https://sentry.io/
