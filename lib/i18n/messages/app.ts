@@ -25,6 +25,27 @@ export const app = defineMessages(
     'install.iosTitle': 'Install bulletin.',
     'install.iosSteps':
       'In Safari, tap the Share button, then "Add to Home Screen". bulletin. will open full screen, like an app.',
+    'alerts.title': 'Email alerts',
+    'alerts.on': 'On',
+    'alerts.off': 'Off',
+    'alerts.hint':
+      'Emails when someone is interested in you, when you match, when you get a message, and when a reply is due soon. Message text is never put in an email.',
+    'alerts.needEmail':
+      'Verify your email to get alerts when someone is interested in you, when you match and when you get a message.',
+    'alerts.verify': 'Verify email',
+    'alerts.saveFailed': "We couldn't save that. Check your connection and try again.",
+    'unsub.title': 'Turn off email alerts?',
+    'unsub.body':
+      "You'll stop getting emails about new interests, matches and messages. You can turn them back on any time in Profile > Settings.",
+    'unsub.confirm': 'Turn off alerts',
+    'unsub.doneTitle': "You're unsubscribed",
+    'unsub.doneBody':
+      "We won't send alert emails to this account anymore. You can turn them back on any time in Profile > Settings.",
+    'unsub.badTitle': "That link doesn't work",
+    'unsub.invalid':
+      "This link isn't valid or is incomplete. Open bulletin. and turn alerts off in Profile > Settings.",
+    'unsub.error': "We couldn't reach the server. Check your connection and try again.",
+    'unsub.open': 'Open bulletin.',
     'status.offline': "You're offline. Some things won't load or send until you're back.",
     'status.updateAvailable': 'A new version of bulletin. is ready.',
     'status.refresh': 'Refresh',
@@ -61,6 +82,27 @@ export const app = defineMessages(
     'install.iosTitle': 'Instalar bulletin.',
     'install.iosSteps':
       'En Safari, toca el botón Compartir y luego "Agregar a pantalla de inicio". bulletin. se abrirá a pantalla completa, como una app.',
+    'alerts.title': 'Alertas por correo',
+    'alerts.on': 'Sí',
+    'alerts.off': 'No',
+    'alerts.hint':
+      'Correos cuando alguien se interesa en ti, cuando hay una coincidencia, cuando recibes un mensaje y cuando una respuesta vence pronto. El texto de los mensajes nunca va en un correo.',
+    'alerts.needEmail':
+      'Verifica tu correo para recibir alertas cuando alguien se interese en ti, cuando haya una coincidencia y cuando recibas un mensaje.',
+    'alerts.verify': 'Verificar correo',
+    'alerts.saveFailed': 'No pudimos guardar eso. Revisa tu conexión e inténtalo de nuevo.',
+    'unsub.title': '¿Desactivar las alertas por correo?',
+    'unsub.body':
+      'Dejarás de recibir correos sobre nuevos intereses, coincidencias y mensajes. Puedes volver a activarlos cuando quieras en Perfil > Ajustes.',
+    'unsub.confirm': 'Desactivar alertas',
+    'unsub.doneTitle': 'Te diste de baja',
+    'unsub.doneBody':
+      'Ya no enviaremos correos de alerta a esta cuenta. Puedes volver a activarlos cuando quieras en Perfil > Ajustes.',
+    'unsub.badTitle': 'Ese enlace no funciona',
+    'unsub.invalid':
+      'Este enlace no es válido o está incompleto. Abre bulletin. y desactiva las alertas en Perfil > Ajustes.',
+    'unsub.error': 'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.',
+    'unsub.open': 'Abrir bulletin.',
     'status.offline': 'Sin conexión. Algunas cosas no cargarán ni se enviarán hasta que vuelvas.',
     'status.updateAvailable': 'Hay una nueva versión de bulletin. lista.',
     'status.refresh': 'Actualizar',

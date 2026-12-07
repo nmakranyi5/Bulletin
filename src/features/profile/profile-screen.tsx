@@ -42,6 +42,7 @@ import { DeleteAccountModal } from './delete-account-modal';
 import { BlockedModal } from '../safety/blocked-modal';
 import { FeedbackModal } from '../feedback/feedback-modal';
 import { LANGUAGES, tv, useI18n, useT } from '../../../lib/i18n';
+import { setEmailAlerts } from '../../../lib/notifications';
 
 export function ProfileScreen({
   session,
@@ -85,6 +86,8 @@ export function ProfileScreen({
     is_reviewer: boolean;
     professions?: string[] | null;
   } | null>(null);
+  // Email alerts on/off. undefined = the database doesn't have the setting yet (section hidden).
+  const [emailAlerts, setEmailAlertsState] = useState<boolean | undefined>(undefined);
   const [pendingVerifications, setPendingReviews] = useState(0);
   const [pendingEmployers, setPendingEmployers] = useState(0);
   const pendingReviews = pendingVerifications + pendingEmployers;
@@ -119,6 +122,17 @@ export function ProfileScreen({
       Alert.alert(t('common.error'), error.message);
     } else if (data) {
       setProfile(data as any);
+      // Email alerts setting, asked separately so an older database without it still works.
+      supabase
+        .from('profiles')
+        .select('email_notifications')
+        .eq('id', session.user.id)
+        .maybeSingle()
+        .then(({ data: row, error: alertsError }) =>
+          setEmailAlertsState(
+            alertsError || !row ? undefined : (row as any).email_notifications !== false
+          )
+        );
       // Which trades they work in (decides which badges they can earn). Asked separately so an
       // older database without trades doesn't break the profile.
       supabase
@@ -345,6 +359,56 @@ export function ProfileScreen({
                 </Pressable>
               ))}
             </View>
+
+            {emailAlerts !== undefined && (
+              <>
+                <Text style={[shared.sectionLabel, { marginTop: 18 }]}>{t('alerts.title')}</Text>
+                {profile?.email_verified_at ? (
+                  <>
+                    <View style={[shared.subTabBar, local.settingsToggle]}>
+                      {([true, false] as const).map((on) => (
+                        <Pressable
+                          key={String(on)}
+                          style={[shared.subTabItem, emailAlerts === on && shared.subTabItemActive]}
+                          onPress={async () => {
+                            if (emailAlerts === on) return;
+                            setEmailAlertsState(on);
+                            const problem = await setEmailAlerts(session.user.id, on);
+                            if (problem) {
+                              setEmailAlertsState(!on);
+                              Alert.alert(t('common.error'), t('alerts.saveFailed'));
+                            }
+                          }}
+                          accessibilityRole="button"
+                        >
+                          <Text
+                            style={[
+                              shared.subTabText,
+                              emailAlerts === on && shared.subTabTextActive,
+                            ]}
+                          >
+                            {on ? t('alerts.on') : t('alerts.off')}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                    <Text style={[shared.chipHint, { marginTop: 8 }]}>{t('alerts.hint')}</Text>
+                  </>
+                ) : (
+                  <>
+                    <Text style={[shared.chipHint, { marginTop: 4 }]}>{t('alerts.needEmail')}</Text>
+                    <Pressable
+                      style={local.replayRow}
+                      onPress={onVerification}
+                      accessibilityRole="button"
+                    >
+                      <Text style={local.replayText}>{t('alerts.verify')}</Text>
+                      <ChevronRight size={18} color={c.muted} strokeWidth={2} />
+                    </Pressable>
+                  </>
+                )}
+              </>
+            )}
 
             {installMode && (
               <Pressable
