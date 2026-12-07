@@ -160,7 +160,12 @@ stays in Profile > Review reports). It is a small Edge Function plus a Database 
 6. Add a third hook for **employer applications**: table `employer_applications`, events **Insert
    and Update**, function `notify-report` (see "Employer approval" below). It emails you when an
    employer sends in an application and emails the employer when you decide it.
-7. Test it: send yourself a report from a second account, or run in the SQL editor
+7. Add a fourth hook for **verification requests**: table `verification_requests`, **Insert** only,
+   function `notify-report`. It emails you when a job seeker or employer sends in an EPA 608
+   card, license or insurance certificate to be checked (name, kind, license number, how many
+   files). Review it in the app under Profile > Review verifications. Approving or rejecting
+   sends nothing. It needs no secret header, because the email only goes to you.
+8. Test it: send yourself a report from a second account, or run in the SQL editor
    `insert into public.reports (reason, reported_name, reporter_name) values ('spam', 'Test', 'Me');`
    and delete the row afterwards.
 
