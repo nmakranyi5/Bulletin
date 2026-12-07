@@ -2,7 +2,7 @@
 // It only caches this site's own files. Data (Supabase), maps and other sites always go to the
 // network, so nothing private is ever stored here.
 
-const CACHE = 'bulletin-shell-v2';
+const CACHE = 'bulletin-shell-v3';
 
 // On install, save the page and the files it points at, so the app also opens offline right
 // after the first visit (the page that registered us loaded before we could cache anything).
@@ -43,6 +43,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // The app's "is there a new version?" check asks for a fresh copy of the page on purpose.
+  if (req.headers.get('x-update-check')) return;
 
   // Pages: always try the network first so a new deploy shows up, fall back to the last copy.
   if (req.mode === 'navigate') {

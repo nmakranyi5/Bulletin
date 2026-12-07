@@ -362,3 +362,14 @@ documents), and web addresses in the trail are cut down to the path (`lib/monito
 - **Quota.** The free plan has a monthly event limit. Tracing is sampled at 10% in production.
 - The privacy policy lists Sentry (and the Turnstile bot check) as service providers; have it
   reviewed along with the rest of the legal text.
+
+## "New version" prompt and offline note (web)
+
+An installed home-screen app can stay open for days, so it would keep running an old build after
+a deploy. Every 15 minutes (and when the person comes back to the app, or the connection returns)
+the web app checks whether the live site's main script (`entry-<hash>.js`) differs from the one
+running. If it does, a small bar says "A new version of bulletin. is ready" with **Refresh** and
+**Later** (`lib/app-update.ts`, `src/components/status-banners.tsx`). Nothing to set up: it works
+after the next deploy. While the device has no connection, a bar says so.
+
+If you ever change `public/sw.js`, bump `CACHE` in it so old saved files are cleared.
