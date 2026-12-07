@@ -6,7 +6,7 @@ import Animated from 'react-native-reanimated';
 import { useTheme } from '../../../lib/app-theme';
 import { CARD_MAX_WIDTH, MAX_INTERESTS } from '../../constants/app';
 import { RefreshableEmpty } from '../../components/refreshable-empty';
-import { useIsCompact } from '../../hooks/use-compact';
+import { CardHeightProvider, useIsCompact } from '../../hooks/use-compact';
 import { useRefreshControl } from '../../hooks/use-refresh-control';
 import { useSharedStyles } from '../../styles/shared';
 import { RecruiterCardContent } from './recruiter-card';
@@ -72,6 +72,9 @@ export function DiscoverScreen({
   const compact = useIsCompact();
   const refreshControl = useRefreshControl(onRefresh);
   const [infoOpen, setInfoOpen] = useState(false);
+  // How tall the deck really is on this screen (the cards are 96% of it).
+  const [deckHeight, setDeckHeight] = useState(0);
+  const cardHeight = Math.round(deckHeight * 0.96);
   const { width } = useWindowDimensions();
   const local = useLocalStyles(Math.min(width - 36, CARD_MAX_WIDTH), compact);
 
@@ -187,120 +190,125 @@ export function DiscoverScreen({
       </View>
 
       {/* Deck */}
-      <View style={local.deck}>
-        {topCard ? (
-          <>
-            {cards
-              .slice(0, 3)
-              .reverse()
-              .map((card, index, visibleCards) => {
-                const isTop = index === visibleCards.length - 1;
+      <View
+        style={local.deck}
+        onLayout={(e) => setDeckHeight(Math.round(e.nativeEvent.layout.height))}
+      >
+        <CardHeightProvider value={cardHeight}>
+          {topCard ? (
+            <>
+              {cards
+                .slice(0, 3)
+                .reverse()
+                .map((card, index, visibleCards) => {
+                  const isTop = index === visibleCards.length - 1;
 
-                /*
-                 * Background cards are real cards, but completely static.
-                 */
-                if (!isTop) {
-                  return (
-                    <Animated.View
-                      key={card.id}
-                      pointerEvents="none"
-                      style={[
-                        local.card,
-                        // The card right under the top one grows into place as that one leaves.
-                        index === visibleCards.length - 2 ? nextCardStyle : null,
-                      ]}
-                    >
-                      {guest && card.locked ? (
-                        <LockedCard onUnlock={guest.onCreateAccount} approval={guest.approval}>
-                          {content(card)}
-                        </LockedCard>
-                      ) : (
-                        content(card)
-                      )}
-                    </Animated.View>
-                  );
-                }
-
-                /*
-                 * Only the top card participates in gestures/animation.
-                 */
-                return (
-                  <GestureDetector key={card.id} gesture={gesture}>
-                    <Animated.View style={[local.card, cardStyle]}>
-                      {/* Pass badge */}
-                      <Animated.View style={[local.swipeBadge, local.passBadge, passStyle]}>
-                        <Text style={local.passText}>{t('discover.pass')}</Text>
-                      </Animated.View>
-
-                      {/* Interested badge */}
+                  /*
+                   * Background cards are real cards, but completely static.
+                   */
+                  if (!isTop) {
+                    return (
                       <Animated.View
-                        style={[local.swipeBadge, local.interestedBadge, interestedStyle]}
+                        key={card.id}
+                        pointerEvents="none"
+                        style={[
+                          local.card,
+                          // The card right under the top one grows into place as that one leaves.
+                          index === visibleCards.length - 2 ? nextCardStyle : null,
+                        ]}
                       >
-                        <Text style={local.interestedText}>{t('discover.interested')}</Text>
+                        {guest && card.locked ? (
+                          <LockedCard onUnlock={guest.onCreateAccount} approval={guest.approval}>
+                            {content(card)}
+                          </LockedCard>
+                        ) : (
+                          content(card)
+                        )}
                       </Animated.View>
+                    );
+                  }
 
-                      {guest && card.locked ? (
-                        <LockedCard onUnlock={guest.onCreateAccount} approval={guest.approval}>
-                          {content(card)}
-                        </LockedCard>
-                      ) : (
-                        content(card, true)
-                      )}
-                    </Animated.View>
-                  </GestureDetector>
-                );
-              })}
-          </>
-        ) : (
-          <RefreshableEmpty refreshControl={refreshControl}>
-            <View style={shared.emptyState}>
-              <Text style={shared.emptyTitle}>
-                {loading
-                  ? t('common.loading')
-                  : guest
-                    ? t('guest.emptyTitle')
-                    : t('discover.caughtUp')}
-              </Text>
+                  /*
+                   * Only the top card participates in gestures/animation.
+                   */
+                  return (
+                    <GestureDetector key={card.id} gesture={gesture}>
+                      <Animated.View style={[local.card, cardStyle]}>
+                        {/* Pass badge */}
+                        <Animated.View style={[local.swipeBadge, local.passBadge, passStyle]}>
+                          <Text style={local.passText}>{t('discover.pass')}</Text>
+                        </Animated.View>
 
-              {!loading && (
-                <Text style={shared.emptySubtitle}>
-                  {guest
-                    ? guest.approval
-                      ? t('emp.empty')
+                        {/* Interested badge */}
+                        <Animated.View
+                          style={[local.swipeBadge, local.interestedBadge, interestedStyle]}
+                        >
+                          <Text style={local.interestedText}>{t('discover.interested')}</Text>
+                        </Animated.View>
+
+                        {guest && card.locked ? (
+                          <LockedCard onUnlock={guest.onCreateAccount} approval={guest.approval}>
+                            {content(card)}
+                          </LockedCard>
+                        ) : (
+                          content(card, true)
+                        )}
+                      </Animated.View>
+                    </GestureDetector>
+                  );
+                })}
+            </>
+          ) : (
+            <RefreshableEmpty refreshControl={refreshControl}>
+              <View style={shared.emptyState}>
+                <Text style={shared.emptyTitle}>
+                  {loading
+                    ? t('common.loading')
+                    : guest
+                      ? t('guest.emptyTitle')
+                      : t('discover.caughtUp')}
+                </Text>
+
+                {!loading && (
+                  <Text style={shared.emptySubtitle}>
+                    {guest
+                      ? guest.approval
+                        ? t('emp.empty')
+                        : isRecruiter
+                          ? t('guest.emptyRecruiter')
+                          : t('guest.emptySeeker')
                       : isRecruiter
-                        ? t('guest.emptyRecruiter')
-                        : t('guest.emptySeeker')
-                    : isRecruiter
-                      ? t('discover.noCandidates')
-                      : t('discover.noPositions')}
-                </Text>
-              )}
+                        ? t('discover.noCandidates')
+                        : t('discover.noPositions')}
+                  </Text>
+                )}
 
-              <Pressable
-                style={shared.refreshButton}
-                onPress={guest && !loading ? guest.onCreateAccount : onRefresh}
-              >
-                <Text style={shared.refreshText}>
-                  {guest && !loading
-                    ? guest.approval
-                      ? t('emp.wall.button')
-                      : t('guest.createFree')
-                    : t('common.refresh')}
-                </Text>
-              </Pressable>
-
-              {guest && !guest.approval && !loading && (
                 <Pressable
-                  style={{ marginTop: 14 }}
-                  onPress={guest.onReplayTutorial}
-                  accessibilityRole="button"
+                  style={shared.refreshButton}
+                  onPress={guest && !loading ? guest.onCreateAccount : onRefresh}
                 >
-                  <Text style={shared.subtitle}>{t('guest.replayLong')}</Text>
+                  <Text style={shared.refreshText}>
+                    {guest && !loading
+                      ? guest.approval
+                        ? t('emp.wall.button')
+                        : t('guest.createFree')
+                      : t('common.refresh')}
+                  </Text>
                 </Pressable>
-              )}
-            </View>
-          </RefreshableEmpty>
-        )}
+
+                {guest && !guest.approval && !loading && (
+                  <Pressable
+                    style={{ marginTop: 14 }}
+                    onPress={guest.onReplayTutorial}
+                    accessibilityRole="button"
+                  >
+                    <Text style={shared.subtitle}>{t('guest.replayLong')}</Text>
+                  </Pressable>
+                )}
+              </View>
+            </RefreshableEmpty>
+          )}
+        </CardHeightProvider>
 
         {overlay ? (
           <View pointerEvents="box-none" style={local.overlay}>

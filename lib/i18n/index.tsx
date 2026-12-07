@@ -61,6 +61,21 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // A link like bulletinjobs.co/?lang=es (the Spanish flyer's QR code) opens in that language
+    // and remembers it; the person can still change it in Settings.
+    let fromLink: Language | null = null;
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      try {
+        const asked = new URLSearchParams(window.location.search).get('lang');
+        if (asked === 'en' || asked === 'es') fromLink = asked;
+      } catch {}
+    }
+    if (fromLink) {
+      setSettingState(fromLink);
+      apply(fromLink);
+      AsyncStorage.setItem(STORAGE_KEY, fromLink).catch(() => {});
+      return;
+    }
     AsyncStorage.getItem(STORAGE_KEY)
       .then((saved) => {
         const next: LanguageSetting = saved === 'en' || saved === 'es' ? saved : 'system';

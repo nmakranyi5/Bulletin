@@ -5,6 +5,7 @@ import {
   BriefcaseBusiness,
   ChevronRight,
   CircleHelp,
+  AtSign,
   Download,
   FileText,
   Flag,
@@ -36,6 +37,7 @@ import { contactSupport } from '../../../lib/support';
 import { usePwaInstall } from '../../hooks/use-pwa-install';
 import { useRefreshControl } from '../../hooks/use-refresh-control';
 import { useSharedStyles } from '../../styles/shared';
+import { ChangeEmailModal } from './change-email-modal';
 import { DeleteAccountModal } from './delete-account-modal';
 import { BlockedModal } from '../safety/blocked-modal';
 import { FeedbackModal } from '../feedback/feedback-modal';
@@ -91,6 +93,7 @@ export function ProfileScreen({
   const [loading, setLoading] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
+  const [showEmail, setShowEmail] = useState(false);
   const [showBlocked, setShowBlocked] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
   const { mode, setMode } = useTheme();
@@ -365,6 +368,17 @@ export function ProfileScreen({
               <Text style={local.replayText}>{t('feedback.row')}</Text>
             </Pressable>
 
+            {!!session.user.email && (
+              <Pressable
+                style={local.replayRow}
+                onPress={() => setShowEmail(true)}
+                accessibilityRole="button"
+              >
+                <AtSign size={18} color={c.textSecondary} strokeWidth={2.2} />
+                <Text style={local.replayText}>{t('email.row')}</Text>
+              </Pressable>
+            )}
+
             <Pressable
               style={local.replayRow}
               onPress={() => setShowBlocked(true)}
@@ -414,6 +428,12 @@ export function ProfileScreen({
       />
 
       <FeedbackModal visible={showFeedback} onClose={() => setShowFeedback(false)} />
+
+      <ChangeEmailModal
+        visible={showEmail}
+        currentEmail={session.user.email ?? ''}
+        onClose={() => setShowEmail(false)}
+      />
 
       <BlockedModal
         visible={showBlocked}

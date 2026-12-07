@@ -2,7 +2,7 @@ import { ChevronDown, ChevronUp, Flag, UserRound, X } from 'lucide-react-native'
 import { ReactNode, useMemo } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../lib/app-theme';
-import { useIsCompact } from '../../hooks/use-compact';
+import { useCardHeight, useIsCompact, VERY_TIGHT_CARD_HEIGHT } from '../../hooks/use-compact';
 import { useSharedStyles } from '../../styles/shared';
 import { useT } from '../../../lib/i18n';
 
@@ -39,6 +39,9 @@ export function ExpandableCard({
   const t = useT();
   const local = useLocalStyles();
   const compact = useIsCompact();
+  const cardHeight = useCardHeight();
+  // No room left for the "Tap for details" row on very short cards.
+  const showHint = !(cardHeight > 0 && cardHeight < VERY_TIGHT_CARD_HEIGHT);
 
   if (!expanded) {
     return (
@@ -83,10 +86,12 @@ export function ExpandableCard({
         <View style={[shared.content, compact && local.contentCompact]}>
           {brief}
 
-          <View style={local.hintRow}>
-            <Text style={local.hintText}>{t('discover.tapDetails')}</Text>
-            <ChevronDown size={16} color={c.muted} strokeWidth={2.4} />
-          </View>
+          {showHint && (
+            <View style={local.hintRow}>
+              <Text style={local.hintText}>{t('discover.tapDetails')}</Text>
+              <ChevronDown size={16} color={c.muted} strokeWidth={2.4} />
+            </View>
+          )}
         </View>
       </>
     );

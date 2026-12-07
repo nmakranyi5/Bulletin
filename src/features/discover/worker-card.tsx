@@ -8,6 +8,7 @@ import { RatingBadge } from '../../components/rating-badge';
 import { VerificationBadges } from '../../components/verification-badges';
 import { VerifiedBadge } from '../../components/verified-badge';
 import { Tag } from '../../components/tag';
+import { useCardHeight, VERY_TIGHT_CARD_HEIGHT } from '../../hooks/use-compact';
 import { useSharedStyles } from '../../styles/shared';
 import { ExpandableCard } from './expandable-card';
 import { tv, useT } from '../../../lib/i18n';
@@ -41,6 +42,7 @@ export function WorkerCardContent({
   const c = useTheme().colors;
   const shared = useSharedStyles();
   const t = useT();
+  const cardHeight = useCardHeight();
   const [resumeOpen, setResumeOpen] = useState(false);
 
   const lean = simple && !expanded && !modal;
@@ -144,6 +146,9 @@ export function WorkerCardContent({
     </View>
   ) : null;
 
+  // A short card only has room for a line or two of the person's note.
+  const noteLines = cardHeight > 0 && cardHeight < VERY_TIGHT_CARD_HEIGHT ? 1 : 3;
+
   const brief = (
     <>
       {basics}
@@ -159,7 +164,7 @@ export function WorkerCardContent({
       {location}
 
       {candidate.description && !lean ? (
-        <Text numberOfLines={3} style={shared.note}>
+        <Text numberOfLines={noteLines} style={shared.note}>
           {candidate.description}
         </Text>
       ) : null}
