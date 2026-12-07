@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import Head from 'expo-router/head';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
 import { ThemeProvider, useTheme } from '../../lib/app-theme';
@@ -15,6 +16,15 @@ startPwa();
 
 function ThemedStack() {
   const { mode, colors } = useTheme();
+
+  // Web: colour the page itself too (the strips around the app on a phone), so a theme picked in
+  // the app, not just the phone's setting, carries through.
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      document.documentElement.style.backgroundColor = colors.bg;
+      document.body.style.backgroundColor = colors.bg;
+    }
+  }, [colors.bg]);
 
   return (
     <>
