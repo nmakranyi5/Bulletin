@@ -285,3 +285,20 @@ alerts" above first):
 
 Nobody can read the codes from the app (the table has no grants); to look one up while testing:
 `select email, code, expires_at from public.email_codes;`.
+
+## Signing in with a username
+
+The log-in screen takes an **email or a username**. Emails go straight to Supabase. Usernames go
+through the `login-username` Edge Function, which finds the account privately, signs in with the
+password and hands back only the session. (A plain "look up the email for this username" call
+would let anyone collect people's emails from the public usernames, so the app never does that.)
+Capitals don't matter; if two usernames differ only by capitals the person is asked to use their
+email. Wrong username and wrong password give the same message.
+
+Setup: **Edge Functions > Deploy a new function > Via Editor**, name it `login-username`, and paste
+`supabase/functions/login-username/index.ts` (or `supabase functions deploy login-username`). It
+needs no secrets and "Verify JWT" stays on. Until it is deployed, typing a username shows "Signing
+in with a username isn't available right now. Use your email address instead." and email log-in
+keeps working. The function passes the visitor's address on to Supabase so its sign-in rate limits
+(Authentication > Rate Limits) still apply per person; if many people ever hit "Too many tries"
+together, raise that limit there.

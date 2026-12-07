@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { authRedirectUrl } from '../../../lib/auth-links';
 import { contactSupport, SUPPORT_EMAIL } from '../../../lib/support';
 import { useTheme } from '../../../lib/app-theme';
+import { looksLikeEmail, signInWithIdentifier } from '../../../lib/login';
 import { supabase } from '../../../lib/supabase';
 import { useSharedStyles } from '../../styles/shared';
 import { useT } from '../../../lib/i18n';
@@ -51,7 +52,30 @@ export function AuthScreen({
 
   const handleSubmit = async () => {
     if (!email.trim() || !password.trim()) {
-      Alert.alert(t('common.missingInfo'), t('auth.enterBoth'));
+      Alert.alert(
+        t('common.missingInfo'),
+        mode === 'signIn' ? t('auth.enterBothLogin') : t('auth.enterBoth')
+      );
+      return;
+    }
+
+    // Signing in accepts an email or a username.
+    if (mode === 'signIn') {
+      setLoading(true);
+      const problem = await signInWithIdentifier(email, password);
+      setLoading(false);
+      if (problem) {
+        Alert.alert(
+          t('common.error'),
+          problem === 'invalid'
+            ? t('auth.badLogin')
+            : problem === 'rateLimit'
+              ? t('auth.loginRateLimit')
+              : problem === 'unavailable'
+                ? t('auth.usernameUnavailable')
+                : problem.message
+        );
+      }
       return;
     }
 
@@ -76,7 +100,7 @@ export function AuthScreen({
                 ...redirect,
               },
             })
-          : await supabase.auth.signInWithPassword({ email: email.trim(), password });
+          : { data: null, error: null };
 
     setLoading(false);
 
@@ -99,7 +123,7 @@ export function AuthScreen({
   if (showForgot) {
     return (
       <ForgotPasswordScreen
-        initialEmail={email}
+        initialEmail={looksLikeEmail(email) ? email : ''}
         setRecovering={setRecovering}
         onBack={() => setShowForgot(false)}
       />
@@ -175,12 +199,15 @@ export function AuthScreen({
 
           <TextInput
             style={shared.authInput}
-            placeholder={t('auth.email')}
+            placeholder={mode === 'signIn' ? t('auth.emailOrUsername') : t('auth.email')}
             placeholderTextColor={c.muted}
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
-            keyboardType="email-address"
+            autoCorrect={false}
+            keyboardType={mode === 'signIn' ? 'default' : 'email-address'}
+            textContentType={mode === 'signIn' ? 'username' : 'emailAddress'}
+            autoComplete={mode === 'signIn' ? 'username' : 'email'}
           />
 
           <TextInput

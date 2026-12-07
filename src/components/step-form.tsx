@@ -1,5 +1,5 @@
 import { ArrowLeft, X } from 'lucide-react-native';
-import { ReactNode, useMemo } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -42,7 +42,13 @@ export function StepForm({
   loading?: boolean;
   renderStep: (key: string) => ReactNode;
   // What stops you moving on from a step, or null when it is fine to continue.
-  stepProblem: (key: string) => { title: string; message: string } | null;
+  // (May look something up first, e.g. whether a username is free.)
+  stepProblem: (
+    key: string
+  ) =>
+    | { title: string; message: string }
+    | null
+    | Promise<{ title: string; message: string } | null>;
   onSubmit: () => void;
   submitting: boolean;
   // Button text on the last step / when everything is shown together.
@@ -59,8 +65,12 @@ export function StepForm({
   const current = steps[index];
   const isLast = index >= steps.length - 1;
 
-  const next = () => {
-    const problem = stepProblem(current.key);
+  const [checking, setChecking] = useState(false);
+  const next = async () => {
+    if (checking) return;
+    setChecking(true);
+    const problem = await stepProblem(current.key);
+    setChecking(false);
     if (problem) {
       Alert.alert(problem.title, problem.message);
       return;
@@ -150,12 +160,18 @@ export function StepForm({
                 </Pressable>
               )}
               <Pressable
-                style={[local.nextButton, submitting && shared.authButtonDisabled]}
+                style={[local.nextButton, (submitting || checking) && shared.authButtonDisabled]}
                 onPress={wizard ? next : onSubmit}
-                disabled={submitting}
+                disabled={submitting || checking}
               >
                 <Text style={shared.authButtonText}>
-                  {submitting ? t('ui.saving') : !wizard ? saveLabel : isLast ? submitLabel : t('common.next')}
+                  {submitting
+                    ? t('ui.saving')
+                    : !wizard
+                      ? saveLabel
+                      : isLast
+                        ? submitLabel
+                        : t('common.next')}
                 </Text>
               </Pressable>
             </View>
