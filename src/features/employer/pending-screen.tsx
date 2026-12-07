@@ -41,11 +41,7 @@ export function PendingScreen({
   const [refreshing, setRefreshing] = useState(false);
 
   const status = profile.employer_status === 'approved' ? 'pending' : profile.employer_status;
-  const items = checklist(
-    app,
-    !!profile.phone_verified_at,
-    !!profile.name?.trim() && !!profile.company_name?.trim()
-  );
+  const items = checklist(app, !!profile.name?.trim() && !!profile.company_name?.trim());
   const insuranceDone = hasInsurance(app);
   const expired =
     app.insurance_paths.length > 0 &&
@@ -53,7 +49,12 @@ export function PendingScreen({
     !isFutureDate(app.insurance_expires);
 
   const detail = (key: 'account' | 'business' | 'insurance', done: boolean): string => {
-    if (key === 'account') return done ? t('emp.check.accountDone') : t('emp.check.missing');
+    if (key === 'account') {
+      if (!done) return t('emp.check.missing');
+      return profile.phone_verified_at
+        ? t('emp.check.accountDonePhone')
+        : t('emp.check.accountDone');
+    }
     if (key === 'business') {
       if (!done) return t('emp.check.missing');
       return app.no_license

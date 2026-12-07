@@ -116,7 +116,6 @@ export function hasInsurance(app: EmployerApplication | null, now: Date = new Da
 
 export function checklist(
   app: EmployerApplication | null,
-  phoneVerified: boolean,
   hasNameAndCompany: boolean,
   now: Date = new Date()
 ): ChecklistItem[] {
@@ -128,12 +127,8 @@ export function checklist(
   return [
     {
       key: 'account',
-      done:
-        !!app &&
-        !!app.terms_accepted_at &&
-        !!app.sms_consent_at &&
-        phoneVerified &&
-        hasNameAndCompany,
+      // (The mobile number and its text code are optional.)
+      done: !!app && !!app.terms_accepted_at && hasNameAndCompany,
     },
     { key: 'business', done: business },
     { key: 'insurance', done: hasInsurance(app, now) },

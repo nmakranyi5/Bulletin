@@ -173,15 +173,17 @@ up there. The logic is covered by a small test you can run with
 ## Employer approval
 
 New employer accounts apply, then wait for you. Run
-`supabase/migrations/20261210000000_employer_approval.sql` (it is also in `all-migrations.sql`).
+`supabase/migrations/20261210000000_employer_approval.sql` and then
+`20261211000000_employer_phone_optional.sql` (both are also in `all-migrations.sql`).
 Employers that already exist are approved by the migration (it only does that the first time it
 runs), so nobody who is using the app now is locked out.
 
 **What an employer goes through** (all saved after every screen, so they can leave and come back):
 
-1. *Create your account*: name, company, mobile number confirmed with a text code, the Terms and
-   Privacy Policy box (starts unticked) and a line agreeing to account texts. The email and
-   password they chose on the sign-up screen stay their log-in; the text code confirms the number.
+1. *Create your account*: name, company, the Terms and Privacy Policy box (starts unticked) and an
+   **optional** mobile number with a text code (a line there says asking for a code means agreeing
+   to account texts; a confirmed number earns the Phone verified badge). The email and password
+   they chose on the sign-up screen stay their log-in.
 2. *Business & license*: HVAC / plumbing / electrical (one or more), CSLB license number, zip code,
    optional website. "I don't have a license" swaps the number for a short description and sends
    the application to manual review.
@@ -218,9 +220,10 @@ private `verification-docs` bucket, in the employer's folder; open them from Sto
 dashboard (or the file paths shown in the review queue). The terms/texts agreements are logged in
 `employer_consents` with the policy date.
 
-**Text codes need an SMS provider.** In Supabase: Authentication > Sign In / Providers > Phone,
-turn it on and connect Twilio (or another provider). Without that, the "Text me a code" button
-shows an error and employers can't get past step 1. The same code flow is used for the "Verify
+**Text codes need an SMS provider** (only if you want people to confirm a number, since it is
+optional). In Supabase: Authentication > Sign In / Providers > Phone, turn it on and connect Twilio
+(or another provider). Without that, the "Text me a code" button shows an error, but employers can
+skip it and apply anyway. The same code flow is used for the "Verify
 phone" badge job seekers can get.
 
 **Seeded or test employers:** employers you insert yourself in SQL start as `pending` and can't post

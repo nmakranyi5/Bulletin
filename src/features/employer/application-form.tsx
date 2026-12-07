@@ -98,7 +98,6 @@ export function ApplicationForm({
     if (key === 'account') {
       if (!name.trim()) return { title: missing, message: t('emp.errName') };
       if (!company.trim()) return { title: missing, message: t('emp.errCompany') };
-      if (!verifiedPhone) return { title: missing, message: t('emp.errPhone') };
       if (!agreed) return { title: missing, message: t('emp.errTerms') };
     }
     if (key === 'business') {

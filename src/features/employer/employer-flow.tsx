@@ -47,11 +47,7 @@ export function EmployerFlow({
 
   if (!submitted || view === 'edit') {
     startAt.current ??= firstOpenStep(
-      checklist(
-        app,
-        !!profile.phone_verified_at,
-        !!profile.name?.trim() && !!profile.company_name?.trim()
-      )
+      checklist(app, !!profile.name?.trim() && !!profile.company_name?.trim())
     );
     const start = startAt.current;
     return (
