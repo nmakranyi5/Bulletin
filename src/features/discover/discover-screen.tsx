@@ -1,10 +1,10 @@
 import { Check, CircleHelp, Handshake, X } from 'lucide-react-native';
-import { ReactNode, useMemo } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ReactNode, useMemo, useState } from 'react';
+import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { useTheme } from '../../../lib/app-theme';
-import { CARD_MAX_WIDTH } from '../../constants/app';
+import { CARD_MAX_WIDTH, MAX_INTERESTS } from '../../constants/app';
 import { RefreshableEmpty } from '../../components/refreshable-empty';
 import { useIsCompact } from '../../hooks/use-compact';
 import { useRefreshControl } from '../../hooks/use-refresh-control';
@@ -71,6 +71,7 @@ export function DiscoverScreen({
   const t = useT();
   const compact = useIsCompact();
   const refreshControl = useRefreshControl(onRefresh);
+  const [infoOpen, setInfoOpen] = useState(false);
   const { width } = useWindowDimensions();
   const local = useLocalStyles(Math.min(width - 36, CARD_MAX_WIDTH), compact);
 
@@ -123,12 +124,46 @@ export function DiscoverScreen({
               <Text style={local.interestCounterText}>{t('guest.replay')}</Text>
             </Pressable>
           ) : (
-            <View style={local.interestCounter}>
+            <Pressable
+              style={local.interestCounter}
+              onPress={() => setInfoOpen((open) => !open)}
+              accessibilityRole="button"
+              accessibilityLabel={t('discover.infoLabel', { left: interestsRemaining })}
+            >
               <Handshake size={14} color={c.text} strokeWidth={2.4} />
               <Text style={local.interestCounterText}>{interestsRemaining}</Text>
-            </View>
+            </Pressable>
           )}
         </View>
+        {!guest && (
+          <Modal
+            visible={infoOpen}
+            transparent
+            animationType="fade"
+            onRequestClose={() => setInfoOpen(false)}
+          >
+            <Pressable style={local.infoOverlay} onPress={() => setInfoOpen(false)}>
+              {/* The inner Pressable swallows taps so only the dim area closes it. */}
+              <Pressable style={local.infoCard} onPress={() => {}}>
+                <View style={local.infoIcon}>
+                  <Handshake size={22} color={c.text} strokeWidth={2.2} />
+                </View>
+                <Text style={local.infoTitle}>{t('discover.infoTitle')}</Text>
+                <Text style={local.infoBody}>{t('discover.infoBody')}</Text>
+                <Text style={local.infoBody}>
+                  {t('discover.infoSlots', { left: interestsRemaining, max: MAX_INTERESTS })}
+                </Text>
+                <Pressable
+                  style={local.infoButton}
+                  onPress={() => setInfoOpen(false)}
+                  accessibilityRole="button"
+                >
+                  <Text style={local.infoButtonText}>{t('discover.infoClose')}</Text>
+                </Pressable>
+              </Pressable>
+            </Pressable>
+          </Modal>
+        )}
         {!guest && onProfessionFilter && (
           <View style={local.filterRow} accessibilityRole="tablist">
             {[null, ...PROFESSIONS].map((p) => {
@@ -462,6 +497,45 @@ function useLocalStyles(cardWidth: number, compact: boolean) {
           backgroundColor: c.surfaceAlt,
           marginTop: 2,
         },
+
+        infoOverlay: {
+          flex: 1,
+          backgroundColor: 'rgba(0,0,0,0.5)',
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: 20,
+        },
+        infoCard: {
+          width: '100%',
+          maxWidth: 380,
+          padding: 22,
+          borderRadius: 24,
+          backgroundColor: c.surface,
+          borderWidth: 1,
+          borderColor: c.border,
+          alignItems: 'center',
+          gap: 8,
+        },
+        infoIcon: {
+          width: 48,
+          height: 48,
+          borderRadius: 24,
+          backgroundColor: c.surfaceAlt,
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginBottom: 4,
+        },
+        infoTitle: { fontSize: 20, fontWeight: '800', letterSpacing: -0.4, color: c.text },
+        infoBody: { fontSize: 15, lineHeight: 22, color: c.textSecondary, textAlign: 'center' },
+        infoButton: {
+          alignSelf: 'stretch',
+          marginTop: 10,
+          paddingVertical: 14,
+          borderRadius: 16,
+          backgroundColor: c.accent,
+          alignItems: 'center',
+        },
+        infoButtonText: { fontSize: 16, fontWeight: '800', color: c.onAccent },
 
         interestCounterText: {
           fontSize: 20,
