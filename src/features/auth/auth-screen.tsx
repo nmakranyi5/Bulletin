@@ -19,6 +19,7 @@ import { looksLikeEmail, signInWithIdentifier } from '../../../lib/login';
 import { supabase } from '../../../lib/supabase';
 import { useSharedStyles } from '../../styles/shared';
 import { useT } from '../../../lib/i18n';
+import { PasswordInput } from '../../components/password-input';
 import { LanguageToggle } from '../../components/language-toggle';
 import { LegalAgree } from '../legal/legal-links';
 import { ForgotPasswordScreen } from './forgot-password-screen';
@@ -210,13 +211,13 @@ export function AuthScreen({
             autoComplete={mode === 'signIn' ? 'username' : 'email'}
           />
 
-          <TextInput
-            style={shared.authInput}
+          <PasswordInput
             placeholder={t('auth.password')}
-            placeholderTextColor={c.muted}
             value={password}
             onChangeText={setPassword}
-            secureTextEntry
+            textContentType={mode === 'signIn' ? 'password' : 'newPassword'}
+            autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
+            onSubmitEditing={handleSubmit}
           />
 
           <Pressable

@@ -16,6 +16,8 @@ export const auth = defineMessages(
     'auth.usernameUnavailable':
       "Signing in with a username isn't available right now. Use your email address instead.",
     'auth.password': 'Password',
+    'auth.showPassword': 'Show password',
+    'auth.hidePassword': 'Hide password',
     'auth.forgot': 'Forgot password?',
     'auth.enterBoth': 'Please enter both email and password.',
     'auth.checkEmailTitle': 'Check your email',
@@ -59,6 +61,8 @@ export const auth = defineMessages(
     'auth.usernameUnavailable':
       'Iniciar sesión con nombre de usuario no está disponible ahora. Usa tu correo electrónico.',
     'auth.password': 'Contraseña',
+    'auth.showPassword': 'Mostrar contraseña',
+    'auth.hidePassword': 'Ocultar contraseña',
     'auth.forgot': '¿Olvidaste tu contraseña?',
     'auth.enterBoth': 'Escribe tu correo y tu contraseña.',
     'auth.checkEmailTitle': 'Revisa tu correo',
