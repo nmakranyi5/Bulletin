@@ -20,6 +20,8 @@ export type TutorialStage = 'idle' | 'offer' | 'tour';
 export function useTutorial(userId: string) {
   const [stage, setStage] = useState<TutorialStage>('idle');
   const [step, setStep] = useState(0);
+  // False until we've checked whether the tour is due (so nothing else jumps ahead of it).
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -27,7 +29,8 @@ export function useTutorial(userId: string) {
       .then((value) => {
         if (alive && value === 'offer') setStage('offer');
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => alive && setReady(true));
     return () => {
       alive = false;
     };
@@ -46,5 +49,5 @@ export function useTutorial(userId: string) {
     setStage('idle');
   }, [userId]);
 
-  return { stage, step, setStep, start, close };
+  return { stage, ready, step, setStep, start, close };
 }
