@@ -207,6 +207,12 @@ export function buildNotice(
 type Env = (k: string) => string | undefined;
 type Fetch = typeof fetch;
 
+// Every "nothing to send" answer is also written to the function's logs, so a missing email can be traced.
+function skip(reason: string): Response {
+  console.log('notify-user: skipped -', reason);
+  return json({ ignored: true, reason });
+}
+
 async function rest(
   base: string,
   key: string,
@@ -217,8 +223,11 @@ async function rest(
     const res = await doFetch(`${base}/rest/v1/${path}`, {
       headers: { apikey: key, authorization: `Bearer ${key}` },
     });
+    if (!res.ok)
+      console.error('notify-user: lookup failed', path.split('?')[0], res.status, await res.text());
     return res.ok ? ((await res.json()) as any[]) : null;
-  } catch {
+  } catch (e) {
+    console.error('notify-user: lookup threw', path.split('?')[0], String(e));
     return null;
   }
 }
@@ -277,14 +286,16 @@ export async function handle(req: Request, env: Env, doFetch: Fetch = fetch): Pr
   }
   const row = payload?.record;
   if (payload?.type !== 'INSERT' || payload?.table !== 'notification_outbox' || !row) {
-    return json({ ignored: true });
+    return skip(
+      `not a notification_outbox insert (type=${payload?.type}, table=${payload?.table})`
+    );
   }
   const kind = row.kind as Kind;
   if (
     !['interest', 'match', 'message', 'reminder'].includes(kind) ||
     !UUID.test(String(row.user_id))
   ) {
-    return json({ ignored: true });
+    return skip(`unusable row (kind=${row.kind}, user_id=${row.user_id})`);
   }
   const interestId = UUID.test(String(row.interest_id)) ? String(row.interest_id) : null;
   const actorId = UUID.test(String(row.actor_id)) ? String(row.actor_id) : null;
@@ -303,8 +314,8 @@ export async function handle(req: Request, env: Env, doFetch: Fetch = fetch): Pr
     `profiles?select=is_recruiter,notify_lang,email_notifications&id=eq.${row.user_id}&limit=1`,
     doFetch
   );
-  if (!me?.[0]) return json({ ignored: true, reason: 'no such profile' });
-  if (me[0].email_notifications === false) return json({ ignored: true, reason: 'opted out' });
+  if (!me?.[0]) return skip('no such profile (or the profile lookup failed)');
+  if (me[0].email_notifications === false) return skip('recipient turned alerts off');
 
   let email: string | null = null;
   try {
@@ -315,7 +326,7 @@ export async function handle(req: Request, env: Env, doFetch: Fetch = fetch): Pr
   } catch {
     // handled below
   }
-  if (!email) return json({ ignored: true, reason: 'no email address' });
+  if (!email) return skip('no email address found for the recipient');
 
   // Who it is about and which job. Employers go by their company name.
   const actorRows = actorId
@@ -340,9 +351,9 @@ export async function handle(req: Request, env: Env, doFetch: Fetch = fetch): Pr
       doFetch
     );
     // The interest was removed (declined) before we got to it, or already answered.
-    if (!ints?.[0]) return json({ ignored: true, reason: 'interest gone' });
+    if (!ints?.[0]) return skip('the interest no longer exists');
     if (kind === 'reminder' && ints[0].status !== 'pending') {
-      return json({ ignored: true, reason: 'already answered' });
+      return skip('interest already answered');
     }
     job = ints[0].positions?.title ?? null;
   }
