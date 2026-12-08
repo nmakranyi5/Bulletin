@@ -184,7 +184,12 @@ export function EmployerReviewCard({
               );
             }
             return isImagePath(path) ? (
-              <Pressable key={path} onPress={() => onView(url, label)}>
+              <Pressable
+                key={path}
+                onPress={() => onView(url, label)}
+                accessibilityRole="button"
+                accessibilityLabel={t('a11y.viewImage')}
+              >
                 <Image source={{ uri: url }} style={local.image} resizeMode="contain" />
               </Pressable>
             ) : (

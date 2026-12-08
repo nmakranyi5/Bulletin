@@ -75,7 +75,12 @@ export function BlockedModal({
         <View style={local.card}>
           <View style={local.header}>
             <Text style={local.title}>{t('safety.blockedPeople')}</Text>
-            <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button">
+            <Pressable
+              onPress={onClose}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.close')}
+            >
               <X size={22} color={c.textSecondary} strokeWidth={2.2} />
             </Pressable>
           </View>

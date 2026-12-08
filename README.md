@@ -402,6 +402,25 @@ Resend and the secrets exist):
 Rows pile up in `notification_outbox`; to see what was queued:
 `select * from public.notification_outbox order by created_at desc limit 20;`.
 
+## Accessibility
+
+Checked with the axe engine on the main screens (light and dark) plus keyboard, small-screen and
+zoom runs. What is in place:
+
+- Text colours keep a contrast of at least 4.5:1 (WCAG AA) on every background (`lib/app-theme.tsx`).
+- Every icon-only button has a spoken name (`a11y.*` and `common.*` keys), the tab bars are real
+  tabs (`role=tab`, selected state), and the swipe card's "Tap for details" is a button, so the
+  details open from the keyboard or a screen reader too.
+- Keyboard: every control can be reached with Tab and shows a focus ring.
+- Small screens: no sideways scrolling and the Pass/Interested buttons and tab bar stay on screen at
+  320 x 480, in landscape, and at 200% zoom.
+- "Reduce motion" (phone setting or `prefers-reduced-motion`) turns off the card-opening and badge
+  animations (`lib/motion.ts`).
+- Tap targets are at least 40 px where there is room; small text links are inline in sentences.
+
+To re-check after a design change: export the web app, serve it, and run axe-core in a browser
+(Playwright) on each screen; fix anything marked serious or critical.
+
 ## "New version" prompt and offline note (web)
 
 An installed home-screen app can stay open for days, so it would keep running an old build after

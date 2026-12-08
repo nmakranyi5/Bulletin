@@ -212,6 +212,8 @@ export function makeSharedStyles(c: Colors) {
     subTabItem: {
       flex: 1,
       paddingVertical: 8,
+      minHeight: 40,
+      justifyContent: 'center',
       borderRadius: 10,
       alignItems: 'center',
     },

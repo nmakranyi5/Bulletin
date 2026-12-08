@@ -28,6 +28,7 @@ export function RecruiterCardContent({
   expanded = false,
   modal = false,
   onCollapse,
+  onExpand,
   onSafety,
   simple = false,
 }: {
@@ -39,6 +40,8 @@ export function RecruiterCardContent({
   // Shown in the profile popup instead of Discover: header gets a close button.
   modal?: boolean;
   onCollapse?: () => void;
+  // Opens the details without a tap on the card (keyboard and screen readers).
+  onExpand?: () => void;
   // Report or block this person (shown as a flag on the expanded card).
   onSafety?: () => void;
 }) {
@@ -246,6 +249,7 @@ export function RecruiterCardContent({
       expanded={expanded}
       modal={modal}
       onCollapse={onCollapse}
+      onExpand={onExpand}
       onSafety={onSafety}
       brief={brief}
       lean={lean}

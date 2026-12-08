@@ -299,7 +299,7 @@ export function ApplicationForm({
             style={local.agreeRow}
             onPress={() => setAgreed((v) => !v)}
             accessibilityRole="checkbox"
-            accessibilityState={{ checked: agreed }}
+            aria-checked={agreed}
           >
             <View style={[local.box, agreed && local.boxOn]}>
               {agreed && <Check size={14} color={c.onAccent} strokeWidth={3} />}

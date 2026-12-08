@@ -230,6 +230,8 @@ export function ReviewVerificationsScreen({ onBack }: { onBack: () => void }) {
                       onPress={() =>
                         setViewing({ url, title: `${info.title} · ${r.name ?? t('interests.unknown')}` })
                       }
+                      accessibilityRole="button"
+                      accessibilityLabel={t('a11y.viewImage')}
                     >
                       <Image source={{ uri: url }} style={local.image} resizeMode="contain" />
                     </Pressable>

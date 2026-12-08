@@ -392,7 +392,12 @@ export function ChatScreen({
       keyboardVerticalOffset={0}
     >
       <View style={shared.chatHeader}>
-        <Pressable onPress={onBack} style={shared.chatBackButton}>
+        <Pressable
+          onPress={onBack}
+          style={shared.chatBackButton}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.back')}
+        >
           <ArrowLeft size={22} color={c.text} strokeWidth={2.2} />
         </Pressable>
 
@@ -424,12 +429,24 @@ export function ChatScreen({
           <Flag size={19} color={c.textSecondary} strokeWidth={2.2} />
         </Pressable>
         {archived && (
-          <Pressable onPress={onDelete} hitSlop={10} style={shared.chatBackButton}>
+          <Pressable
+            onPress={onDelete}
+            hitSlop={10}
+            style={shared.chatBackButton}
+            accessibilityRole="button"
+            accessibilityLabel={t('a11y.deleteChat')}
+          >
             <Trash2 size={20} color={c.danger} strokeWidth={2.2} />
           </Pressable>
         )}
         {!archived && (
-          <Pressable onPress={onClose} hitSlop={10} style={shared.chatBackButton}>
+          <Pressable
+            onPress={onClose}
+            hitSlop={10}
+            style={shared.chatBackButton}
+            accessibilityRole="button"
+            accessibilityLabel={t('closeChat.submit')}
+          >
             <X size={22} color={c.textSecondary} strokeWidth={2.2} />
           </Pressable>
         )}
@@ -591,7 +608,12 @@ export function ChatScreen({
         <View style={local.editBar}>
           <Pencil size={14} color={c.textSecondary} strokeWidth={2.4} />
           <Text style={local.editBarText}>{t('chat.editing')}</Text>
-          <Pressable onPress={cancelEdit} hitSlop={10}>
+          <Pressable
+            onPress={cancelEdit}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={t('a11y.cancelEdit')}
+          >
             <X size={18} color={c.textSecondary} strokeWidth={2.4} />
           </Pressable>
         </View>

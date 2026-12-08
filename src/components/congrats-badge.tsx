@@ -2,6 +2,7 @@ import { BadgeCheck } from 'lucide-react-native';
 import { useEffect, useRef } from 'react';
 import { Animated, Platform, StyleSheet, View } from 'react-native';
 import { useTheme } from '../../lib/app-theme';
+import { reduceMotion } from '../../lib/motion';
 
 // The big green check that pops in when someone finishes verifying something.
 export function CongratsBadge() {
@@ -11,6 +12,11 @@ export function CongratsBadge() {
 
   useEffect(() => {
     const native = Platform.OS !== 'web';
+    if (reduceMotion()) {
+      scale.setValue(1);
+      ring.setValue(1);
+      return;
+    }
     Animated.parallel([
       Animated.spring(scale, { toValue: 1, friction: 4, tension: 120, useNativeDriver: native }),
       Animated.timing(ring, { toValue: 1, duration: 900, useNativeDriver: native }),

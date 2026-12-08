@@ -83,7 +83,7 @@ function useLocalStyles() {
   return useMemo(
     () =>
       StyleSheet.create({
-        center: { textAlign: 'center', marginTop: 0 },
+        center: { textAlign: 'center', marginTop: 0, lineHeight: 26 },
         agree: { marginTop: 14, fontSize: 13, lineHeight: 19 },
         link: { color: c.text, fontWeight: '700', textDecorationLine: 'underline' },
       }),

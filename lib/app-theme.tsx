@@ -25,6 +25,7 @@ export type Colors = {
   amber: string;
 };
 
+// Text colours below keep a contrast of at least 4.5:1 on every background they sit on (WCAG AA).
 const light: Colors = {
   bg: '#F5F5F7',
   surface: '#FFFFFF',
@@ -33,16 +34,16 @@ const light: Colors = {
   borderStrong: '#D4D4D8',
   text: '#18181B',
   textStrong: '#52525B',
-  textSecondary: '#71717A',
-  muted: '#A1A1AA',
+  textSecondary: '#5F5F68',
+  muted: '#67676D',
   accent: '#18181B',
   onAccent: '#FFFFFF',
   disabled: '#D4D4D8',
   white: '#FFFFFF',
-  danger: '#EF4444',
+  danger: '#BE3636',
   blue: '#2563EB',
   blueLight: '#60A5FA',
-  green: '#22C55E',
+  green: '#157839',
   amber: '#B45309',
 };
 
@@ -54,8 +55,8 @@ const dark: Colors = {
   borderStrong: '#52525B',
   text: '#FAFAFA',
   textStrong: '#D4D4D8',
-  textSecondary: '#A1A1AA',
-  muted: '#71717A',
+  textSecondary: '#ABABB4',
+  muted: '#AAAAB7',
   accent: '#FAFAFA',
   onAccent: '#18181B',
   disabled: '#3F3F46',
