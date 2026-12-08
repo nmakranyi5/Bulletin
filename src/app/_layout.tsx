@@ -50,6 +50,7 @@ function ThemedStack() {
         <Stack.Screen name="index" />
         <Stack.Screen name="privacy" />
         <Stack.Screen name="terms" />
+        <Stack.Screen name="unsubscribe" />
       </Stack>
       <WebAlertHost />
       <StatusBanners />

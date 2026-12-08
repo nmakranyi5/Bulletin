@@ -363,6 +363,45 @@ documents), and web addresses in the trail are cut down to the path (`lib/monito
 - The privacy policy lists Sentry (and the Turnstile bot check) as service providers; have it
   reviewed along with the rest of the legal text.
 
+## Email alerts (new interest, match, message, reply reminder)
+
+People who have **verified their email** (Profile > Get verified) get an email when:
+
+- an employer shows interest in them, or a job seeker in an employer's posting (at most one such
+  email an hour per person);
+- they match;
+- a new chat message arrives (at most one per chat per 30 minutes, and none if they wrote in that
+  chat in the last 15 minutes). The message text is never put in the email;
+- an interest has waited three quarters of its response window with no answer (2 h urgent, 24 h
+  standard, 72 h flexible), once per interest.
+
+Everything is on by default and each email has an **Unsubscribe** link (also the mail client's
+one-click unsubscribe). It opens `<APP_URL>/unsubscribe?t=...`, asks to confirm, then turns alerts
+off. People can switch them back on in Profile > Settings > **Email alerts**. Emails use the
+language the person picked in the app.
+
+How it works: database triggers decide who should get an email and write a row to
+`notification_outbox`; a Database Webhook sends the row to the `notify-user` Edge Function, which
+looks up the address and sends the mail through Resend. Setup (do "Report email alerts" first so
+Resend and the secrets exist):
+
+1. Run `supabase/migrations/20261216000000_email_notifications.sql` in the SQL editor (or re-run
+   `supabase/all-migrations.sql`).
+2. Edge Functions > **Deploy a new function** named `notify-user`, paste
+   `supabase/functions/notify-user/index.ts`, and turn **Verify JWT off** (the webhook and the
+   unsubscribe link send no login).
+3. Secrets: it reuses `RESEND_API_KEY`, `REPORT_FROM`, `WEBHOOK_SECRET` and `APP_URL`. Optionally
+   add `UNSUBSCRIBE_SECRET` (otherwise `WEBHOOK_SECRET` signs the unsubscribe links).
+4. Database > Webhooks > Create a new hook: table `notification_outbox`, event **Insert** only,
+   type **Supabase Edge Functions**, function `notify-user`, header `x-webhook-secret` with the
+   same value as the secret.
+5. For reply reminders, enable the **pg_cron** extension (Database > Extensions) and re-run the
+   migration (it schedules `queue_reply_reminders()` every 15 minutes). Without pg_cron everything
+   else still works.
+
+Rows pile up in `notification_outbox`; to see what was queued:
+`select * from public.notification_outbox order by created_at desc limit 20;`.
+
 ## "New version" prompt and offline note (web)
 
 An installed home-screen app can stay open for days, so it would keep running an old build after
