@@ -4066,6 +4066,10 @@ create index if not exists notification_outbox_interest_idx
 alter table public.notification_outbox enable row level security;
 revoke all on public.notification_outbox from anon, authenticated;
 
+-- The notify-user Edge Function reads these with the service key. Newer Supabase projects don't
+-- hand the service role access to new tables by default, so say so (RLS is bypassed by the role).
+grant select on public.profiles, public.interests, public.positions to service_role;
+
 -- 3. Who may be emailed: opted in, email verified, finished profile.
 create or replace function public.can_email_user(p_user uuid)
 returns boolean
