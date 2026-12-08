@@ -108,7 +108,7 @@ export function ReasonModal<K extends string>({
                     ]}
                     onPress={() => setReason(o.key)}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected }}
+                    aria-checked={selected}
                   >
                     <View
                       style={[

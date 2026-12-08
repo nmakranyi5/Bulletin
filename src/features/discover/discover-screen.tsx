@@ -27,6 +27,7 @@ export function DiscoverScreen({
   buttonSwipe,
   expandedCardId,
   onCollapse,
+  onExpand,
   onRefresh,
   interestsRemaining,
   isRecruiter,
@@ -50,6 +51,7 @@ export function DiscoverScreen({
   buttonSwipe: (direction: number) => void;
   expandedCardId: string | null;
   onCollapse: () => void;
+  onExpand?: () => void;
   // Reloads the deck. Also drives pull-to-refresh on the empty state.
   onRefresh: () => Promise<unknown> | void;
   interestsRemaining: number;
@@ -90,6 +92,7 @@ export function DiscoverScreen({
         simple={!!guest}
         expanded={top && expandedCardId === card.id}
         onCollapse={top ? onCollapse : undefined}
+        onExpand={top ? onExpand : undefined}
         onSafety={top && onSafety ? () => onSafety(card) : undefined}
       />
     ) : (
@@ -99,6 +102,7 @@ export function DiscoverScreen({
         simple={!!guest}
         expanded={top && expandedCardId === card.id}
         onCollapse={top ? onCollapse : undefined}
+        onExpand={top ? onExpand : undefined}
         onSafety={top && onSafety ? () => onSafety(card) : undefined}
       />
     );
@@ -197,8 +201,9 @@ export function DiscoverScreen({
                   key={p ?? 'all'}
                   style={[local.filterChip, active && local.filterChipActive]}
                   onPress={() => onProfessionFilter(p)}
+                  hitSlop={{ top: 5, bottom: 5, left: 2, right: 2 }}
                   accessibilityRole="tab"
-                  accessibilityState={{ selected: active }}
+                  aria-selected={active}
                 >
                   <Text style={[local.filterChipText, active && local.filterChipTextActive]}>
                     {p ? professionLabel(p) : t('discover.allTrades')}
@@ -379,12 +384,12 @@ function useLocalStyles(cardWidth: number, compact: boolean) {
         filterRow: {
           flexDirection: 'row',
           flexWrap: 'wrap',
-          gap: 6,
+          gap: 8,
           marginTop: 8,
         },
         filterChip: {
-          paddingHorizontal: 11,
-          paddingVertical: 5,
+          paddingHorizontal: 12,
+          paddingVertical: 8,
           borderRadius: 999,
           borderWidth: 1,
           borderColor: c.border,
@@ -520,9 +525,10 @@ function useLocalStyles(cardWidth: number, compact: boolean) {
           flexDirection: 'row',
           alignItems: 'center',
           gap: 5,
-          paddingHorizontal: 11,
-          paddingVertical: 7,
-          borderRadius: 20,
+          paddingHorizontal: 12,
+          minHeight: 44,
+          justifyContent: 'center',
+          borderRadius: 22,
           backgroundColor: c.surfaceAlt,
           marginTop: 2,
         },

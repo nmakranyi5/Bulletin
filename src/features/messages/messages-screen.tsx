@@ -116,7 +116,12 @@ export function MessagesScreen({
             const unread = m?.unread ?? 0;
             return (
               <Pressable style={shared.interestRow} onPress={() => onMatchPress(item)}>
-                <Pressable onPress={() => onViewProfile(item)} hitSlop={6}>
+                <Pressable
+                  onPress={() => onViewProfile(item)}
+                  hitSlop={6}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('a11y.viewProfile')}
+                >
                   <Avatar uri={item.avatarUrl} />
                 </Pressable>
 

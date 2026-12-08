@@ -17,8 +17,9 @@ export function LanguageToggle() {
         <Pressable
           key={l.code}
           onPress={() => setSetting(l.code)}
-          accessibilityRole="button"
-          hitSlop={8}
+          accessibilityRole="radio"
+          aria-checked={language === l.code}
+          hitSlop={14}
         >
           <Text
             style={[

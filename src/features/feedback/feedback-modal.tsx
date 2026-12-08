@@ -83,7 +83,7 @@ export function FeedbackModal({ visible, onClose }: { visible: boolean; onClose:
                   style={[local.kind, kind === k && local.kindOn]}
                   onPress={() => setKind(k)}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: kind === k }}
+                  aria-checked={kind === k}
                 >
                   <Text style={[local.kindText, kind === k && local.kindTextOn]}>
                     {t(`feedback.kind.${k}`)}
@@ -110,7 +110,7 @@ export function FeedbackModal({ visible, onClose }: { visible: boolean; onClose:
               style={local.contactRow}
               onPress={() => setContactOk((v) => !v)}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: contactOk }}
+              aria-checked={contactOk}
             >
               <View style={[local.box, contactOk && local.boxOn]}>
                 {contactOk && <Check size={14} color={c.onAccent} strokeWidth={3} />}

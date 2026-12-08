@@ -397,6 +397,7 @@ function MainApp({ session }: { session: Session }) {
       <SafeAreaView
         style={[local.container, desktop && local.containerDesktop]}
         edges={matches.selectedMatch ? ['top', 'bottom'] : ['top']}
+        role="main"
       >
         {activeTab === 'discover' && (
           <DiscoverScreen
@@ -410,6 +411,7 @@ function MainApp({ session }: { session: Session }) {
             buttonSwipe={swipe.buttonSwipe}
             expandedCardId={discover.expandedCardId}
             onCollapse={discover.collapseCard}
+            onExpand={discover.expandTopCard}
             onRefresh={discover.fetchDiscoverCards}
             interestsRemaining={interests.interestsRemaining}
             isRecruiter={!!myProfile?.is_recruiter}

@@ -1,7 +1,7 @@
 import { fetchEmailVerified } from '../../../lib/email-verification';
 import { Session } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
-import { Alert, LayoutAnimation } from 'react-native';
+import { Alert } from 'react-native';
 
 import { isOpenForCandidates } from '../../../lib/close-date';
 import { supabase } from '../../../lib/supabase';
@@ -10,6 +10,7 @@ import { serverNow } from '../../../lib/time';
 import { fetchRatings } from '../profile/ratings';
 import { fetchVerifications } from '../profile/verifications';
 import { MyProfile } from '../profile/use-my-profile';
+import { easeNextLayout } from '../../../lib/motion';
 import { t } from '../../../lib/i18n';
 import { TRADE_PROFILE_COLUMNS } from '../../../lib/trades';
 
@@ -53,11 +54,11 @@ export function useDiscover(
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
   const expandTopCard = () => {
     if (!topCard) return;
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    easeNextLayout();
     setExpandedCardId(topCard.id);
   };
   const collapseCard = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    easeNextLayout();
     setExpandedCardId(null);
   };
 

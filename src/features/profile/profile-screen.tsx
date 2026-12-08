@@ -226,7 +226,13 @@ export function ProfileScreen({
       </View>
 
       <View style={local.profileCard}>
-        <Pressable style={local.profileEditButton} onPress={onEditProfile}>
+        <Pressable
+          style={local.profileEditButton}
+          hitSlop={8}
+          onPress={onEditProfile}
+          accessibilityRole="button"
+          accessibilityLabel={t('a11y.editProfile')}
+        >
           <Pencil size={16} color={c.onAccent} strokeWidth={2.4} />
         </Pressable>
 
@@ -582,6 +588,7 @@ function useLocalStyles() {
           gap: 10,
           marginTop: 18,
           paddingVertical: 10,
+          minHeight: 44,
         },
 
         replayText: {

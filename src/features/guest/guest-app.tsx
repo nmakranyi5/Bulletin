@@ -2,7 +2,7 @@ import { Session } from '@supabase/supabase-js';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react-native';
-import { LayoutAnimation, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -18,6 +18,7 @@ import { lockProfile } from './locked-card';
 import { GuestHint } from './guest-hint';
 import { GuestWall, WallReason } from './guest-wall';
 import type { GuestRole } from './side-screen';
+import { easeNextLayout } from '../../../lib/motion';
 
 // Set once the tutorial has been finished or skipped, so a guest who comes back doesn't see it again.
 const TUTORIAL_KEY = 'bulletin.guest.tutorial';
@@ -158,11 +159,11 @@ export function GuestApp({
       setWall('unlock');
       return;
     }
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    easeNextLayout();
     setExpandedId(topCard.id);
   };
   const collapse = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    easeNextLayout();
     setExpandedId(null);
   };
 
@@ -246,6 +247,7 @@ export function GuestApp({
           buttonSwipe={swipe.buttonSwipe}
           expandedCardId={expandedId}
           onCollapse={collapse}
+          onExpand={expandTop}
           onRefresh={session ? discover.fetchDiscoverCards : noop}
           interestsRemaining={0}
           isRecruiter={viewerIsRecruiter}

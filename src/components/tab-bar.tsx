@@ -75,12 +75,21 @@ export function TabBar({
   }
 
   return (
-    <View style={[local.tabBar, { paddingBottom: insets.bottom || 12 }]}>
+    <View
+      style={[local.tabBar, { paddingBottom: insets.bottom || 12 }]}
+      accessibilityRole="tablist"
+    >
       {TABS.map(({ key, label, Icon }) => {
         const isActive = key === activeTab;
 
         return (
-          <Pressable key={key} style={local.tabItem} onPress={() => onTabPress(key)}>
+          <Pressable
+            key={key}
+            style={local.tabItem}
+            onPress={() => onTabPress(key)}
+            accessibilityRole="tab"
+            aria-selected={isActive}
+          >
             <View>
               <Icon
                 size={24}
@@ -174,6 +183,7 @@ function useLocalStyles() {
 
         tabItem: {
           flex: 1,
+          minHeight: 48,
           alignItems: 'center',
           justifyContent: 'center',
           gap: 3,

@@ -577,7 +577,12 @@ export function PositionsScreen({ session, onBack }: { session: Session; onBack:
   return (
     <SafeAreaView style={shared.simpleScreen}>
       <View style={shared.chatHeader}>
-        <Pressable onPress={onBack} style={shared.chatBackButton}>
+        <Pressable
+          onPress={onBack}
+          style={shared.chatBackButton}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.back')}
+        >
           <ArrowLeft size={22} color={c.text} strokeWidth={2.2} />
         </Pressable>
         <View style={shared.chatHeaderInfo}>
@@ -692,7 +697,12 @@ export function PositionsScreen({ session, onBack }: { session: Session; onBack:
                   );
                 })()}
               </View>
-              <Pressable onPress={() => handleDelete(item.id)} style={{ padding: 6 }}>
+              <Pressable
+                onPress={() => handleDelete(item.id)}
+                style={{ padding: 6 }}
+                accessibilityRole="button"
+                accessibilityLabel={t('a11y.deletePosition')}
+              >
                 <X size={18} color={c.danger} strokeWidth={2.2} />
               </Pressable>
             </Pressable>

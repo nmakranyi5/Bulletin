@@ -16,6 +16,7 @@ export function ExpandableCard({
   expanded,
   modal = false,
   onCollapse,
+  onExpand,
   onSafety,
   brief,
   details,
@@ -27,6 +28,8 @@ export function ExpandableCard({
   // In the profile popup the header carries a close button and there's no "Show less".
   modal?: boolean;
   onCollapse?: () => void;
+  // Keyboard and screen-reader way to open the details (the card itself opens on a tap gesture).
+  onExpand?: () => void;
   // Shows a flag button in the expanded header that opens report / block.
   onSafety?: () => void;
   brief: ReactNode;
@@ -87,10 +90,16 @@ export function ExpandableCard({
           {brief}
 
           {showHint && (
-            <View style={local.hintRow}>
+            <Pressable
+              style={local.hintRow}
+              onPress={onExpand}
+              disabled={!onExpand}
+              accessibilityRole={onExpand ? 'button' : undefined}
+              accessibilityLabel={onExpand ? t('discover.tapDetails') : undefined}
+            >
               <Text style={local.hintText}>{t('discover.tapDetails')}</Text>
               <ChevronDown size={16} color={c.muted} strokeWidth={2.4} />
-            </View>
+            </Pressable>
           )}
         </View>
       </>

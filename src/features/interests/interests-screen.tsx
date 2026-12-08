@@ -189,6 +189,8 @@ export function InterestsScreen({
                   hitSlop={10}
                   style={local.interestRowAction}
                   onPress={() => onWithdraw(item)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('a11y.withdraw')}
                 >
                   <X size={18} color={c.textSecondary} strokeWidth={2.2} />
                 </Pressable>
