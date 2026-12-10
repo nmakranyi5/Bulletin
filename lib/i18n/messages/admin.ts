@@ -20,7 +20,7 @@ export const admin = defineMessages(
     'admin.stat.matches': 'Matches',
     'admin.stat.messages': 'Messages',
     'admin.stat.reports': 'Open reports',
-    'admin.search': 'Search by name, username or company',
+    'admin.search': 'Search by name, username, company or email',
     'admin.filter.all': 'All',
     'admin.filter.seekers': 'Job seekers',
     'admin.filter.employers': 'Employers',
@@ -43,6 +43,7 @@ export const admin = defineMessages(
     'admin.status.pending': 'Awaiting approval',
     'admin.status.approved': 'Approved',
     'admin.status.declined': 'Declined',
+    'admin.f.email': 'Email',
     'admin.f.company': 'Company',
     'admin.f.title': 'Their title',
     'admin.f.size': 'Company size',
@@ -67,8 +68,7 @@ export const admin = defineMessages(
     'admin.a.messages': 'Messages sent: {n}',
     'admin.a.positions': 'Open positions: {n}',
     'admin.a.reports': 'Reports about them: {n}',
-    'admin.privacy':
-      'Email addresses, phone numbers, documents and message text are not shown here.',
+    'admin.privacy': 'Phone numbers, documents and message text are not shown here.',
   },
   {
     'admin.row': 'Resumen de administración',
@@ -88,7 +88,7 @@ export const admin = defineMessages(
     'admin.stat.matches': 'Coincidencias',
     'admin.stat.messages': 'Mensajes',
     'admin.stat.reports': 'Reportes abiertos',
-    'admin.search': 'Buscar por nombre, usuario o empresa',
+    'admin.search': 'Buscar por nombre, usuario, empresa o correo',
     'admin.filter.all': 'Todos',
     'admin.filter.seekers': 'Buscadores',
     'admin.filter.employers': 'Empleadores',
@@ -111,6 +111,7 @@ export const admin = defineMessages(
     'admin.status.pending': 'En espera de aprobación',
     'admin.status.approved': 'Aprobado',
     'admin.status.declined': 'Rechazado',
+    'admin.f.email': 'Correo',
     'admin.f.company': 'Empresa',
     'admin.f.title': 'Su cargo',
     'admin.f.size': 'Tamaño de la empresa',
@@ -135,7 +136,6 @@ export const admin = defineMessages(
     'admin.a.messages': 'Mensajes enviados: {n}',
     'admin.a.positions': 'Puestos abiertos: {n}',
     'admin.a.reports': 'Reportes sobre esta persona: {n}',
-    'admin.privacy':
-      'Aquí no se muestran correos, teléfonos, documentos ni el texto de los mensajes.',
+    'admin.privacy': 'Aquí no se muestran teléfonos, documentos ni el texto de los mensajes.',
   }
 );

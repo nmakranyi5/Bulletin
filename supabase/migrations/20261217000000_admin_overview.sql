@@ -1,7 +1,7 @@
 -- Admin overview (Profile > Admin overview, for accounts with is_reviewer = true): totals and a
 -- searchable list of everyone on the app, with the information other people can already see on
--- their profile plus simple activity counts. It never returns email addresses, phone numbers,
--- uploaded documents or message text. Read-only.
+-- their profile, the email address they signed up with, and simple activity counts. It never
+-- returns phone numbers, uploaded documents or message text. Read-only.
 -- To make an account a reviewer, run this once in the SQL editor:
 --   update public.profiles set is_reviewer = true where username = 'admin';
 -- Safe to run again.
@@ -48,9 +48,11 @@ end;
 $$;
 
 -- 2. The list. p_filter: all | seekers | employers | pending (employers waiting for approval) |
--- unfinished (sign-up not completed) | hidden | reported. p_search matches name, username and
--- company. total_count is the number of matches before paging.
-create or replace function public.admin_list_users(
+-- unfinished (sign-up not completed) | hidden | reported. p_search matches name, username,
+-- company and email. total_count is the number of matches before paging.
+-- The result gained an email column, which a plain "create or replace" cannot change.
+drop function if exists public.admin_list_users(text, text, int, int);
+create function public.admin_list_users(
   p_search text default null,
   p_filter text default 'all',
   p_limit int default 40,
@@ -61,6 +63,7 @@ returns table (
   created_at timestamptz,
   name text,
   username text,
+  email text,
   avatar_url text,
   is_recruiter boolean,
   onboarded boolean,
@@ -115,6 +118,7 @@ begin
          p.created_at::timestamptz,
          p.name::text,
          p.username::text,
+         u.email::text,
          p.avatar_url::text,
          coalesce(p.is_recruiter, false)::boolean,
          coalesce(p.onboarded, false)::boolean,
@@ -149,10 +153,12 @@ begin
          (select count(*)::int from public.reports r where r.reported_id = p.id),
          (count(*) over ())::bigint
     from public.profiles p
+    left join auth.users u on u.id = p.id
    where (q is null
           or p.name ilike '%' || q || '%'
           or p.username ilike '%' || q || '%'
-          or p.company_name ilike '%' || q || '%')
+          or p.company_name ilike '%' || q || '%'
+          or u.email ilike '%' || q || '%')
      and case p_filter
            when 'seekers' then not p.is_recruiter
            when 'employers' then p.is_recruiter
