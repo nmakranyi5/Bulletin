@@ -180,7 +180,7 @@ export function PendingScreen({
             {t('support.needHelp')} <Text style={local.helpLink}>{SUPPORT_EMAIL}</Text>
           </Text>
         </Pressable>
-        <Pressable style={local.help} onPress={phoneSupport} accessibilityRole="link">
+        <Pressable style={local.helpNext} onPress={phoneSupport} accessibilityRole="link">
           <Text style={[shared.subtitle, local.helpText]}>
             {t('support.orCall')} <Text style={local.helpLink}>{SUPPORT_PHONE_DISPLAY}</Text>
           </Text>
@@ -286,7 +286,8 @@ function useLocalStyles() {
         },
         textLink: { marginTop: 16, alignItems: 'center' },
         link: { fontSize: 15, fontWeight: '700', color: c.blue },
-        help: { marginTop: 24, alignItems: 'center' },
+        help: { marginTop: 18, alignItems: 'center' },
+        helpNext: { marginTop: 4, alignItems: 'center' },
         helpText: { marginTop: 0, textAlign: 'center' },
         helpLink: { color: c.text, fontWeight: '600' },
         footer: { marginTop: 16, flexDirection: 'row', justifyContent: 'center' },

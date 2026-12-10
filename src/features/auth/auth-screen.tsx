@@ -272,7 +272,7 @@ export function AuthScreen({
             </Text>
           </Pressable>
           <Pressable
-            style={local.helpRow}
+            style={local.helpRowNext}
             onPress={phoneSupport}
             accessibilityRole="link"
             hitSlop={8}
@@ -312,7 +312,11 @@ function useLocalStyles() {
 
         helpRow: {
           alignItems: 'center',
-          marginTop: 28,
+          marginTop: 18,
+        },
+        helpRowNext: {
+          alignItems: 'center',
+          marginTop: 4,
         },
 
         helpText: {
@@ -328,7 +332,7 @@ function useLocalStyles() {
         languageRow: {
           flexDirection: 'row',
           justifyContent: 'center',
-          marginTop: 16,
+          marginTop: 12,
         },
 
         languageText: {
