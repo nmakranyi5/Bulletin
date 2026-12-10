@@ -14,7 +14,12 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { authRedirectUrl } from '../../../lib/auth-links';
 import { getCaptchaToken, isCaptchaError } from '../../../lib/captcha';
-import { contactSupport, SUPPORT_EMAIL } from '../../../lib/support';
+import {
+  phoneSupport,
+  contactSupport,
+  SUPPORT_EMAIL,
+  SUPPORT_PHONE_DISPLAY,
+} from '../../../lib/support';
 import { useTheme } from '../../../lib/app-theme';
 import { looksLikeEmail, signInWithIdentifier } from '../../../lib/login';
 import { supabase } from '../../../lib/supabase';
@@ -264,6 +269,16 @@ export function AuthScreen({
           >
             <Text style={[shared.subtitle, local.helpText]}>
               {t('support.needHelp')} <Text style={local.helpLink}>{SUPPORT_EMAIL}</Text>
+            </Text>
+          </Pressable>
+          <Pressable
+            style={local.helpRow}
+            onPress={phoneSupport}
+            accessibilityRole="link"
+            hitSlop={8}
+          >
+            <Text style={[shared.subtitle, local.helpText]}>
+              {t('support.orCall')} <Text style={local.helpLink}>{SUPPORT_PHONE_DISPLAY}</Text>
             </Text>
           </Pressable>
 

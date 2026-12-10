@@ -13,6 +13,7 @@ import {
   Mail,
   MessageSquare,
   Pencil,
+  Phone,
   Settings,
   ShieldCheck,
   Trash2,
@@ -34,7 +35,7 @@ import { Verification, fetchVerifications } from './verifications';
 import { PHONE_VERIFICATION } from '../../../lib/features';
 import { PhoneVerifyModal } from './phone-verify-modal';
 import { fetchRatings } from './ratings';
-import { contactSupport } from '../../../lib/support';
+import { phoneSupport, contactSupport, SUPPORT_PHONE_DISPLAY } from '../../../lib/support';
 import { usePwaInstall } from '../../hooks/use-pwa-install';
 import { useRefreshControl } from '../../hooks/use-refresh-control';
 import { useSharedStyles } from '../../styles/shared';
@@ -449,6 +450,13 @@ export function ProfileScreen({
             <Pressable style={local.replayRow} onPress={contactSupport} accessibilityRole="button">
               <Mail size={18} color={c.textSecondary} strokeWidth={2.2} />
               <Text style={local.replayText}>{t('support.row')}</Text>
+            </Pressable>
+
+            <Pressable style={local.replayRow} onPress={phoneSupport} accessibilityRole="button">
+              <Phone size={18} color={c.textSecondary} strokeWidth={2.2} />
+              <Text style={local.replayText}>
+                {t('support.phoneRow')} · {SUPPORT_PHONE_DISPLAY}
+              </Text>
             </Pressable>
 
             <Pressable

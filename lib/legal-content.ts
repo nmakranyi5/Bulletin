@@ -5,7 +5,7 @@
 // Have a lawyer read it before launch, and update LEGAL_UPDATED whenever it changes.
 
 import type { Language } from './i18n/core';
-import { SUPPORT_EMAIL } from './support';
+import { SUPPORT_EMAIL, SUPPORT_PHONE_DISPLAY } from './support';
 
 export const LEGAL_UPDATED = '2026-12-10';
 
@@ -24,6 +24,7 @@ export type LegalDoc = {
 };
 
 const email = SUPPORT_EMAIL;
+const phone = SUPPORT_PHONE_DISPLAY;
 
 const privacyEn: LegalDoc = {
   title: 'Privacy Policy',
@@ -140,7 +141,12 @@ const privacyEn: LegalDoc = {
     },
     {
       title: 'Contact us',
-      body: ['Questions, requests or concerns about your privacy: ' + email],
+      body: [
+        'Questions, requests or concerns about your privacy: ' +
+          email +
+          ' or call or text ' +
+          phone,
+      ],
     },
   ],
 };
@@ -260,7 +266,12 @@ const privacyEs: LegalDoc = {
     },
     {
       title: 'Contáctanos',
-      body: ['Preguntas, solicitudes o inquietudes sobre tu privacidad: ' + email],
+      body: [
+        'Preguntas, solicitudes o inquietudes sobre tu privacidad: ' +
+          email +
+          ' o llama o envía un mensaje al ' +
+          phone,
+      ],
     },
   ],
 };
@@ -367,7 +378,7 @@ const termsEn: LegalDoc = {
     },
     {
       title: 'Contact us',
-      body: ['Questions about these terms: ' + email],
+      body: ['Questions about these terms: ' + email + ' or call or text ' + phone],
     },
   ],
 };
@@ -474,7 +485,9 @@ const termsEs: LegalDoc = {
     },
     {
       title: 'Contáctanos',
-      body: ['Preguntas sobre estos términos: ' + email],
+      body: [
+        'Preguntas sobre estos términos: ' + email + ' o llama o envía un mensaje al ' + phone,
+      ],
     },
   ],
 };
