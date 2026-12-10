@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Trash2,
   UserRound,
+  Users,
 } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -52,6 +53,7 @@ export function ProfileScreen({
   onVerification,
   onReviewVerifications,
   onReviewReports,
+  onAdminOverview,
   onBlockedChanged,
   emailVerifiedTick,
 }: {
@@ -62,6 +64,7 @@ export function ProfileScreen({
   onVerification: () => void;
   onReviewVerifications: () => void;
   onReviewReports: () => void;
+  onAdminOverview: () => void;
   // After someone is unblocked, so Discover can show them again.
   onBlockedChanged?: () => void;
   // Bumps when the email was just verified, so the badge shows without leaving the tab.
@@ -305,6 +308,14 @@ export function ProfileScreen({
                 <Text style={local.reviewCountText}>{openReports}</Text>
               </View>
             )}
+            <ChevronRight size={18} color={c.muted} strokeWidth={2} />
+          </Pressable>
+        )}
+
+        {profile?.is_reviewer && (
+          <Pressable style={local.accountActionRow} onPress={onAdminOverview}>
+            <Users size={20} color={c.textSecondary} strokeWidth={2} />
+            <Text style={local.accountActionText}>{t('admin.row')}</Text>
             <ChevronRight size={18} color={c.muted} strokeWidth={2} />
           </Pressable>
         )}

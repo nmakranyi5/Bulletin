@@ -1,3 +1,4 @@
+import { admin } from './admin';
 import { app } from './app';
 import { auth } from './auth';
 import { chatlib } from './chatlib';
@@ -46,6 +47,7 @@ export const en = {
   ...feedback.en,
   ...employer.en,
   ...verification.en,
+  ...admin.en,
 };
 export const es: Record<keyof typeof en, string> = {
   ...common.es,
@@ -71,4 +73,5 @@ export const es: Record<keyof typeof en, string> = {
   ...feedback.es,
   ...employer.es,
   ...verification.es,
+  ...admin.es,
 };
