@@ -141,7 +141,12 @@ const privacyEn: LegalDoc = {
     },
     {
       title: 'Contact us',
-      body: ['Questions, requests or concerns about your privacy: ' + email + ' or ' + phone],
+      body: [
+        'Questions, requests or concerns about your privacy: ' +
+          email +
+          ' or call or text ' +
+          phone,
+      ],
     },
   ],
 };
@@ -261,7 +266,12 @@ const privacyEs: LegalDoc = {
     },
     {
       title: 'Contáctanos',
-      body: ['Preguntas, solicitudes o inquietudes sobre tu privacidad: ' + email + ' o ' + phone],
+      body: [
+        'Preguntas, solicitudes o inquietudes sobre tu privacidad: ' +
+          email +
+          ' o llama o envía un mensaje al ' +
+          phone,
+      ],
     },
   ],
 };
@@ -368,7 +378,7 @@ const termsEn: LegalDoc = {
     },
     {
       title: 'Contact us',
-      body: ['Questions about these terms: ' + email + ' or ' + phone],
+      body: ['Questions about these terms: ' + email + ' or call or text ' + phone],
     },
   ],
 };
@@ -475,7 +485,9 @@ const termsEs: LegalDoc = {
     },
     {
       title: 'Contáctanos',
-      body: ['Preguntas sobre estos términos: ' + email + ' o ' + phone],
+      body: [
+        'Preguntas sobre estos términos: ' + email + ' o llama o envía un mensaje al ' + phone,
+      ],
     },
   ],
 };

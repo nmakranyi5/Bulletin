@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { authRedirectUrl } from '../../../lib/auth-links';
 import { getCaptchaToken, isCaptchaError } from '../../../lib/captcha';
 import {
-  callSupport,
+  phoneSupport,
   contactSupport,
   SUPPORT_EMAIL,
   SUPPORT_PHONE_DISPLAY,
@@ -273,7 +273,7 @@ export function AuthScreen({
           </Pressable>
           <Pressable
             style={local.helpRow}
-            onPress={callSupport}
+            onPress={phoneSupport}
             accessibilityRole="link"
             hitSlop={8}
           >

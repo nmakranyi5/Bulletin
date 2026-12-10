@@ -405,9 +405,10 @@ Rows pile up in `notification_outbox`; to see what was queued:
 ## Support phone number
 
 The support number lives in `lib/support.ts` (`SUPPORT_PHONE`, `SUPPORT_PHONE_DISPLAY`) next to the
-support email. It shows up in Profile > Settings > **Call us**, under "Need help?" on the sign-in
+support email. It shows up in Profile > Settings > **Call or text us**, under "Need help?" on the sign-in
 and employer-pending screens, and in the contact line of the privacy policy and terms. On a phone
-it starts a call; on a computer (which can't call) it shows the number. Change it in that one file.
+it asks "Call" or "Text" and opens the call or messages app; on a computer (which can't do
+either) it shows the number. Change it in that one file.
 
 ## Admin overview (see everyone on the app)
 

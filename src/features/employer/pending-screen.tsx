@@ -13,7 +13,7 @@ import {
 } from '../../../lib/employer';
 import { useT } from '../../../lib/i18n';
 import {
-  callSupport,
+  phoneSupport,
   contactSupport,
   SUPPORT_EMAIL,
   SUPPORT_PHONE_DISPLAY,
@@ -180,7 +180,7 @@ export function PendingScreen({
             {t('support.needHelp')} <Text style={local.helpLink}>{SUPPORT_EMAIL}</Text>
           </Text>
         </Pressable>
-        <Pressable style={local.help} onPress={callSupport} accessibilityRole="link">
+        <Pressable style={local.help} onPress={phoneSupport} accessibilityRole="link">
           <Text style={[shared.subtitle, local.helpText]}>
             {t('support.orCall')} <Text style={local.helpLink}>{SUPPORT_PHONE_DISPLAY}</Text>
           </Text>
