@@ -4362,34 +4362,36 @@ begin
     raise exception 'Unknown filter';
   end if;
 
+  -- Every column is cast to the declared type, so a column that is varchar or smallint in an
+  -- older database still matches.
   return query
-  select p.id,
-         p.created_at,
-         p.name,
-         p.username,
-         p.avatar_url,
-         p.is_recruiter,
-         coalesce(p.onboarded, false),
-         p.company_name,
-         p.recruiter_title,
-         p.company_size,
-         p.work_types,
-         p.licensed_insured,
-         p.trade_role,
-         p.professions,
-         p.trade_licenses,
-         p.epa_608_types,
-         p.trade_start_year,
-         p.availability,
-         p.certifications,
-         p.description,
-         p.location,
-         p.zip_code,
-         p.employer_status,
-         p.email_verified_at is not null,
-         p.phone_verified_at is not null,
-         p.hidden_from_discover,
-         p.is_reviewer,
+  select p.id::uuid,
+         p.created_at::timestamptz,
+         p.name::text,
+         p.username::text,
+         p.avatar_url::text,
+         coalesce(p.is_recruiter, false)::boolean,
+         coalesce(p.onboarded, false)::boolean,
+         p.company_name::text,
+         p.recruiter_title::text,
+         p.company_size::text,
+         p.work_types::text[],
+         p.licensed_insured::boolean,
+         p.trade_role::text,
+         p.professions::text[],
+         p.trade_licenses::text[],
+         p.epa_608_types::text[],
+         p.trade_start_year::int,
+         p.availability::text,
+         p.certifications::text,
+         p.description::text,
+         p.location::text,
+         p.zip_code::text,
+         p.employer_status::text,
+         (p.email_verified_at is not null)::boolean,
+         (p.phone_verified_at is not null)::boolean,
+         coalesce(p.hidden_from_discover, false)::boolean,
+         coalesce(p.is_reviewer, false)::boolean,
          (select count(*)::int from public.interests i where i.from_user = p.id),
          (select count(*)::int from public.interests i where i.to_user = p.id),
          (select count(*)::int from public.interests i
@@ -4399,7 +4401,7 @@ begin
          (select count(*)::int from public.positions po
            where po.recruiter_id = p.id and po.active),
          (select count(*)::int from public.reports r where r.reported_id = p.id),
-         count(*) over ()
+         (count(*) over ())::bigint
     from public.profiles p
    where (q is null
           or p.name ilike '%' || q || '%'
