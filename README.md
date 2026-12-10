@@ -402,6 +402,21 @@ Resend and the secrets exist):
 Rows pile up in `notification_outbox`; to see what was queued:
 `select * from public.notification_outbox order by created_at desc limit 20;`.
 
+## Admin overview (see everyone on the app)
+
+Accounts with `is_reviewer = true` get **Profile > Admin overview**: totals (people, job seekers,
+employers, employers waiting for approval, new today and this week, verified emails, interests,
+matches, messages, open positions and reports) and a list of everyone, newest first. Search by
+name, username or company; filter by job seekers, employers, pending approval, sign-up not
+finished, hidden from Discover, or reported. Tap a person to see what is public on their profile
+plus activity counts (interests sent and received, matches, messages sent, open positions, reports
+about them). It is read-only, and it never shows email addresses, phone numbers, uploaded
+documents or message text. Only reviewers can call it (the database checks `is_reviewer()`).
+
+Setup: run `supabase/migrations/20261217000000_admin_overview.sql` in the SQL editor, then, once,
+`update public.profiles set is_reviewer = true where username = 'admin';` (use your admin
+account's username).
+
 ## Accessibility
 
 Checked with the axe engine on the main screens (light and dark) plus keyboard, small-screen and

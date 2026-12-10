@@ -43,6 +43,7 @@ import { SafetyHost } from '../features/safety/safety-host';
 import { SafetyTarget } from '../features/safety/safety';
 import { OnboardingScreen } from '../features/profile/onboarding-screen';
 import { PositionsScreen } from '../features/profile/positions-screen';
+import { AdminOverviewScreen } from '../features/profile/admin-overview-screen';
 import { ReviewReportsScreen } from '../features/profile/review-reports-screen';
 import { ReviewVerificationsScreen } from '../features/profile/review-verifications-screen';
 import { VerificationScreen } from '../features/profile/verification-screen';
@@ -130,6 +131,7 @@ function MainApp({ session }: { session: Session }) {
   const [verifying, setVerifying] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [reviewingReports, setReviewingReports] = useState(false);
+  const [adminOverview, setAdminOverview] = useState(false);
   // Which sub-tab each screen is on. They live here (not in the screens) so switching to
   // another tab and back puts you where you were.
   const [interestsSub, setInterestsSub] = useState<'sent' | 'received'>('received');
@@ -368,6 +370,10 @@ function MainApp({ session }: { session: Session }) {
     return subScreen(<ReviewReportsScreen onBack={() => setReviewingReports(false)} />);
   }
 
+  if (adminOverview) {
+    return subScreen(<AdminOverviewScreen onBack={() => setAdminOverview(false)} />);
+  }
+
   if (managingPositions) {
     return subScreen(
       <PositionsScreen session={session} onBack={() => setManagingPositions(false)} />
@@ -511,6 +517,7 @@ function MainApp({ session }: { session: Session }) {
             onVerification={() => setVerifying(true)}
             onReviewVerifications={() => setReviewing(true)}
             onReviewReports={() => setReviewingReports(true)}
+            onAdminOverview={() => setAdminOverview(true)}
             onBlockedChanged={() => discover.fetchDiscoverCards()}
             emailVerifiedTick={emailVerifiedTick}
             onReplayTutorial={() => {
