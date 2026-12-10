@@ -49,6 +49,7 @@ type Person = {
   created_at: string | null;
   name: string | null;
   username: string | null;
+  email: string | null;
   avatar_url: string | null;
   is_recruiter: boolean;
   onboarded: boolean;
@@ -324,6 +325,11 @@ export function AdminOverviewScreen({ onBack }: { onBack: () => void }) {
                     {p.is_recruiter && p.company_name ? ` · ${p.company_name}` : ''}
                     {!p.is_recruiter && trades.length ? ` · ${trades.join(', ')}` : ''}
                   </Text>
+                  {p.email ? (
+                    <Text style={local.small} numberOfLines={1} selectable>
+                      {p.email}
+                    </Text>
+                  ) : null}
                   <Text style={local.small}>{t('admin.joined', { date: date(p.created_at) })}</Text>
                 </View>
                 {isOpen ? (
@@ -380,6 +386,7 @@ export function AdminOverviewScreen({ onBack }: { onBack: () => void }) {
                       {field(t('admin.f.certs'), p.certifications)}
                     </>
                   )}
+                  {field(t('admin.f.email'), p.email)}
                   {field(t('admin.f.location'), p.location)}
                   {field(t('admin.f.zip'), p.zip_code)}
                   {field(t('admin.f.about'), p.description)}

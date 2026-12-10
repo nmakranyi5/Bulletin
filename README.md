@@ -417,9 +417,9 @@ employers, employers waiting for approval, new today and this week, verified ema
 matches, messages, open positions and reports) and a list of everyone, newest first. Search by
 name, username or company; filter by job seekers, employers, pending approval, sign-up not
 finished, hidden from Discover, or reported. Tap a person to see what is public on their profile
-plus activity counts (interests sent and received, matches, messages sent, open positions, reports
-about them). It is read-only, and it never shows email addresses, phone numbers, uploaded
-documents or message text. Only reviewers can call it (the database checks `is_reviewer()`).
+plus the email address they signed up with and activity counts (interests sent and received,
+matches, messages sent, open positions, reports about them). Search also matches emails. It is
+read-only, and it never shows phone numbers, uploaded documents or message text. Only reviewers can call it (the database checks `is_reviewer()`).
 
 Setup: run `supabase/migrations/20261217000000_admin_overview.sql` in the SQL editor, then, once,
 `update public.profiles set is_reviewer = true where username = 'admin';` (use your admin
