@@ -12,7 +12,12 @@ import {
   isFutureDate,
 } from '../../../lib/employer';
 import { useT } from '../../../lib/i18n';
-import { contactSupport, SUPPORT_EMAIL } from '../../../lib/support';
+import {
+  callSupport,
+  contactSupport,
+  SUPPORT_EMAIL,
+  SUPPORT_PHONE_DISPLAY,
+} from '../../../lib/support';
 import { LanguageToggle } from '../../components/language-toggle';
 import { useSharedStyles } from '../../styles/shared';
 import { EmployerProfile } from './use-employer-application';
@@ -173,6 +178,11 @@ export function PendingScreen({
         <Pressable style={local.help} onPress={contactSupport} accessibilityRole="link">
           <Text style={[shared.subtitle, local.helpText]}>
             {t('support.needHelp')} <Text style={local.helpLink}>{SUPPORT_EMAIL}</Text>
+          </Text>
+        </Pressable>
+        <Pressable style={local.help} onPress={callSupport} accessibilityRole="link">
+          <Text style={[shared.subtitle, local.helpText]}>
+            {t('support.orCall')} <Text style={local.helpLink}>{SUPPORT_PHONE_DISPLAY}</Text>
           </Text>
         </Pressable>
 

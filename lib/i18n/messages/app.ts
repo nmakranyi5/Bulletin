@@ -18,6 +18,10 @@ export const app = defineMessages(
     'support.title': 'Contact us',
     'support.noMailApp': 'Email us at {email}.',
     'support.needHelp': 'Need help?',
+    'support.phoneRow': 'Call us',
+    'support.phoneTitle': 'Call us',
+    'support.phoneBody': 'Call us at {phone}.',
+    'support.orCall': 'Or call us:',
     'loading.slow':
       'This is taking longer than usual. Check your connection and try again. If it keeps happening, the service may be down for a moment.',
     'loading.retry': 'Try again',
@@ -75,6 +79,10 @@ export const app = defineMessages(
     'support.title': 'Contáctanos',
     'support.noMailApp': 'Escríbenos a {email}.',
     'support.needHelp': '¿Necesitas ayuda?',
+    'support.phoneRow': 'Llámanos',
+    'support.phoneTitle': 'Llámanos',
+    'support.phoneBody': 'Llámanos al {phone}.',
+    'support.orCall': 'O llámanos:',
     'loading.slow':
       'Esto está tardando más de lo normal. Revisa tu conexión e inténtalo de nuevo. Si sigue pasando, el servicio puede estar caído por un momento.',
     'loading.retry': 'Intentar de nuevo',
