@@ -3,8 +3,8 @@ import { Alert, Linking, Platform } from 'react-native';
 import { t } from './i18n/core';
 
 export const SUPPORT_EMAIL = 'support@bulletinjobs.co';
-export const SUPPORT_PHONE = '+14089094256';
-export const SUPPORT_PHONE_DISPLAY = '(408) 909-4256';
+export const SUPPORT_PHONE = '+14088907494';
+export const SUPPORT_PHONE_DISPLAY = '(408) 890-7494';
 
 // Opens the person's email app addressed to support. If that isn't possible (no mail app set
 // up), shows the address so it can be copied.
